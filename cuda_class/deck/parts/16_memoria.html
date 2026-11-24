@@ -1,8 +1,3 @@
-<section class="divider" data-part="7">
-  <p class="promise">O guia, com o nosso código: onde mora cada dado, e o que acontece quando todos escrevem na mesma imagem.</p>
-  <aside class="notes"></aside>
-</section>
-
 <section>
   <h2>O modelo de memória</h2>
   <svg class="d" viewBox="0 0 1180 440" width="1180">
@@ -50,70 +45,8 @@
   </table>
   <ul class="note">
     <li class="fragment">"local" é o escopo, não o lugar: mora na memória do device, com a latência da global (guia 2.3.3.4)</li>
-    <li class="fragment">é para lá que vão os valores quando faltam registradores: os derramamentos da parte 8</li>
+    <li class="fragment">é para lá que vão os valores quando faltam registradores: os derramamentos, na ocupação</li>
   </ul>
   <p class="source">guia CUDA 2.3.3, tabela 1; main.py measure → parts/kernel.json (resources: registers, local_bytes, constant_bytes)</p>
-  <aside class="notes"></aside>
-</section>
-
-<section>
-  <h2>Constante ou global? O guia sugere, nós medimos</h2>
-  <svg class="d" viewBox="0 0 1180 230" width="1180">
-    <text class="bold" x="20" y="28">constante: um endereço, 32 threads</text>
-    <rect class="gray" x="20" y="44" width="200" height="50"/><text class="small mid" x="120" y="74">estrela[k]</text>
-    <path class="line-muted" d="M220 69L300 40M220 69L300 55M220 69L300 70M220 69L300 85M220 69L300 100" marker-end="url(#arrow-muted)"/>
-    <path d="M305 34h6v12h-6zM305 49h6v12h-6zM305 64h6v12h-6zM305 79h6v12h-6zM305 94h6v12h-6z" fill="#2a78d6"/>
-    <text class="small" x="330" y="74">uma leitura, entregue ao warp inteiro (broadcast)</text>
-    <text class="bold" x="20" y="152">global: o mesmo dado, pela cache L1</text>
-    <rect class="host" x="20" y="168" width="200" height="50"/><text class="small mid" x="120" y="198">estrela[k]</text>
-    <line class="line-muted" x1="220" y1="193" x2="300" y2="193" marker-end="url(#arrow-muted)"/>
-    <rect class="gray" x="305" y="170" width="90" height="46"/><text class="small mid" x="350" y="198">L1</text>
-    <line class="line-muted" x1="395" y1="193" x2="455" y2="193" marker-end="url(#arrow-muted)"/>
-    <text class="small" x="465" y="198">também uma leitura, se todos querem o mesmo</text>
-  </svg>
-  <table class="compact">
-    <thead><tr><th>a estrela em memória global</th><th>registradores</th><th>ciclos</th><th>imagem</th></tr></thead>
-    <tbody>
-      <tr><td>FP64</td><td>80 → 88</td><td>0,996×</td><td>a mesma</td></tr>
-      <tr><td>FP32</td><td>67 → 68</td><td>1,007×</td><td>a mesma</td></tr>
-    </tbody>
-  </table>
-  <p class="concept fragment">Diferença dentro do ruído: a estrela tem 18 KB e cabe nas caches. Mantemos a constante porque ela <strong>diz</strong> o que o dado é: só leitura, igual para todos.</p>
-  <p class="source">main.py measure → parts/kernel.json (variante scene_in_global)</p>
-  <aside class="notes"></aside>
-</section>
-
-<section>
-  <h2>A imagem é um histograma de fótons</h2>
-  <div class="columns top">
-    <div class="half">
-      <h3>o jeito do guia (histogramas pequenos)</h3>
-      <svg class="d" viewBox="0 0 540 250" width="540">
-        <rect class="device" x="10" y="10" width="150" height="60"/><text class="small mid" x="85" y="45">bloco 0</text>
-        <rect class="device" x="190" y="10" width="150" height="60"/><text class="small mid" x="265" y="45">bloco 1</text>
-        <rect class="good" x="10" y="100" width="150" height="50"/><text class="small mid" x="85" y="130">hist. compartilhado</text>
-        <rect class="good" x="190" y="100" width="150" height="50"/><text class="small mid" x="265" y="130">hist. compartilhado</text>
-        <line class="line-muted" x1="85" y1="70" x2="85" y2="96" marker-end="url(#arrow-muted)"/><line class="line-muted" x1="265" y1="70" x2="265" y2="96" marker-end="url(#arrow-muted)"/>
-        <rect class="host" x="60" y="190" width="230" height="50"/><text class="small mid" x="175" y="220">histograma global</text>
-        <path class="line" d="M85 150L150 186M265 150L210 186" marker-end="url(#arrow)"/>
-        <text class="small muted" x="360" y="130">atômicos no SM,</text><text class="small muted" x="360" y="150">poucos na global</text>
-      </svg>
-    </div>
-    <div class="half">
-      <h3>o nosso (1,26 bilhão de pixels)</h3>
-      <pre><code class="language-cpp" data-trim data-noescape>
-__device__ void count_photon_atomic(
-        PixelCount *counts, unsigned long long pixel) {
-    atomicAdd(&amp;counts[pixel], 1u);   // direto na global
-}
-      </code></pre>
-      <ul class="note">
-        <li>1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens: 5 GB não cabem em 100 KB</li>
-        <li>com bilhões de endereços, dois fótons quase nunca disputam o mesmo pixel</li>
-      </ul>
-    </div>
-  </div>
-  <p class="concept fragment">E as contagens são <strong>inteiras</strong>: somadas em qualquer ordem, dão o mesmo número. Atômicos em ponto flutuante dependem da ordem (guia 5.6.8). É uma das razões de a imagem sair <strong>bit a bit</strong>.</p>
-  <p class="source">EP4/engine/gpu/gpu_image.cuh; guia CUDA 2.3.3.8 (histogramas), 5.6.8 (ordem dos atômicos)</p>
   <aside class="notes"></aside>
 </section>

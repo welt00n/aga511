@@ -1,7 +1,7 @@
 ## divisor
-• Parte 2, ~6 min
-• por que milhares de núcleos simples; o que há num SM
-Parte 2: arquitetura. Duas perguntas: por que uma GPU tem milhares de núcleos simples, e o que há dentro de um SM.
+• Parte 2 de 4, ~50 min
+• do hardware ao kernel; compilar; cooperar; bits; números aleatórios; memória; ocupação; Amdahl
+Parte 2: os fundamentos. Tudo o que os dois projetos usam, subindo do hardware até a lei de Amdahl. Cada conceito com o nosso código como exemplo. Nos projetos, eu não ensino de novo: aponto de volta para cá.
 
 ## CPU e GPU
 • CPU: controle + cache, uma tarefa rápida (latência)
@@ -29,4 +29,14 @@ As duas GPUs desta aula. A RTX 5070 do meu laptop: Blackwell, 36 SMs, compute ca
 A razão entre FP64 e FP32 é de 1 para 64 no laptop e de 1 para 2 na A30.
 Então pergunto: qual das duas ganha em FP64? E em FP32?
 ▶ Clique: a pergunta. Deixar a turma apostar; anotar as apostas no quadro.
-▶ Dizer: a resposta, medida, vem na parte 9.
+▶ Dizer: a resposta, medida, vem no EP4.
+
+## Uma GPU nova tem mais SMs
+• SMs: 15 → 160 em doze anos
+• threads por SM: 2048, parado
+• muitos blocos → roda na GPU seguinte
+• a unidade é o SM
+Uma tabela de uma palestra da própria NVIDIA. De Kepler, em 2012, até Blackwell, o número de SMs foi de 15 para 160. E o tamanho de cada SM, quantos threads ele segura, ficou parado em 2048.
+Isso é uma decisão de projeto: o programa escrito para uma GPU roda na seguinte sem mudar nada, desde que ele tenha muito mais blocos do que SMs. A GPU nova só tem mais SMs para distribuir os mesmos blocos.
+Por isso, nesta aula, a unidade de aceleração é o SM. É com SMs que eu meço a lei de Amdahl, no EP3 e no EP4.
+▶ Um clique por item.

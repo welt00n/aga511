@@ -1,5 +1,5 @@
 <section class="divider" data-part="1">
-  <p class="promise">Cada parte de uma GPU responde a um problema que alguém teve. A história explica a arquitetura.</p>
+  <p class="promise">Do processador de gráficos ao instrumento científico: de onde vem a GPU, e por que o CUDA venceu.</p>
   <aside class="notes"></aside>
 </section>
 
@@ -161,4 +161,25 @@
   </svg>
   <p class="concept fragment"><strong>O conceito:</strong> uma plataforma é mais que uma linguagem. É por isso que CUDA dura 20 anos.</p>
   <aside class="notes">Em negrito, o que nós usamos: o cuRAND (o Philox do EP3 e do EP4) e o Nsight Systems (o perfil do EP3). Os outros grupos da turma usam MPI, OpenMP e OpenACC: OpenACC é a forma "por diretivas" de chegar à GPU.</aside>
+</section>
+
+<section>
+  <h2>3,9 trilhões de fótons em 6 minutos</h2>
+  <div class="columns">
+    <div class="side figure">
+      <video data-autoplay muted loop playsinline height="590" src="videos/observers_around.mp4"></video>
+    </div>
+    <div class="main">
+      <ul>
+        <li>uma estrela com manchas, vista por 7 observadores</li>
+        <li>imagem 1024², 300 quadros por rotação</li>
+        <li>\(N = 3{,}9\times10^{12}\) fótons, SNR 10</li>
+        <li><strong>6 min</strong> nos 36 SMs; <strong>3,5 h</strong> em um SM</li>
+        <li>em 2048²: \(1{,}6\times10^{13}\) fótons, 1 h 43 min no laptop; na A30, ≈ 30 min previstos <span class="a30">[A30: medido]</span></li>
+      </ul>
+      <p class="question fragment">Como?</p>
+    </div>
+  </div>
+  <p class="source">main.py make --snr 10</p>
+  <aside class="notes">O gancho. Não explicar: só mostrar o que vamos conseguir fazer. A pergunta "como?" fica aberta até o EP4, nos projetos.</aside>
 </section>

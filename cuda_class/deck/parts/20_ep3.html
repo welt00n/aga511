@@ -1,10 +1,11 @@
-<section class="divider" data-part="6">
-  <p class="promise">O EP3 como foi entregue: a premissa, o código serial, a paralelização e os resultados.</p>
+<section class="divider" data-part="3">
+  <p class="promise">Como cada problema foi resolvido: as decisões que não são triviais, cada uma ligada ao seu fundamento.</p>
   <aside class="notes"></aside>
 </section>
 
 <section>
   <h2>Ponte para o EP3</h2>
+  <p class="hook">↩ cooperar: a redução</p>
   <p class="statement" style="margin-top: 2.5em">O Buffon conta quantas agulhas cruzam uma linha.<small>Que operação é essa?</small></p>
   <p class="concept fragment" style="text-align:center">Uma <strong>redução</strong>: cada thread soma as suas agulhas em registrador, e um atômico junta tudo no fim.</p>
   <aside class="notes">Checkpoint do bloco. A resposta leva direto ao EP3. Mas antes: de onde vêm os números aleatórios de cada thread?</aside>
@@ -54,11 +55,12 @@ for (long long i = 0; i &lt; n; i++) {
 pi = 2 * L * n / (D * crossings);
   </code></pre>
   <p class="concept">Cada agulha é independente das outras: <strong>paralelismo de dados</strong>, como os pixels de 1999. Contar é uma <strong>redução</strong>.</p>
-  <aside class="notes">As pontes: paralelismo de dados (parte 1) e redução (parte 5).</aside>
+  <aside class="notes">As pontes: paralelismo de dados (introdução) e redução (fundamentos: cooperar).</aside>
 </section>
 
 <section>
   <h2>EP3: paralelizar com threads persistentes e uma fila</h2>
+  <p class="hook">↩ cooperar: threads persistentes · números aleatórios</p>
   <svg class="d" viewBox="0 0 1180 380" width="1180">
     <text class="small muted" x="40" y="22">pedaços de agulhas (cada um com o seu fluxo Philox)</text>
     <g>
@@ -87,11 +89,12 @@ pi = 2 * L * n / (D * crossings);
     <text class="small" x="760" y="290">1 atomicAdd por thread, no fim</text>
   </svg>
   <p class="note">Tantos threads quanto cabem nos SMs, lançados uma vez; cada um pega pedaços até acabar a fila. Quem acaba antes pega mais: o trabalho se equilibra sozinho.</p>
-  <aside class="notes">Threads persistentes: em vez de um thread por agulha, um thread por vaga no SM, e uma fila. É a mesma estrutura do EP4. A soma em registrador e o único atômico são a redução da parte 5.</aside>
+  <aside class="notes">Threads persistentes: em vez de um thread por agulha, um thread por vaga no SM, e uma fila. É a mesma estrutura do EP4. A soma em registrador e o único atômico são a redução dos fundamentos (cooperar).</aside>
 </section>
 
 <section>
   <h2>EP3: o mesmo laço na GPU</h2>
+  <p class="hook">↩ cooperar: a redução e os atômicos</p>
   <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="|2|3-6|10-11">
 __device__ unsigned long long count_crossings_in_chunk(long long chunk, ...) {
     curand_init(seed, chunk, 0, &amp;rng);            // um fluxo Philox por pedaço
@@ -111,7 +114,47 @@ __global__ void throw_needles(...) {
 </section>
 
 <section>
+  <h2>Rodando o nosso kernel: um bloco por SM, todos juntos</h2>
+  <p class="hook">↩ cooperar: os blocos · a ocupação</p>
+  <div class="columns top">
+    <div class="side"><svg id="sm-grid" class="d" viewBox="0 0 740 500" width="640"></svg></div>
+    <div class="main">
+      <ul>
+        <li>FP64: <strong>36 blocos × 768 threads</strong> = 27 648 threads, um bloco em cada SM</li>
+        <li class="fragment">lançamento cooperativo: os 36 entram juntos, ou o lançamento falha</li>
+        <li class="fragment">com <code>--sms 12</code>, os blocos dos outros 24 SMs leem <code>%smid</code> e <strong>voltam na hora</strong></li>
+        <li class="fragment">os 12 que ficam pegam todos os pedaços da fila: assim medimos Amdahl em 1, 2, …, 36 SMs</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">engine --sms n (main.py measure, escala forte); EP4/engine/gpu/gpu.cu, gpu_sms.cuh</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O mesmo Buffon em FP64, FP32 e FP16</h2>
+  <p class="hook">↩ ponto flutuante</p>
+  <table>
+    <thead><tr><th></th><th>agulhas/s (GPU)</th><th>6 casas de π</th><th>casas alcançáveis</th></tr></thead>
+    <tbody>
+      <tr><td>FP64</td><td class="number">\(6{,}6\times10^{9}\)</td><td class="number">14 min</td><td>14, em \(2{,}7\times10^{11}\) anos</td></tr>
+      <tr><td>FP32</td><td class="number">\(1{,}07\times10^{11}\)</td><td class="number"><strong>51 s</strong></td><td><strong>6: a 7ª nunca vem</strong></td></tr>
+      <tr><td>FP16</td><td class="number">\(1{,}03\times10^{11}\)</td><td class="number">nunca</td><td>3</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li class="fragment">FP32 é 16× mais rápido: com ele, 6 casas saem em segundos em vez de minutos</li>
+    <li class="fragment">mas a comparação <code>x &lt;= L/2 · sinf(θ)</code> em 24 bits tem um <strong>viés</strong> de ~10⁻⁷: quando o erro estatístico cai abaixo dele, mais agulhas não ajudam</li>
+    <li class="fragment">não é erro acumulado: cada agulha é uma conta curta e independente; é um viés da comparação</li>
+  </ul>
+  <p class="question fragment">e a estrela, precisa de FP64?</p>
+  <p class="source">EP3/buffon.py --precision 64|32|16 → runs/…-report/report.txt</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
   <h2>EP3: o erro cai como \(1/\sqrt{N}\)</h2>
+  <p class="hook">↩ números aleatórios</p>
   <div class="figure"><img src="figures/ep3_error.png" style="max-height: 440px" alt="EP3: erro real e experimental contra N; tempo contra N"></div>
   <p class="caption">ajuste do erro real: \(\propto N^{-0{,}499\pm0{,}009}\) (teoria \(2{,}37/\sqrt{N}\)); tempo: \(T = 0{,}15\ \text{s} + 1{,}5\times10^{-10}\ \text{s}\times N\)</p>
   <p class="source">EP3/buffon.py → runs/…-gpu-fp64/error.png, summary.txt</p>
@@ -136,20 +179,8 @@ __global__ void throw_needles(...) {
 </section>
 
 <section>
-  <h2>A lei de Amdahl, com SMs</h2>
-  <svg class="d" viewBox="0 0 1180 300" width="1180">
-    <text class="bold" x="10" y="62">n = 1</text><rect class="host-solid" x="110" y="38" width="80" height="38"/><rect class="device-solid" x="190" y="38" width="720" height="38"/><text class="end" x="1150" y="64">S = 1</text>
-    <text class="bold" x="10" y="122">n = 2</text><rect class="host-solid" x="110" y="98" width="80" height="38"/><rect class="device-solid" x="190" y="98" width="360" height="38"/><text class="end" x="1150" y="124">S = 1,8</text>
-    <text class="bold" x="10" y="182">n = 4</text><rect class="host-solid" x="110" y="158" width="80" height="38"/><rect class="device-solid" x="190" y="158" width="180" height="38"/><text class="end" x="1150" y="184">S = 3,1</text>
-    <text class="bold" x="10" y="242">n → ∞</text><rect class="host-solid" x="110" y="218" width="80" height="38"/><text class="end" x="1150" y="244">S → 1/s = 10</text>
-    <text class="small host-ink" x="110" y="285">serial: s = 0,1</text><text class="small device-ink" x="300" y="285">paralela: p = 0,9, dividida entre n SMs</text>
-  </svg>
-  <p class="formula">\(S(n) = \dfrac{T(1)}{T(n)} = \dfrac{1}{s + p/n}\qquad\text{teto: } \dfrac{1}{s}\)</p>
-  <aside class="notes">A turma já conhece Amdahl. O que muda aqui: n são SMs (o EP3 e o EP4 conseguem rodar em 1, 2, … 36 SMs), e a pergunta é: o que é a parte serial de um programa de GPU?</aside>
-</section>
-
-<section>
   <h2>EP3: Amdahl nos SMs</h2>
+  <p class="hook">↩ a lei de Amdahl</p>
   <div class="figure"><img src="figures/ep3_amdahl.png" style="max-height: 370px" alt="EP3: aceleração em função do número de SMs"></div>
   <p class="question fragment">em 36 SMs, quanto mais rápido?</p>
   <p class="caption fragment">\(N = 3{,}2\times10^{10}\) (FP64): <strong>34,3× em 36 SMs</strong>, \(p = 0{,}9986\); a parte serial é 0,15 s: criar o contexto CUDA. \(p\) cresce com \(N\): 0,07 em 10⁶, 0,78 em 10⁸, 0,997 em 10¹⁰.</p>

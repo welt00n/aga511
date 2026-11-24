@@ -1,8 +1,3 @@
-## divisor
-• Parte 4, ~8 min
-• guia 5.6, medido no Buffon
-Parte 4: o segundo capítulo do guia, ponto flutuante. Quanto custa e quanto vale cada precisão, medido no Buffon.
-
 ## FP16, FP32 e FP64
 • IEEE 754: sinal, expoente, mantissa
 • ~3, ~7, ~16 dígitos
@@ -12,18 +7,6 @@ Os três formatos do padrão IEEE 754. FP16 guarda uns 3 dígitos, FP32 uns 7, e
 E as unidades são separadas no SM: no laptop, 128 faixas de FP32 e só 2 de FP64.
 A pergunta certa, num Monte Carlo, não é "qual é mais exato". É: o erro de arredondamento é menor que o ruído estatístico?
 ▶ Clique: as unidades. Clique: a pergunta certa.
-
-## O mesmo Buffon em FP64, FP32 e FP16
-• FP32 16× mais rápido: 6 casas em 51 s (FP64: 14 min)
-• FP32 nunca chega à 7ª casa: viés ~10⁻⁷
-• FP16: 3 casas
-• não é erro acumulado; é viés
-O EP3 tem três versões da mesma conta. FP32 é 16 vezes mais rápido que FP64: seis casas de π saem em 51 segundos, em vez de 14 minutos.
-Mas o FP32 nunca chega à sétima casa. A comparação "x menor que L sobre 2 vezes seno de θ", feita em 24 bits, tem um viés de uns 10 a menos 7. Quando o erro estatístico cai abaixo disso, mais agulhas não ajudam. E o FP16 para em 3 casas.
-E não é erro acumulado: cada agulha é uma conta curta e independente. É um viés da comparação.
-Pergunta: e a estrela, precisa de FP64?
-▶ Cliques: velocidade, viés, não acumulado. Clique: a pergunta.
-▶ Resposta, adiantando a parte 9: não; FP32 muda o pixel de 7·10⁻⁴ dos fótons, abaixo do ruído.
 
 ## Por que a CPU e a GPU discordam no último bit
 • FMA: a·b + c com um arredondamento só (padrão na GPU)

@@ -1,5 +1,6 @@
 <section class="divider" data-part="2">
-  <p class="promise">Por que uma GPU tem milhares de núcleos simples, e o que há dentro de um SM.</p>
+  <p class="promise">Tudo o que os dois projetos usam, do hardware até a lei de Amdahl, com o nosso código como exemplo.</p>
+  <p class="chapters">o hardware · o modelo de programação · compilar · cooperar · ponto flutuante · números aleatórios · a memória · a ocupação · a lei de Amdahl</p>
   <aside class="notes"></aside>
 </section>
 
@@ -113,5 +114,35 @@
     </tbody>
   </table>
   <p class="question fragment">qual das duas ganha em FP64? E em FP32?</p>
-  <aside class="notes">Deixar a turma apostar. Resposta na parte 10, com a medida da A30.</aside>
+  <aside class="notes">Deixar a turma apostar. Resposta no EP4, com a medida da A30.</aside>
+</section>
+
+<section>
+  <h2>Uma GPU nova tem mais SMs, não SMs maiores</h2>
+  <div class="columns top">
+    <div class="half">
+      <table class="compact">
+        <thead><tr><th>arquitetura</th><th>SMs</th><th>threads por SM</th></tr></thead>
+        <tbody>
+          <tr><td>Kepler (2012)</td><td>15</td><td>2048</td></tr>
+          <tr><td>Maxwell (2014)</td><td>24</td><td>2048</td></tr>
+          <tr><td>Pascal (2016)</td><td>60</td><td>2048</td></tr>
+          <tr><td>Volta (2017)</td><td>80</td><td>2048</td></tr>
+          <tr><td>Ampere A100 (2020)</td><td>108</td><td>2048</td></tr>
+          <tr><td>Hopper H100 (2022)</td><td>132</td><td>2048</td></tr>
+          <tr><td>Blackwell B200 (2024)</td><td>160</td><td>2048</td></tr>
+          <tr class="a30-row"><td>a nossa A30 · o nosso laptop</td><td>56 · 36</td><td>2048 · 1536</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="half">
+      <ul>
+        <li>o tamanho do SM fica parado; o <strong>número</strong> de SMs cresce a cada geração</li>
+        <li class="fragment">o mesmo programa roda numa GPU nova sem mudar nada, desde que haja muito mais blocos que SMs</li>
+        <li class="fragment">por isso a unidade de aceleração é o <strong>SM</strong>: é nele que medimos Amdahl, nos dois projetos</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">tabela: NVIDIA, palestra "CUDA's two-tier parallelism" (GTC); os nossos: cudaGetDeviceProperties (main.py test)</p>
+  <aside class="notes"></aside>
 </section>

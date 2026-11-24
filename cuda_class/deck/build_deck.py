@@ -17,13 +17,28 @@ NOTES = os.path.join(DECK, "notes")
 SECTION = re.compile(r"<section.*?</section>", re.S)
 ASIDE = re.compile(r'<aside class="notes">.*?</aside>', re.S)
 CUE, ACTION = "•", "▶"
-PART_NAMES = {
-    "00_opening": "Abertura", "01_history": "1. História", "02_hook": "O gancho", "03_architecture": "2. Arquitetura",
-    "04_execution_model": "3. Guia I: o modelo de execução", "05_floating_point": "4. Guia II: ponto flutuante",
-    "06_random_numbers": "5. Números aleatórios em paralelo", "07_buffon": "6. EP3: a agulha de Buffon",
-    "08_memory": "7. Guia III: a memória", "09_occupancy": "8. Guia IV: a ocupação", "10_star": "9. EP4: a estrela",
-    "11_closing": "10. Fechamento",
+CHAPTERS = {
+    "00_abertura": ("Abertura", ""), "01_introducao": ("1. Introdução", ""),
+    "10_hardware": ("2. Fundamentos", "o hardware"), "11_modelo": ("2. Fundamentos", "o modelo de programação"),
+    "12_compilar": ("2. Fundamentos", "compilar"), "13_cooperar": ("2. Fundamentos", "cooperar"),
+    "14_ponto_flutuante": ("2. Fundamentos", "ponto flutuante"),
+    "15_aleatorios": ("2. Fundamentos", "números aleatórios"), "16_memoria": ("2. Fundamentos", "a memória"),
+    "17_ocupacao": ("2. Fundamentos", "a ocupação"), "18_amdahl": ("2. Fundamentos", "a lei de Amdahl"),
+    "20_ep3": ("3. Projetos", "EP3: a agulha de Buffon"), "21_ep4": ("3. Projetos", "EP4: a estrela manchada"),
+    "30_conclusao": ("4. Conclusão", ""),
 }
+
+
+def chapter_heading(name):
+    act, chapter = CHAPTERS.get(name, (name, ""))
+    return f"{act} · {chapter}" if chapter else act
+
+
+def with_chapter(section, name):
+    chapter = CHAPTERS.get(name, ("", ""))[1]
+    if not chapter or 'class="divider"' in section:
+        return section
+    return section.replace("<section", f'<section data-chapter="{chapter}"', 1)
 
 
 def read(path):
@@ -131,7 +146,7 @@ p.action { color: #b25b00; margin: 0.3em 0; } p { margin: 0 0 0.6em; }
 def write_roteiro(parts_with_slides):
     body, number = [], 0
     for name, slides in parts_with_slides:
-        body.append(f"<h2>{PART_NAMES.get(name, name)}</h2>")
+        body.append(f"<h2>{chapter_heading(name)}</h2>")
         for section, kinds in slides:
             number += 1
             body.append(script_section(number, section, kinds))
@@ -153,7 +168,7 @@ def build():
         slides = part_slides(read(path), read_notes(name), name, missing)
         parts_with_slides.append((name, slides))
         body.append(f"<!-- ================================ {name} -->\n"
-                    + "\n\n".join(with_notes(section, kinds) for section, kinds in slides))
+                    + "\n\n".join(with_chapter(with_notes(section, kinds), name) for section, kinds in slides))
     html = read(os.path.join(PARTS, "_top.html")) + "\n".join(body) + read(os.path.join(PARTS, "_bottom.html"))
     with open(os.path.join(DECK, "aula.html"), "w", encoding="utf-8") as file:
         file.write(html)

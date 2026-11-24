@@ -1,8 +1,3 @@
-<section class="divider" data-part="9">
-  <p class="promise">A premissa, o desenvolvimento e os resultados: a física da estrela na GPU, validada bit a bit, e o seu Amdahl.</p>
-  <aside class="notes"></aside>
-</section>
-
 <section>
   <h2>EP4: a estrela manchada</h2>
   <div class="columns">
@@ -55,6 +50,7 @@
 
 <section>
   <h2>Do serial ao paralelo: o esqueleto do Buffon</h2>
+  <p class="hook">↩ cooperar: threads persistentes</p>
   <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="|2|3-6|5">
 __device__ void trace_chunk(long long chunk, ...) {
     curand_init(work.seed, chunk, 0, &amp;rng);           // o mesmo fluxo do pedaço, na CPU e na GPU
@@ -74,6 +70,7 @@ __device__ void trace_chunk(long long chunk, ...) {
 
 <section>
   <h2>Onde mora cada coisa</h2>
+  <p class="hook">↩ a memória</p>
   <svg class="d" viewBox="0 0 1180 390" width="1180">
     <rect class="gray" x="40" y="20" width="520" height="70"/><text class="mid bold" x="300" y="50">memória constante: a estrela</text><text class="small mid" x="300" y="74">manchas, limbo, bins · 18 048 bytes · todos leem o mesmo</text>
     <g>
@@ -98,7 +95,72 @@ __device__ void trace_chunk(long long chunk, ...) {
 </section>
 
 <section>
+  <h2>A imagem é um histograma de fótons</h2>
+  <p class="hook">↩ cooperar: os atômicos · a memória</p>
+  <div class="columns top">
+    <div class="half">
+      <h3>o jeito do guia (histogramas pequenos)</h3>
+      <svg class="d" viewBox="0 0 540 250" width="540">
+        <rect class="device" x="10" y="10" width="150" height="60"/><text class="small mid" x="85" y="45">bloco 0</text>
+        <rect class="device" x="190" y="10" width="150" height="60"/><text class="small mid" x="265" y="45">bloco 1</text>
+        <rect class="good" x="10" y="100" width="150" height="50"/><text class="small mid" x="85" y="130">hist. compartilhado</text>
+        <rect class="good" x="190" y="100" width="150" height="50"/><text class="small mid" x="265" y="130">hist. compartilhado</text>
+        <line class="line-muted" x1="85" y1="70" x2="85" y2="96" marker-end="url(#arrow-muted)"/><line class="line-muted" x1="265" y1="70" x2="265" y2="96" marker-end="url(#arrow-muted)"/>
+        <rect class="host" x="60" y="190" width="230" height="50"/><text class="small mid" x="175" y="220">histograma global</text>
+        <path class="line" d="M85 150L150 186M265 150L210 186" marker-end="url(#arrow)"/>
+        <text class="small muted" x="360" y="130">atômicos no SM,</text><text class="small muted" x="360" y="150">poucos na global</text>
+      </svg>
+    </div>
+    <div class="half">
+      <h3>o nosso (1,26 bilhão de pixels)</h3>
+      <pre><code class="language-cpp" data-trim data-noescape>
+__device__ void count_photon_atomic(
+        PixelCount *counts, unsigned long long pixel) {
+    atomicAdd(&amp;counts[pixel], 1u);   // direto na global
+}
+      </code></pre>
+      <ul class="note">
+        <li>1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens: 5 GB não cabem em 100 KB</li>
+        <li>com bilhões de endereços, dois fótons quase nunca disputam o mesmo pixel</li>
+      </ul>
+    </div>
+  </div>
+  <p class="concept fragment">E as contagens são <strong>inteiras</strong>: somadas em qualquer ordem, dão o mesmo número. Atômicos em ponto flutuante dependem da ordem (guia 5.6.8). É uma das razões de a imagem sair <strong>bit a bit</strong>.</p>
+  <p class="source">EP4/engine/gpu/gpu_image.cuh; guia CUDA 2.3.3.8 (histogramas), 5.6.8 (ordem dos atômicos)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Constante ou global? O guia sugere, nós medimos</h2>
+  <p class="hook">↩ a memória</p>
+  <svg class="d" viewBox="0 0 1180 230" width="1180">
+    <text class="bold" x="20" y="28">constante: um endereço, 32 threads</text>
+    <rect class="gray" x="20" y="44" width="200" height="50"/><text class="small mid" x="120" y="74">estrela[k]</text>
+    <path class="line-muted" d="M220 69L300 40M220 69L300 55M220 69L300 70M220 69L300 85M220 69L300 100" marker-end="url(#arrow-muted)"/>
+    <path d="M305 34h6v12h-6zM305 49h6v12h-6zM305 64h6v12h-6zM305 79h6v12h-6zM305 94h6v12h-6z" fill="#2a78d6"/>
+    <text class="small" x="330" y="74">uma leitura, entregue ao warp inteiro (broadcast)</text>
+    <text class="bold" x="20" y="152">global: o mesmo dado, pela cache L1</text>
+    <rect class="host" x="20" y="168" width="200" height="50"/><text class="small mid" x="120" y="198">estrela[k]</text>
+    <line class="line-muted" x1="220" y1="193" x2="300" y2="193" marker-end="url(#arrow-muted)"/>
+    <rect class="gray" x="305" y="170" width="90" height="46"/><text class="small mid" x="350" y="198">L1</text>
+    <line class="line-muted" x1="395" y1="193" x2="455" y2="193" marker-end="url(#arrow-muted)"/>
+    <text class="small" x="465" y="198">também uma leitura, se todos querem o mesmo</text>
+  </svg>
+  <table class="compact">
+    <thead><tr><th>a estrela em memória global</th><th>registradores</th><th>ciclos</th><th>imagem</th></tr></thead>
+    <tbody>
+      <tr><td>FP64</td><td>80 → 88</td><td>0,996×</td><td>a mesma</td></tr>
+      <tr><td>FP32</td><td>67 → 68</td><td>1,007×</td><td>a mesma</td></tr>
+    </tbody>
+  </table>
+  <p class="concept fragment">Diferença dentro do ruído: a estrela tem 18 KB e cabe nas caches. Mantemos a constante porque ela <strong>diz</strong> o que o dado é: só leitura, igual para todos.</p>
+  <p class="source">main.py measure → parts/kernel.json (variante scene_in_global)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
   <h2>Como validamos os geradores: seis níveis</h2>
+  <p class="hook">↩ números aleatórios</p>
   <svg class="d" viewBox="0 0 1180 460" width="1180">
     <g class="fragment" data-fragment-index="1">
       <rect class="device" x="20" y="388" width="820" height="62" rx="4"/><text class="mid bold" x="430" y="415">1. o algoritmo: a nossa Philox = Random123</text><text class="small mid" x="430" y="438">3 respostas publicadas, bit a bit</text>
@@ -151,6 +213,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>O nível 6: fótons diferentes, a mesma estrela</h2>
+  <p class="hook">↩ números aleatórios</p>
   <div class="figure"><img src="figures/independent_comparison.png" alt="GPU contra CPU com fótons independentes: imagens, resíduos e histograma"></div>
   <ul>
     <li>mesma semente, pedaços diferentes: CPU [0, 97 656), GPU [97 656, 195 313)</li>
@@ -179,6 +242,99 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </section>
 
 <section>
+  <h2>O guia diz, nós medimos</h2>
+  <p class="hook">↩ a ocupação</p>
+  <div class="columns top">
+    <div class="half">
+      <h3>o guia (2.3.7)</h3>
+      <p class="statement" style="margin-top: 0.6em; font-size: 1em; text-align: left">"é uma boa prática ter a ocupação tão alta quanto possível, o que esconde a latência e aumenta o desempenho"</p>
+      <p class="note">e limitar os registradores "pode resultar num ganho líquido de desempenho"</p>
+    </div>
+    <div class="half">
+      <h3>a nossa pergunta</h3>
+      <ul>
+        <li>limitar os registradores com <code>-maxrregcount</code> (80 → 72 → … → 32), nas duas GPUs</li>
+        <li>a ocupação sobe de 0,50 até 1,00 (na A30, de 0,25)</li>
+        <li>medir a velocidade <strong>em ciclos</strong>, para o <em>clock</em> não atrapalhar</li>
+      </ul>
+      <p class="question fragment">fica mais rápido?</p>
+    </div>
+  </div>
+  <p class="source">guia CUDA 2.3.7 (Kernel Launch and Occupancy); main.py measure → parts/occupancy.json</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Mais ocupação não é mais rápido (aqui)</h2>
+  <p class="hook">↩ a ocupação · compilar</p>
+  <div class="figure"><img src="figures/registers_and_occupancy.png" style="max-height: 500px" alt="Ocupação e velocidade em ciclos em função do limite de registradores"></div>
+  <p class="source">main.py measure → figures/registers_and_occupancy.png</p>
+  <aside class="notes">Com -maxrregcount o compilador limita os registradores: a ocupação sobe (gráfico de cima; cada lançamento cai exatamente na escada dos 4 quartos), mas a velocidade em ciclos não melhora (gráfico de baixo). FP64: igual até 0,67, depois até 10% mais lento. FP32: o mais rápido é sem limite.</aside>
+</section>
+
+<section>
+  <h2>Por quê: tirar registradores custa instruções</h2>
+  <table class="compact">
+    <thead><tr><th>FP64, registradores</th><th>80</th><th>72</th><th>64</th><th>56</th><th>48</th><th>40</th></tr></thead>
+    <tbody>
+      <tr><td>ocupação</td><td>0,50</td><td>0,58</td><td>0,67</td><td>0,75</td><td>0,83</td><td>1,00</td></tr>
+      <tr><td>bytes derramados</td><td>0</td><td>0</td><td>24</td><td>84</td><td>164</td><td>344</td></tr>
+      <tr><td>instruções</td><td>1,000</td><td>1,015</td><td>1,035</td><td>1,070</td><td>1,090</td><td>1,131</td></tr>
+      <tr><td>ciclos</td><td>1,000</td><td><strong>0,999</strong></td><td>1,001</td><td>1,049</td><td>1,072</td><td>1,097</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li class="fragment"><strong>antes de derramar:</strong> o compilador recalcula valores em vez de guardá-los (FP32 a 55 registradores, 0 bytes derramados: +4,7% de instruções, +1,1% de ciclos)</li>
+    <li class="fragment"><strong>depois:</strong> cada valor derramado é uma escrita e uma leitura na memória "local", que mora na memória do device, atrás da L1</li>
+    <li class="fragment">mais warps só pagariam se o SM ficasse parado esperando; aqui não fica</li>
+  </ul>
+  <p class="source">main.py measure → parts/occupancy.json (rows: instructions_vs_uncapped, spill_bytes, cycles_vs_baseline)</p>
+  <aside class="notes">A ocupação em si não custa nada; tirar registradores custa. Não há sincronização envolvida: o kernel não tem __syncthreads, e os derramamentos são por thread.</aside>
+</section>
+
+<section>
+  <h2>FP64 é 16× mais lento que FP32 aqui, não 64×</h2>
+  <p class="hook">↩ o hardware · ponto flutuante</p>
+  <ul>
+    <li>o laptop tem 2 unidades FP64 por SM contra 128 faixas FP32: a razão de pico é 1:64</li>
+    <li class="fragment">medido: <strong>16,2×</strong>, porque o kernel não é só FP64: o Philox, os índices, os bins são inteiros; senos e cossenos usam outra unidade</li>
+    <li class="fragment">o código FP64 tem 1 063 <code>NOP</code>s em 2 744 instruções: o compilador faz o warp <strong>esperar</strong> o resultado das poucas unidades FP64</li>
+    <li class="fragment">por isso a ocupação não ajuda em FP64: a fila é na unidade, não na memória</li>
+  </ul>
+  <p class="question fragment">na A30 (32 FP64 por SM), FP64 deve custar quanto em relação a FP32?</p>
+  <p class="source">main.py measure → parts/validation.json (speed_ratio), parts/kernel.json (instruction_mix); a leitura dos NOPs: research/nop_runs.py</p>
+  <aside class="notes">A contagem de instruções é estática (o que está no código, não o que executa). Que os NOPs são esperas antes de DFMA/DMUL/DADD veio de uma investigação (research/nop_runs.py), não do orquestrador: dizer isso.</aside>
+</section>
+
+<section>
+  <h2>Na A30, mais ocupação é mais rápido</h2>
+  <p class="hook">↩ a ocupação · compilar</p>
+  <div class="columns top">
+    <div class="half">
+      <div class="figure"><img src="figures/registers_and_occupancy_a30.png" style="max-height: 470px" alt="A30: ocupação e velocidade em ciclos em função do limite de registradores"></div>
+    </div>
+    <div class="half">
+      <ul>
+        <li>sem limite, FP64 pede <strong>102 registradores</strong>: ocupação 0,25</li>
+        <li class="fragment">limitado a <strong>72</strong>: ocupação 0,44, 48 bytes derramados, +6% de instruções… e <strong>14% menos ciclos</strong> (64: 15% menos tempo)</li>
+        <li class="fragment">FP32 (76 → 56–64): só 2%</li>
+        <li class="fragment">a A30 tem 32 unidades FP64 por SM: a fila na unidade some, e esperar <strong>latência</strong> volta a ser o gargalo; mais warps escondem a espera</li>
+      </ul>
+    </div>
+  </div>
+  <table class="compact">
+    <thead><tr><th></th><th>laptop</th><th>A30</th></tr></thead>
+    <tbody>
+      <tr><td>FP64 sem limite: registradores → ocupação</td><td>80 → 0,50</td><td>102 → 0,25</td></tr>
+      <tr><td>FP64, o mais rápido da varredura</td><td>72: 0,999 dos ciclos (igual)</td><td>72: <strong>0,86</strong> dos ciclos</td></tr>
+      <tr><td>FP32 / FP64 (fótons/s)</td><td>16,6×</td><td><strong>1,8×</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="source">main.py measure (na A30) → figures/registers_and_occupancy.png, parts/occupancy.json; main.py compare → parts/comparison.json</p>
+  <aside class="notes">O mesmo experimento, a resposta oposta: o guia estava certo para a A30 e errado para o laptop, porque o gargalo é outro. A imagem continua idêntica em todos os limites (image_equals_baseline). Por que 102 e não 80: outro compilador (CUDA 11.5) e outra arquitetura (sm_80); o CUDA 13 dá 96 para sm_80 (research/front_end_registers.py, pesquisa).</aside>
+</section>
+
+<section>
   <h2>Dois eixos de custo: resolução e tamanho</h2>
   <div class="columns top">
     <div class="half figure"><img src="figures/costs_compute.png" alt="Fótons e borrão em função dos quadros e do tamanho"></div>
@@ -194,6 +350,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>EP4: para onde vai o tempo</h2>
+  <p class="hook">↩ o modelo: o fluxo de execução</p>
   <table>
     <thead><tr><th>FP64, \(N = 4\times10^{9}\), 1024²</th><th>1 SM</th><th>36 SMs</th><th></th></tr></thead>
     <tbody>
@@ -210,6 +367,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>As fases da execução, em 1 SM e em 36 SMs</h2>
+  <p class="hook">↩ o modelo: o fluxo de execução</p>
   <div class="figure"><img src="figures/phases_fp64.png" style="max-height: 410px" alt="Fases de uma execução do EP4, 1 SM e 36 SMs"></div>
   <ul>
     <li class="fragment">em 1 SM, os fótons são 97% do tempo; em 36 SMs, só <strong>52%</strong></li>
@@ -221,6 +379,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>O teto de Amdahl</h2>
+  <p class="hook">↩ a lei de Amdahl</p>
   <div class="figure"><img src="figures/amdahl_ceiling_fp64.png" style="max-height: 500px" alt="O teto de Amdahl do EP4 em FP64"></div>
   <p class="caption">em verde, a mesma fase em ciclos: o <em>clock</em> sai da conta; à direita, o <em>clock</em> durante os fótons</p>
   <p class="source">main.py measure → figures/amdahl_ceiling_fp64.png</p>
@@ -236,6 +395,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>A mesma lei, outra parte serial</h2>
+  <p class="hook">↩ a lei de Amdahl</p>
   <table>
     <thead><tr><th></th><th>parte serial</th><th>\(p\)</th><th>36 SMs</th></tr></thead>
     <tbody>
@@ -275,6 +435,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>A A30: Amdahl em 56 SMs</h2>
+  <p class="hook">↩ a lei de Amdahl · o hardware</p>
   <div class="columns top">
     <div class="half figure">
       <img src="figures/amdahl_ceiling_fp64_a30.png" style="max-height: 440px" alt="A30: teto de Amdahl em FP64, medido até 56 SMs">
@@ -295,6 +456,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>O laptop e a A30</h2>
+  <p class="hook">↩ o hardware</p>
   <table>
     <thead><tr><th></th><th>laptop (36 SMs)</th><th>A30 (56 SMs)</th></tr></thead>
     <tbody>
@@ -309,11 +471,12 @@ PHILOX_TESTS=<span class="pass">PASS</span>
     </tbody>
   </table>
   <p class="source">main.py compare runs/measure/2026-11-22_20-25-24-Welton-all runs/measure/2026-11-23_16-18-11-pituna-all</p>
-  <aside class="notes">A resposta à pergunta da parte 2. FP32: por SM por GHz as duas fazem o mesmo; o laptop ganha só no clock (36 × 2,7 contra 56 × 1,4). FP64: a A30 faz 10,5× mais por SM por ciclo, porque tem 32 unidades FP64 por SM contra 2. A previsão feita antes de ir ao IAG (FP32 4,3–8,6·10⁹, FP64 2,6–7,3·10⁹) acertou as duas. E a imagem FP64 sai idêntica bit a bit em duas arquiteturas e dois compiladores; a FP32 não (FMA e as funções matemáticas mudam o último bit).</aside>
+  <aside class="notes">A resposta à pergunta dos fundamentos (o hardware). FP32: por SM por GHz as duas fazem o mesmo; o laptop ganha só no clock (36 × 2,7 contra 56 × 1,4). FP64: a A30 faz 10,5× mais por SM por ciclo, porque tem 32 unidades FP64 por SM contra 2. A previsão feita antes de ir ao IAG (FP32 4,3–8,6·10⁹, FP64 2,6–7,3·10⁹) acertou as duas. E a imagem FP64 sai idêntica bit a bit em duas arquiteturas e dois compiladores; a FP32 não (FMA e as funções matemáticas mudam o último bit).</aside>
 </section>
 
 <section>
   <h2>Uma comparação justa: a unidade é o SM</h2>
+  <p class="hook">↩ o hardware: mais SMs, não SMs maiores</p>
   <ul>
     <li>"a GPU é 100× mais rápida que a CPU": uma GPU inteira contra <strong>um</strong> núcleo de um código sequencial</li>
     <li class="fragment">é o erro clássico (Lee et al., ISCA 2010: "Debunking the 100X GPU vs. CPU myth")</li>

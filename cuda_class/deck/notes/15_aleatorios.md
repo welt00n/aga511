@@ -1,8 +1,3 @@
-## divisor
-• Parte 5, ~8 min
-• cada pedaço do trabalho precisa dos seus números
-Parte 5: números aleatórios em paralelo. Monte Carlo vive deles, e em paralelo cada pedaço do trabalho precisa dos seus, sem repetir os dos outros.
-
 ## Quantos números
 • Buffon 2 por agulha; estrela 5 ou 6 por fóton
 • gancho: ~2·10¹³ números

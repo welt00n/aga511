@@ -235,3 +235,27 @@
 .threads-table td:first-child { font-weight: 700; }
 .reveal table.compact { font-size: 0.62em; }
 .reveal table.compact td, .reveal table.compact th { padding: 0.25em 0.6em; }
+
+/* the chapter, small, above every slide of a chapter; the hook back to the concept on project slides */
+.reveal .slides section[data-chapter]::before {
+  content: attr(data-chapter);
+  position: absolute;
+  top: -15px;
+  left: 0;
+  font-size: 0.42em;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.reveal .hook {
+  position: absolute;
+  top: -15px;
+  right: 0;
+  margin: 0;
+  font-size: 0.48em;
+  color: var(--accent);
+  background: var(--device-fill);
+  padding: 2px 10px;
+  border-radius: 6px;
+}
+.divider .chapters { color: var(--muted); font-size: 0.6em; margin-top: 0.4em; }

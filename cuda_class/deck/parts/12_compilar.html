@@ -1,0 +1,46 @@
+<section>
+  <h2>Compilar: do .cu ao código da GPU</h2>
+  <svg class="d" viewBox="0 0 1180 250" width="1180">
+    <rect class="gray" x="10" y="95" width="130" height="60" rx="8"/><text class="mid" x="75" y="132">gpu.cu</text>
+    <line class="line" x1="140" y1="125" x2="200" y2="125" marker-end="url(#arrow)"/>
+    <rect class="gray" x="200" y="95" width="110" height="60" rx="8"/><text class="mid bold" x="255" y="132">nvcc</text>
+    <line class="line" x1="310" y1="110" x2="380" y2="45" marker-end="url(#arrow)"/>
+    <line class="line" x1="310" y1="140" x2="380" y2="200" marker-end="url(#arrow)"/>
+    <rect class="host" x="380" y="15" width="250" height="56" rx="8"/><text class="mid" x="505" y="50">código do host → g++</text>
+    <rect class="device" x="380" y="172" width="250" height="56" rx="8"/><text class="mid" x="505" y="196">PTX: assembly virtual</text><text class="mid small muted" x="505" y="218">compute_XX</text>
+    <line class="line" x1="630" y1="200" x2="700" y2="200" marker-end="url(#arrow)"/>
+    <rect class="device" x="700" y="172" width="250" height="56" rx="8"/><text class="mid" x="825" y="196">SASS (cubin): o código real</text><text class="mid small muted" x="825" y="218">sm_XX, via ptxas</text>
+    <line class="line" x1="950" y1="200" x2="1010" y2="140" marker-end="url(#arrow)"/>
+    <line class="line" x1="630" y1="45" x2="1010" y2="110" marker-end="url(#arrow)"/>
+    <rect class="gray" x="1010" y="95" width="160" height="60" rx="8"/><text class="mid" x="1090" y="122">executável</text><text class="mid small muted" x="1090" y="144">(fatbin dentro)</text>
+  </svg>
+  <ul>
+    <li><strong>compute capability</strong> = a versão do SM: laptop 12.0 (<code>sm_120</code>), A30 8.0 (<code>sm_80</code>)</li>
+    <li class="fragment">SASS roda só naquela família; PTX é compilado pelo driver (JIT) para uma GPU mais nova; o <em>fatbin</em> leva os dois</li>
+    <li class="fragment"><strong>a nossa escolha:</strong> compilar direto para a GPU da máquina (<code>-arch=native</code>; na pituna, nvcc 11.5, o orquestrador pergunta ao driver e passa <code>sm_80</code>). Sem PTX, sem JIT: roda exatamente o que foi compilado e medido</li>
+  </ul>
+  <p class="source">guia CUDA 1.3 (compilação, compatibilidade); EP4: lab/engine.py (architecture_flags); EP3: nvcc buffon.cu -O2 -arch=native</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Lendo o binário: registradores e instruções</h2>
+  <pre class="terminal"><code class="nohighlight" data-trim data-noescape>
+<span class="dim">$ nvcc gpu.cu -O2 -arch=native -Xptxas -v           # o orquestrador guarda isto em build/*.report</span>
+ptxas info : Compiling entry function '_Z13trace_photons…' for 'sm_120'
+             40 bytes stack frame, 0 bytes spill stores, 0 bytes spill loads
+ptxas info : Used 80 registers, used 0 barriers
+<span class="dim">$ cuobjdump -sass star_gpu64                          # as instruções de máquina: 2 744, das quais 1 063 NOPs</span>
+  </code></pre>
+  <table class="compact">
+    <thead><tr><th>registradores por thread (FP64 · FP32)</th><th>compilador</th><th>alvo</th></tr></thead>
+    <tbody>
+      <tr><td>80 · 67</td><td>CUDA 13.3</td><td>sm_120 (laptop)</td></tr>
+      <tr><td>96 · —</td><td>CUDA 13.3</td><td>sm_80</td></tr>
+      <tr><td><strong>102 · 76</strong></td><td>CUDA 11.5</td><td>sm_80 (A30, pituna)</td></tr>
+    </tbody>
+  </table>
+  <p class="note fragment">quem decide os registradores é o <strong>compilador</strong>, para cada GPU; e os registradores decidem quantos warps cabem (a ocupação, adiante)</p>
+  <p class="source">main.py measure → parts/kernel.json (registers, instruction_mix); research/front_end_registers.py (os 96, pesquisa)</p>
+  <aside class="notes"></aside>
+</section>

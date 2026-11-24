@@ -1,17 +1,11 @@
 const PARTS = [
-  'História: de onde vêm as ideias',
-  'Arquitetura: o que há dentro de uma GPU',
-  'Guia I: o modelo de execução',
-  'Guia II: ponto flutuante',
-  'Números aleatórios em paralelo',
-  'EP3: a agulha de Buffon',
-  'Guia III: a memória',
-  'Guia IV: a ocupação',
-  'EP4: a estrela manchada',
-  'Fechamento',
+  'Introdução',
+  'Fundamentos',
+  'Projetos',
+  'Conclusão',
 ];
 
-const PART_MINUTES = [3, 12, 6, 16, 8, 8, 14, 8, 10, 25, 5];
+const PART_MINUTES = [3, 15, 50, 45, 5];
 
 const ERAS = ['1999', '2001–2006', '2006–2007', '2008–2010', '2012–2017', 'hoje'];
 

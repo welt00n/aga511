@@ -19,6 +19,6 @@ E o fio de tudo está escrito embaixo: um conceito nasce de um problema, é expl
 • exemplo: o SM nasce em 2006 → por dentro → unidade de toda aceleração
 • voltamos aqui no fim
 Esta tabela é o mapa das pontes que vamos atravessar. Cada linha é um conceito: onde ele nasceu na história, onde vou explicá-lo, e onde ele aparece medido num dos projetos.
-Um exemplo: o SM, o multiprocessador. Ele nasce em 2006, com a G80. Na parte 2 vamos ver o que há dentro dele. E no fim ele vira a unidade de toda aceleração que eu meço: um SM contra trinta e seis SMs.
+Um exemplo: o SM, o multiprocessador. Ele nasce em 2006, com a G80. Nos fundamentos vamos ver o que há dentro dele. E no fim ele vira a unidade de toda aceleração que eu meço: um SM contra trinta e seis SMs.
 Não vou ler a tabela agora. Vamos voltar a ela no fechamento, e aí cada linha vai fazer sentido.
 ▶ Escolher uma linha (o SM) e contar a ponte inteira, como exemplo.

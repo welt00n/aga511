@@ -1,8 +1,3 @@
-<section class="divider" data-part="4">
-  <p class="promise">O guia, com o nosso código: o que FP16, FP32 e FP64 custam e quanto valem, medido no Buffon.</p>
-  <aside class="notes"></aside>
-</section>
-
 <section>
   <h2>FP16, FP32 e FP64: os bits (IEEE 754)</h2>
   <svg class="d" viewBox="0 0 1180 330" width="1180">
@@ -28,26 +23,6 @@
   </ul>
   <p class="source">IEEE 754; guia CUDA 5.1 (FP32 : FP64 por compute capability), 5.6</p>
   <aside class="notes">A precisão é uma escolha física: a pergunta é se o erro de arredondamento é menor que o ruído do Monte Carlo. Aqui é, por um fator ~200.</aside>
-</section>
-
-<section>
-  <h2>O mesmo Buffon em FP64, FP32 e FP16</h2>
-  <table>
-    <thead><tr><th></th><th>agulhas/s (GPU)</th><th>6 casas de π</th><th>casas alcançáveis</th></tr></thead>
-    <tbody>
-      <tr><td>FP64</td><td class="number">\(6{,}6\times10^{9}\)</td><td class="number">14 min</td><td>14, em \(2{,}7\times10^{11}\) anos</td></tr>
-      <tr><td>FP32</td><td class="number">\(1{,}07\times10^{11}\)</td><td class="number"><strong>51 s</strong></td><td><strong>6: a 7ª nunca vem</strong></td></tr>
-      <tr><td>FP16</td><td class="number">\(1{,}03\times10^{11}\)</td><td class="number">nunca</td><td>3</td></tr>
-    </tbody>
-  </table>
-  <ul>
-    <li class="fragment">FP32 é 16× mais rápido: com ele, 6 casas saem em segundos em vez de minutos</li>
-    <li class="fragment">mas a comparação <code>x &lt;= L/2 · sinf(θ)</code> em 24 bits tem um <strong>viés</strong> de ~10⁻⁷: quando o erro estatístico cai abaixo dele, mais agulhas não ajudam</li>
-    <li class="fragment">não é erro acumulado: cada agulha é uma conta curta e independente; é um viés da comparação</li>
-  </ul>
-  <p class="question fragment">e a estrela, precisa de FP64?</p>
-  <p class="source">EP3/buffon.py --precision 64|32|16 → runs/…-report/report.txt</p>
-  <aside class="notes"></aside>
 </section>
 
 <section>
@@ -85,7 +60,7 @@
   </div>
   <ul>
     <li class="fragment">medido, sem FMA (<code>--fmad=false</code>): em FP64, <strong>a mesma imagem</strong> (e 7,5% mais ciclos); em FP32, <strong>outra imagem</strong></li>
-    <li class="fragment">por isso, na estrela: FP64 dá os mesmos bits na CPU e na GPU; FP32 move 3·10⁻⁴ dos fótons de pixel (veremos na parte 9)</li>
+    <li class="fragment">por isso, na estrela: FP64 dá os mesmos bits na CPU e na GPU; FP32 move 3·10⁻⁴ dos fótons de pixel (veremos no EP4)</li>
   </ul>
   <p class="source">guia CUDA 5.6 (IEEE 754, FMA, tabelas de ULP); main.py measure → parts/kernel.json (variante no_fma)</p>
   <aside class="notes"></aside>

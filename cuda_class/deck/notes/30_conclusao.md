@@ -1,6 +1,6 @@
 ## divisor
-• Parte 10, ~5 min
-Parte 10: o fechamento. O fio de volta, e como reproduzir cada número desta aula.
+• Parte 4 de 4, ~5 min
+Parte 4: a conclusão. O fio de volta, três lições, e como reproduzir cada número.
 
 ## O fio, de volta
 • a tabela do começo, atravessada
@@ -18,6 +18,16 @@ Dois: primeiro a correção. Antes de medir velocidade, os mesmos bits na CPU e 
 Três: Amdahl decide. Achem a parte serial, seja o contexto ou a imagem, meçam a execução inteira, e digam sempre contra o quê cada aceleração foi medida.
 ▶ Um clique por lição, devagar.
 
+## O que ficou de fora
+• tensor cores: matrizes numa instrução, desde 2017
+• bibliotecas: escrevemos à mão para medir
+• tiles: Triton, cuTile
+• o modelo de 2006 continua por baixo
+O que esta aula não cobriu. Os tensor cores: desde Volta, em 2017, as GPUs da NVIDIA multiplicam matrizes pequenas numa instrução só. É de lá que vem o desempenho da inteligência artificial. O nosso Monte Carlo é escalar, um fóton por thread, e não usa.
+As bibliotecas: CUB, Thrust, cuBLAS, cuFFT. Nós escrevemos à mão, porque o objetivo era entender e medir cada passo.
+E uma tendência: programar por blocos de dados, os tiles. O programa diz o que fazer com cada bloco de dados, e o compilador decide os threads. O Triton, da OpenAI, que é o padrão do PyTorch, e o cuTile, da NVIDIA, que está chegando.
+Mas por baixo de tudo isso continua o modelo de 2006: thread, warp, bloco, grid, SM. Que é o que vimos hoje.
+▶ Um clique por item.
 ## Cada número desta aula sai de um comando
 • engine (C++/CUDA) = o projeto
 • orquestrador (Python) = como é apresentado e analisado
@@ -34,4 +44,4 @@ O material para levar: o guia, com o nosso código. As quatro partes do guia que
 ## Obrigado
 • perguntas
 Obrigado. Perguntas?
-▶ Ter à mão: as duas GPUs (parte 2), o teto de Amdahl, a pirâmide da validação, threads persistentes.
+▶ Ter à mão: as duas GPUs (fundamentos), o teto de Amdahl, a pirâmide da validação, threads persistentes.

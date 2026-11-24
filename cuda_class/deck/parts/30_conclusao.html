@@ -1,5 +1,5 @@
-<section class="divider" data-part="10">
-  <p class="promise">O fio de volta, e como reproduzir cada número desta aula.</p>
+<section class="divider" data-part="4">
+  <p class="promise">O fio de volta, três lições, e como reproduzir cada número desta aula.</p>
   <aside class="notes"></aside>
 </section>
 
@@ -24,6 +24,17 @@
     <li class="fragment">Primeiro a correção: os mesmos bits na CPU e na GPU.</li>
     <li class="fragment">Amdahl decide: ache a parte serial (o contexto, a imagem), meça a execução inteira e diga contra o quê cada aceleração foi medida.</li>
   </ol>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O que ficou de fora</h2>
+  <ul>
+    <li><strong>tensor cores</strong> (desde Volta, 2017): uma multiplicação de matrizes pequenas numa instrução; é de onde vem o desempenho da IA. O nosso Monte Carlo é escalar, e não usa</li>
+    <li class="fragment"><strong>as bibliotecas</strong>: CUB, Thrust, cuBLAS, cuFFT; escrevemos à mão para entender e medir cada passo</li>
+    <li class="fragment"><strong>programar por blocos de dados</strong> (<em>tiles</em>): o programa divide os dados em blocos e o compilador divide em threads. Triton (OpenAI, o padrão do PyTorch) e cuTile (NVIDIA, chegando em CUDA Python e depois C++)</li>
+    <li class="fragment">o modelo de 2006 (thread, warp, bloco, grid, SM) não mudou: é ele que continua por baixo</li>
+  </ul>
   <aside class="notes"></aside>
 </section>
 
