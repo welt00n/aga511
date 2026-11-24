@@ -5,7 +5,7 @@ Parte 10: o fechamento. O fio de volta, e como reproduzir cada número desta aul
 ## O fio, de volta
 • a tabela do começo, atravessada
 • ler 2 ou 3 linhas
-Lembram da tabela do começo? Agora cada linha foi atravessada. Os pixels independentes de 1999 viraram um fóton por iteração. O SM de 2006 virou a unidade de toda aceleração. O FP64 de 2008 virou 16 vezes mais lento aqui, e outra coisa na A30. E os números aleatórios em paralelo viraram a mesma imagem na CPU e na GPU.
+Lembram da tabela do começo? Agora cada linha foi atravessada. Os pixels independentes de 1999 viraram um fóton por iteração. O SM de 2006 virou a unidade de toda aceleração. O FP64 de 2008 virou 16 vezes mais lento aqui, e só 1,8 vez na A30. E os números aleatórios em paralelo viraram a mesma imagem na CPU e na GPU.
 ▶ Ler duas ou três linhas, não todas.
 
 ## Três lições

@@ -66,6 +66,8 @@ def compile_kernel(precision, output, flags):
 
 
 def kernel_cubin(precision, folder, architecture="native", flags=()):
+    if architecture == "native" and engine.nvcc_release() < engine.NATIVE_SINCE and engine.gpu_compute_capability():
+        architecture = engine.gpu_compute_capability()
     output = os.path.join(folder, f"gpu{precision}_{architecture}.cubin")
     arch = ["-arch=native"] if architecture == "native" else [f"-arch=sm_{architecture}"]
     compile_kernel(precision, output, [*arch, "-lineinfo", "-cubin", *flags])
@@ -136,6 +138,7 @@ def sm_limits():
 
 
 REGISTER_STEP = 8
+PARTITIONS_PER_SM = 4
 A30_LIMITS = {"NAME": "A30 (Ampere tuning guide)", "COMPUTE_CAPABILITY": 80, "SMS": 56,
               "REGISTERS_PER_SM": 65536, "MAX_THREADS_PER_SM": 2048, "MAX_BLOCKS_PER_SM": 32, "WARP_SIZE": 32}
 
@@ -145,7 +148,8 @@ def registers_per_warp(registers, limits):
 
 
 def warps_allowed_by_registers(registers, limits):
-    return limits["REGISTERS_PER_SM"] // registers_per_warp(registers, limits)
+    registers_per_partition = limits["REGISTERS_PER_SM"] // PARTITIONS_PER_SM
+    return PARTITIONS_PER_SM * (registers_per_partition // registers_per_warp(registers, limits))
 
 
 def max_warps(limits):

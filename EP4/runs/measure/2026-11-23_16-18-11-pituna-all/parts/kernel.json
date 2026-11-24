@@ -1,0 +1,338 @@
+{
+  "resources": {
+    "fp64": {
+      "registers": 102,
+      "spill_bytes": 0,
+      "local_bytes": 48,
+      "constant_bytes": 18048,
+      "threads_per_block": 512,
+      "blocks_per_sm": 1,
+      "occupancy": 0.25
+    },
+    "fp32": {
+      "registers": 76,
+      "spill_bytes": 0,
+      "local_bytes": 32,
+      "constant_bytes": 17256,
+      "threads_per_block": 768,
+      "blocks_per_sm": 1,
+      "occupancy": 0.375
+    }
+  },
+  "variants": {
+    "fp64": [
+      {
+        "photons": 3000000000,
+        "registers": 102,
+        "occupancy": 0.25,
+        "threads_per_block": 512,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 0.615223,
+          "min": 0.614456,
+          "max": 0.617278,
+          "spread": 0.00458695464896467,
+          "repeats": 3
+        },
+        "photons_per_second": 4876280633.201295,
+        "cycles": 782476900,
+        "effective_mhz": 1273.4465934094549,
+        "sm_clock_mhz": 930.0,
+        "power_w": 32.63,
+        "power_cap_share": 0.0,
+        "image_digest": "6e3ce8d4bfc33872",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 1.0,
+        "cycles_vs_baseline": 1.0,
+        "image_equals_baseline": true,
+        "variant": "baseline",
+        "spill_bytes": 0
+      },
+      {
+        "photons": 3000000000,
+        "registers": 96,
+        "occupancy": 0.312,
+        "threads_per_block": 640,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 0.570969,
+          "min": 0.566011,
+          "max": 0.581164,
+          "spread": 0.026539094066402858,
+          "repeats": 3
+        },
+        "photons_per_second": 5254225711.028095,
+        "cycles": 714616403,
+        "effective_mhz": 1251.336783608217,
+        "sm_clock_mhz": 930.0,
+        "power_w": 32.53,
+        "power_cap_share": 0.013333333333333334,
+        "image_digest": "6e3ce8d4bfc33872",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 0.92806835895277,
+        "cycles_vs_baseline": 0.9132747599322102,
+        "image_equals_baseline": true,
+        "variant": "scene_in_global",
+        "spill_bytes": 0
+      },
+      {
+        "photons": 3000000000,
+        "registers": 102,
+        "occupancy": 0.25,
+        "threads_per_block": 512,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 0.614428,
+          "min": 0.613859,
+          "max": 0.648219,
+          "spread": 0.05592193064118163,
+          "repeats": 3
+        },
+        "photons_per_second": 4882589986.133445,
+        "cycles": 802604575,
+        "effective_mhz": 1306.263020239963,
+        "sm_clock_mhz": 930.0,
+        "power_w": 32.44,
+        "power_cap_share": 0.0,
+        "image_digest": "6e3ce8d4bfc33872",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 0.9987077856322016,
+        "cycles_vs_baseline": 1.0257230277341094,
+        "image_equals_baseline": true,
+        "variant": "no_fma",
+        "spill_bytes": 0
+      },
+      {
+        "photons": 3000000000,
+        "registers": 118,
+        "occupancy": 0.25,
+        "threads_per_block": 512,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 0.61122,
+          "min": 0.60388,
+          "max": 0.619436,
+          "spread": 0.02545073786852527,
+          "repeats": 3
+        },
+        "photons_per_second": 4908216354.176892,
+        "cycles": 794298441,
+        "effective_mhz": 1300.2884738719283,
+        "sm_clock_mhz": 930.0,
+        "power_w": 32.33,
+        "power_cap_share": 0.0,
+        "image_digest": "6e3ce8d4bfc33872",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 0.9934934162084318,
+        "cycles_vs_baseline": 1.0151078466341945,
+        "image_equals_baseline": true,
+        "variant": "sections",
+        "spill_bytes": 0
+      }
+    ],
+    "fp32": [
+      {
+        "photons": 50000000000,
+        "registers": 76,
+        "occupancy": 0.375,
+        "threads_per_block": 768,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 5.810651,
+          "min": 5.778865,
+          "max": 5.826177,
+          "spread": 0.008142289048163569,
+          "repeats": 3
+        },
+        "photons_per_second": 8604887817.217037,
+        "cycles": 8248562198,
+        "effective_mhz": 1419.0142261168328,
+        "sm_clock_mhz": 945.0,
+        "power_w": 32.92,
+        "power_cap_share": 0.0,
+        "image_digest": "4e0cfe43ff1fa6ba",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 1.0,
+        "cycles_vs_baseline": 1.0,
+        "image_equals_baseline": true,
+        "variant": "baseline",
+        "spill_bytes": 0
+      },
+      {
+        "photons": 50000000000,
+        "registers": 76,
+        "occupancy": 0.375,
+        "threads_per_block": 768,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 5.922803,
+          "min": 5.89657,
+          "max": 5.924163,
+          "spread": 0.0046587738947252546,
+          "repeats": 3
+        },
+        "photons_per_second": 8441948854.284027,
+        "cycles": 8423039896,
+        "effective_mhz": 1422.137439992517,
+        "sm_clock_mhz": 990.0,
+        "power_w": 32.92,
+        "power_cap_share": 0.0,
+        "image_digest": "4e0cfe43ff1fa6ba",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 1.0193011075695304,
+        "cycles_vs_baseline": 1.0211524983156828,
+        "image_equals_baseline": true,
+        "variant": "scene_in_global",
+        "spill_bytes": 0
+      },
+      {
+        "photons": 50000000000,
+        "registers": 76,
+        "occupancy": 0.375,
+        "threads_per_block": 768,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 5.92481,
+          "min": 5.916462,
+          "max": 5.943761,
+          "spread": 0.0046075739137626665,
+          "repeats": 3
+        },
+        "photons_per_second": 8439089185.982335,
+        "cycles": 8433248203,
+        "effective_mhz": 1423.3524442134008,
+        "sm_clock_mhz": 975.0,
+        "power_w": 32.92,
+        "power_cap_share": 0.0,
+        "image_digest": "f9b5d91a8d88cb2f",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 1.0196465077665136,
+        "cycles_vs_baseline": 1.0223900845464655,
+        "image_equals_baseline": false,
+        "variant": "no_fma",
+        "spill_bytes": 0
+      },
+      {
+        "photons": 50000000000,
+        "registers": 92,
+        "occupancy": 0.312,
+        "threads_per_block": 640,
+        "blocks_per_sm": 1,
+        "kernel_time": {
+          "median": 6.353404,
+          "min": 6.334581,
+          "max": 6.381701,
+          "spread": 0.00741649673151583,
+          "repeats": 3
+        },
+        "photons_per_second": 7869797041.082229,
+        "cycles": 9049006281,
+        "effective_mhz": 1424.276857098966,
+        "sm_clock_mhz": 975.0,
+        "power_w": 32.925,
+        "power_cap_share": 0.0,
+        "image_digest": "4e0cfe43ff1fa6ba",
+        "same_image_every_repeat": true,
+        "time_vs_baseline": 1.09340657354916,
+        "cycles_vs_baseline": 1.0970404373254385,
+        "image_equals_baseline": true,
+        "variant": "sections",
+        "spill_bytes": 0
+      }
+    ]
+  },
+  "sections": {
+    "fp64": [
+      {
+        "name": "surface",
+        "share": 0.2475
+      },
+      {
+        "name": "direction",
+        "share": 0.3998
+      },
+      {
+        "name": "spots",
+        "share": 0.088
+      },
+      {
+        "name": "bin",
+        "share": 0.1596
+      },
+      {
+        "name": "pixel",
+        "share": 0.0042
+      },
+      {
+        "name": "chunk",
+        "share": 0.0001
+      },
+      {
+        "name": "record",
+        "share": 0.1007
+      }
+    ],
+    "fp32": [
+      {
+        "name": "surface",
+        "share": 0.2534
+      },
+      {
+        "name": "direction",
+        "share": 0.3894
+      },
+      {
+        "name": "spots",
+        "share": 0.0977
+      },
+      {
+        "name": "bin",
+        "share": 0.1107
+      },
+      {
+        "name": "pixel",
+        "share": 0.0057
+      },
+      {
+        "name": "chunk",
+        "share": 0.0001
+      },
+      {
+        "name": "record",
+        "share": 0.143
+      }
+    ]
+  },
+  "instruction_mix": {
+    "star_gpu64": {
+      "integer units": 968,
+      "moves, special registers": 34,
+      "control flow": 212,
+      "constant loads": 7,
+      "global memory": 26,
+      "atomics (L2)": 11,
+      "conversions": 25,
+      "FP64 units": 270,
+      "special function unit (MUFU)": 14,
+      "local memory (stack, spills)": 14,
+      "uniform datapath": 7,
+      "other": 9,
+      "FP32 cores": 51
+    },
+    "star_gpu32": {
+      "integer units": 917,
+      "moves, special registers": 35,
+      "control flow": 242,
+      "constant loads": 6,
+      "global memory": 5,
+      "atomics (L2)": 11,
+      "conversions": 29,
+      "FP32 cores": 266,
+      "other": 13,
+      "special function unit (MUFU)": 18,
+      "uniform datapath": 10,
+      "local memory (stack, spills)": 20,
+      "FP64 units": 4
+    }
+  }
+}

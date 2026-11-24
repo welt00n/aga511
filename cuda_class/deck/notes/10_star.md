@@ -119,11 +119,11 @@ Pergunta: com uma imagem de 2048, a execução inteira escala melhor ou pior?
 • 1,56·10¹³ fótons; 1 h 43 min no laptop
 • 4 passes (20 GB > 8 GB)
 • SNR medida = prevista: 14,0 / 11,7
-• A30: 24 GB, 1 passe · [A30]
+• A30: 24 GB, 1 passe, ≈ 30 min previstos
 A mesma estrela em 2048 por 2048. 15,6 trilhões de fótons: 93 minutos de fótons, uma hora e quarenta e três no total, no laptop.
 Foram 4 passes: 20 GB de imagem não cabem em 8, e cada passe traça os fótons de novo, guardando só alguns observadores.
 A relação sinal-ruído medida bate com a prevista: 14,0 no centro, 11,7 na borda.
-A A30 tem 24 GB: um passe só. [A30: o tempo dela.]
+A A30 tem 24 GB: um passe só. Com os 8,6 bilhões de fótons por segundo que medimos nela, a previsão é de meia hora. [A30: se a execução da noite terminou, o tempo medido.]
 
 ## Mais fótons, imagem mais limpa
 • SNR = √(fótons por pixel)
@@ -135,18 +135,29 @@ E cada degrau é exatamente o começo do seguinte: são somas parciais. Isso só
 ▶ Deixar o vídeo rodar uma volta.
 
 ## A A30: Amdahl em 56 SMs
-• [A30: figura + números]
-• fótons: FP64 rápido; execução inteira: o disco do IAG
-[A30: trocar o quadro tracejado pela figura da A30 e preencher.]
-O que esperar na comparação: nos fótons, a A30 tem FP64 rápido; na execução inteira, o teto depende do disco do IAG, que é onde a imagem é salva.
+• fótons: 48,7× em 56 SMs; em ciclos 55,7×
+• clock: 1 440 → 1 255 MHz
+• execução inteira: 2,9×, teto ≈ 4
+• 0,6 s de fótons contra 13 s de disco
+• cura: N maior (Gustafson)
+Na A30, os fótons escalam muito bem: 56 SMs fazem 48,7 vezes o trabalho de um. Contando ciclos, 55,7: o trabalho escala quase perfeito, e o que se perde é o clock, que cai de 1 440 para 1 255 MHz quando todos os SMs trabalham.
+Mas a execução inteira só fica 2,9 vezes mais rápida, e o teto de Amdahl é 4. Por quê? Em 56 SMs, os fótons levam 0,6 segundo, e salvar a imagem no disco do IAG leva 13. É Amdahl ao vivo: a parte serial manda.
+A cura não é mais SMs. É mais trabalho por execução: o N desta medida foi escolhido para o laptop, e é pequeno para a A30. Na escala fraca, em que o N cresce com os SMs, a eficiência fica em 1. Isso é Gustafson.
+▶ Um clique por item.
 
 ## O laptop e a A30
 • a resposta da parte 2: FP64? FP32?
 • por SM por GHz: o que um SM faz por ciclo
-• [A30: main.py compare]
+• FP32: laptop 1,1·10¹⁰ × A30 8,6·10⁹ — o clock
+• FP64: A30 4,8·10⁹, 7,2× o laptop
+• por SM por GHz: FP32 igual; FP64 10,5×
+• a previsão acertou
+• FP64: a mesma imagem, bit a bit
 Agora a resposta à pergunta da parte 2: qual das duas ganha em FP64, e em FP32.
-A linha "por SM por GHz" tira da conta o número de SMs e o clock, e deixa o que um SM faz por ciclo.
-[A30: preencher com main.py compare.]
+Em FP32, ganha o meu laptop: 11 bilhões de fótons por segundo contra 8,6. Mas olhem a linha por SM por GHz: as duas fazem o mesmo trabalho por SM por ciclo. O laptop ganha só no clock, 2,7 GHz contra 1,4.
+Em FP64, a A30 é 7,2 vezes mais rápida, e por SM por ciclo faz 10,5 vezes mais: 32 unidades FP64 por SM contra 2. Por isso a razão entre FP32 e FP64 cai de 16,6 para 1,8.
+Antes de ir ao IAG, previ a A30 a partir do laptop e da ficha técnica: FP32 entre 4,3 e 8,6 bilhões, FP64 entre 2,6 e 7,3. As duas medidas caíram dentro.
+E a última linha: a imagem em FP64 saiu idêntica, bit a bit, em duas arquiteturas e dois compiladores diferentes. Em FP32, não: o último bit muda, como vimos na parte de ponto flutuante.
 
 ## Uma comparação justa
 • "100× mais rápida que a CPU": GPU inteira × 1 núcleo

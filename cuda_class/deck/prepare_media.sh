@@ -5,6 +5,8 @@ set -e
 cd "$(dirname "$0")"
 ROOT=../..
 MEASURE=$ROOT/EP4/runs/measure/2026-11-22_20-25-24-Welton-all
+A30=$ROOT/EP4/runs/measure/2026-11-23_16-18-11-pituna-all
+COMPARE=$ROOT/EP4/runs/compare/2026-11-23_21-25-43-Welton-vs-pituna
 SHOW=$ROOT/EP4/runs/make/2026-11-22_20-07-02-1024-f300-gpu32-snr10
 LADDER=$ROOT/EP4/runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13
 STAR_2K=$ROOT/EP4/runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10
@@ -15,6 +17,10 @@ mkdir -p figures videos
 for name in amdahl_ceiling_fp64 costs_large_n registers_and_occupancy phases_fp64 costs_compute costs_memory; do
     cp $MEASURE/figures/$name.png figures/
 done
+for name in amdahl_ceiling_fp64 registers_and_occupancy phases_fp64; do
+    cp $A30/figures/$name.png figures/${name}_a30.png
+done
+cp $COMPARE/figures/speeds.png figures/compare_speeds.png
 cp $MEASURE/validation/independent-gpu64/comparison.png figures/independent_comparison.png
 cp $EP3/amdahl.png figures/ep3_amdahl.png
 cp $EP3/error.png figures/ep3_error.png

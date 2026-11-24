@@ -42,7 +42,7 @@ Facts from the sources, no data: Cray-1 (1976), Connection Machine CM-1 (1985, 6
 ### 3. Terminology and memory
 | Point | Source | Status |
 |---|---|---|
-| our launch: FP64 80 registers → 25 warps allowed, 24 launched (blocks fit only whole), 768 threads × 1 block per SM, occupancy 0.50, 27 648 threads; FP32 67 → 28 warps, 0.58 | the launch line of every GPU product; `M/parts/kernel.json` → `resources` | ✓ |
+| our launch: FP64 80 registers → 24 warps (4 register quarters × 6), 768 threads × 1 block per SM, occupancy 0.50, 27 648 threads; FP32 67 → 28 warps, 0.58 | the launch line of every GPU product; `M/parts/kernel.json` → `resources` | ✓ |
 | the star's description in constant memory (bytes) | `M/parts/kernel.json` → `resources.*.constant_bytes` | ✓ |
 | constant vs global for the star (speed) | `measure` kernel part, variant `scene_in_global` | ✓ |
 

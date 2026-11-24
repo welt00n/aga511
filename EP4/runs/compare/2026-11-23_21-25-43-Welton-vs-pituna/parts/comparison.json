@@ -1,0 +1,174 @@
+{
+  "machines": [
+    {
+      "name": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "folder": "measure/2026-11-22_20-25-24-Welton-all",
+      "host": "Welton",
+      "code": "72b86b63cbf7",
+      "started": "2026-11-22T20:25:24",
+      "sms": 36,
+      "cc": 120,
+      "threads_per_sm": 1536,
+      "registers_per_sm": 65536,
+      "driver": "621.14",
+      "nvcc": "Build cuda_13.3.r13.3/compiler.38244171_0"
+    },
+    {
+      "name": "NVIDIA A30",
+      "folder": "measure/2026-11-23_16-18-11-pituna-all",
+      "host": "pituna",
+      "code": "72b86b63cbf7",
+      "started": "2026-11-23T16:18:11",
+      "sms": 56,
+      "cc": 80,
+      "threads_per_sm": 2048,
+      "registers_per_sm": 65536,
+      "driver": "595.99.02",
+      "nvcc": "Build cuda_11.5.r11.5/compiler.30672275_0"
+    }
+  ],
+  "speeds": [
+    {
+      "machine": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": 64,
+      "photons_per_second": 668691000.0,
+      "per_sm": 18574750.0,
+      "per_sm_per_ghz": 6437861.9292382635,
+      "clock_mhz": 2885.2358444720157,
+      "power_w": 36.44,
+      "power_cap_share": 0.0,
+      "one_sm": 18441990.0
+    },
+    {
+      "machine": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": 32,
+      "photons_per_second": 11106260000.0,
+      "per_sm": 308507222.2222222,
+      "per_sm_per_ghz": 112646475.89660117,
+      "clock_mhz": 2738.720583726052,
+      "power_w": 44.34,
+      "power_cap_share": 0.37254901960784315,
+      "one_sm": 314628900.0
+    },
+    {
+      "machine": "NVIDIA A30",
+      "precision": 64,
+      "photons_per_second": 4812228000.0,
+      "per_sm": 85932642.85714285,
+      "per_sm_per_ghz": 67480366.51232588,
+      "clock_mhz": 1273.4465934094549,
+      "power_w": 32.63,
+      "power_cap_share": 0.0,
+      "one_sm": 98838570.0
+    },
+    {
+      "machine": "NVIDIA A30",
+      "precision": 32,
+      "photons_per_second": 8592732000.0,
+      "per_sm": 153441642.85714287,
+      "per_sm_per_ghz": 108132561.34650579,
+      "clock_mhz": 1419.0142261168328,
+      "power_w": 32.92,
+      "power_cap_share": 0.0,
+      "one_sm": 156596200.0
+    }
+  ],
+  "scaling": [
+    {
+      "machine": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": 64,
+      "sms": 36,
+      "strong_speedup": 36.25915638609952,
+      "strong_p": 0.9991668335059876,
+      "whole_p": 0.9736604122673423,
+      "cycles_speedup": 36.114539006816216,
+      "weak_efficiency": 0.9933176034916369,
+      "s_prime": 0.4831687673600526
+    },
+    {
+      "machine": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": 32,
+      "sms": 36,
+      "strong_speedup": 35.299545576310436,
+      "strong_p": 1.0048641517590302,
+      "whole_p": 0.9711490155675496,
+      "cycles_speedup": 36.28177324353968,
+      "weak_efficiency": 0.9393755972390728,
+      "s_prime": 0.5700427578299324
+    },
+    {
+      "machine": "NVIDIA A30",
+      "precision": 64,
+      "sms": 56,
+      "strong_speedup": 48.687744220515484,
+      "strong_p": 0.9969322196470789,
+      "whole_p": 0.7658369452445314,
+      "cycles_speedup": 55.72099814959394,
+      "weak_efficiency": 1.0176175627033166,
+      "s_prime": 0.9533449420937864
+    },
+    {
+      "machine": "NVIDIA A30",
+      "precision": 32,
+      "sms": 56,
+      "strong_speedup": 54.87191948403737,
+      "strong_p": 0.9994169598147841,
+      "whole_p": 0.9653775203163061,
+      "cycles_speedup": 55.72449359373795,
+      "weak_efficiency": 0.9926710868826617,
+      "s_prime": 0.7096902652104381
+    }
+  ],
+  "occupancy": [
+    {
+      "machine": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": "fp64",
+      "registers": 80,
+      "occupancy": 0.5,
+      "best_registers": 72,
+      "best_occupancy": 0.583,
+      "best_cycles": 0.9990788124419381
+    },
+    {
+      "machine": "NVIDIA GeForce RTX 5070 Laptop GPU",
+      "precision": "fp32",
+      "registers": 67,
+      "occupancy": 0.583,
+      "best_registers": 67,
+      "best_occupancy": 0.583,
+      "best_cycles": 1.0
+    },
+    {
+      "machine": "NVIDIA A30",
+      "precision": "fp64",
+      "registers": 102,
+      "occupancy": 0.25,
+      "best_registers": 72,
+      "best_occupancy": 0.438,
+      "best_cycles": 0.8586566555511096
+    },
+    {
+      "machine": "NVIDIA A30",
+      "precision": "fp32",
+      "registers": 76,
+      "occupancy": 0.375,
+      "best_registers": 56,
+      "best_occupancy": 0.562,
+      "best_cycles": 0.9766186452413776
+    }
+  ],
+  "digests": [
+    {
+      "binary": "gpu32",
+      "NVIDIA GeForce RTX 5070 Laptop GPU": "e353fecf2d0af21b",
+      "NVIDIA A30": "b7957c00d68932b3",
+      "identical": false
+    },
+    {
+      "binary": "gpu64",
+      "NVIDIA GeForce RTX 5070 Laptop GPU": "cdf9e954ff51acea",
+      "NVIDIA A30": "cdf9e954ff51acea",
+      "identical": true
+    }
+  ]
+}

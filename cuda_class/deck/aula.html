@@ -280,15 +280,15 @@
         <li>imagem 1024², 300 quadros por rotação</li>
         <li>\(N = 3{,}9\times10^{12}\) fótons, SNR 10</li>
         <li><strong>6 min</strong> nos 36 SMs; <strong>3,5 h</strong> em um SM</li>
-        <li>em 2048²: \(1{,}6\times10^{13}\) fótons, 1 h 43 min no laptop · <span class="a30">[A30: tempo]</span></li>
+        <li>em 2048²: \(1{,}6\times10^{13}\) fótons, 1 h 43 min no laptop; na A30, ≈ 30 min previstos <span class="a30">[A30: medido]</span></li>
       </ul>
       <p class="question fragment">Como?</p>
     </div>
   </div>
   <p class="source">main.py make --snr 10</p>
   <aside class="notes">
-<div class="cues"><p>deixar o vídeo rodar (10 s)</p><p>3,9·10¹² fótons, 7 observadores, 1024²</p><p>6 min em 36 SMs; 3,5 h em 1 SM</p><p>2048²: 1 h 43 min no laptop · [A30]</p></div>
-<div class="script"><p>Antes de continuar, quero mostrar onde a gente vai chegar.</p><p>Isto é uma estrela com manchas, girando, vista por sete observadores, dos dois hemisférios. A imagem é 1024 por 1024, com 300 quadros por rotação.</p><p>São 3,9 trilhões de fótons, o que dá uma relação sinal-ruído de 10. Nos 36 SMs do meu laptop: seis minutos. Num SM só: três horas e meia. E a mesma estrela em 2048 por 2048: uma hora e quarenta e três minutos no laptop. [A30: e na A30, tanto.]</p></div>
+<div class="cues"><p>deixar o vídeo rodar (10 s)</p><p>3,9·10¹² fótons, 7 observadores, 1024²</p><p>6 min em 36 SMs; 3,5 h em 1 SM</p><p>2048²: 1 h 43 min no laptop; A30 ≈ 30 min previstos</p></div>
+<div class="script"><p>Antes de continuar, quero mostrar onde a gente vai chegar.</p><p>Isto é uma estrela com manchas, girando, vista por sete observadores, dos dois hemisférios. A imagem é 1024 por 1024, com 300 quadros por rotação.</p><p>São 3,9 trilhões de fótons, o que dá uma relação sinal-ruído de 10. Nos 36 SMs do meu laptop: seis minutos. Num SM só: três horas e meia. E a mesma estrela em 2048 por 2048: uma hora e quarenta e três minutos no laptop. Na A30 do IAG, a previsão é de meia hora. [A30: se a execução da noite terminou, dizer o tempo medido.]</p></div>
 <div class="actions"><p>Deixar o vídeo rodar uma volta em silêncio antes de falar.</p><p>Clique: "Como?". Dizer: a resposta é a aula; voltamos aqui na parte 9.</p></div>
 </aside>
 </section>
@@ -862,16 +862,16 @@ __global__ void soma(const float *a, const float *b, float *c, long long n) {
     <div class="main">
       <ul>
         <li class="fragment">um bloco só entra num SM se couber <strong>inteiro</strong>: os seus threads podem chamar <code>__syncthreads()</code>, e então precisam estar todos vivos ao mesmo tempo</li>
-        <li class="fragment">por isso, com 80 registradores, cabem 25 warps e lançamos <strong>24</strong>: um bloco de 24 warps, inteiro (a conta vem na parte 8)</li>
+        <li class="fragment">por isso a API de ocupação escolhe o bloco para caber inteiro: com 80 registradores cabem 24 warps, e o bloco tem <strong>24 warps</strong>, um por SM (a conta vem na parte 8)</li>
         <li class="fragment">os blocos rodam em <strong>qualquer ordem</strong>: um bloco nunca pode esperar outro</li>
       </ul>
       <p class="question fragment">o bloco 0 escreve uma flag; o bloco 1 espera por ela. Funciona?</p>
     </div>
   </div>
   <aside class="notes">
-<div class="cues"><p>guia 1.2.2.1: um bloco, um SM; qualquer ordem</p><p>inteiro: __syncthreads precisa de todos vivos</p><p>25 warps cabem, lançamos 24</p><p>pergunta: bloco 0 escreve uma flag, bloco 1 espera. Funciona?</p></div>
-<div class="script"><p>O guia é bem claro: todos os threads de um bloco rodam num único SM, os blocos rodam em qualquer ordem, e não há garantia de escalonamento entre eles.</p><p>Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso, com 80 registradores, cabem 25 warps no SM, mas nós lançamos 24: um bloco de 24 warps, inteiro. A conta vem na parte 8.</p><p>Uma pergunta: o bloco 0 escreve uma flag, e o bloco 1 fica esperando por ela. Funciona?</p></div>
-<div class="actions"><p>Cliques: inteiro, 25 e 24, qualquer ordem. Clique: a pergunta.</p><p>Resposta: depende da ordem; se o bloco 1 ocupar o lugar e ficar esperando, o 0 nunca entra e a GPU trava. Nos EPs, os blocos só se falam por atômicos que nunca esperam.</p></div>
+<div class="cues"><p>guia 1.2.2.1: um bloco, um SM; qualquer ordem</p><p>inteiro: __syncthreads precisa de todos vivos</p><p>a API escolhe o bloco que cabe inteiro: 24 warps</p><p>pergunta: bloco 0 escreve uma flag, bloco 1 espera. Funciona?</p></div>
+<div class="script"><p>O guia é bem claro: todos os threads de um bloco rodam num único SM, os blocos rodam em qualquer ordem, e não há garantia de escalonamento entre eles.</p><p>Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso a API de ocupação escolhe um bloco que caiba inteiro: com 80 registradores cabem 24 warps no SM, e o nosso bloco tem exatamente 24, um por SM. A conta vem na parte 8.</p><p>Uma pergunta: o bloco 0 escreve uma flag, e o bloco 1 fica esperando por ela. Funciona?</p></div>
+<div class="actions"><p>Cliques: inteiro, 24 warps, qualquer ordem. Clique: a pergunta.</p><p>Resposta: depende da ordem; se o bloco 1 ocupar o lugar e ficar esperando, o 0 nunca entra e a GPU trava. Nos EPs, os blocos só se falam por atômicos que nunca esperam.</p></div>
 </aside>
 </section>
 
@@ -1543,10 +1543,10 @@ __device__ void count_photon_atomic(
 </section>
 <!-- ================================ 09_occupancy -->
 <section class="divider" data-part="8">
-  <p class="promise">O guia, com o nosso código: quantos warps cabem num SM, e por que mais warps não foram mais rápidos aqui.</p>
+  <p class="promise">O guia, com o nosso código: quantos warps cabem num SM, por que mais warps não ajudaram no laptop, e por que ajudaram na A30.</p>
   <aside class="notes">
-<div class="cues"><p>Parte 8, ~10 min</p><p>quantos warps cabem; o guia recomenda; nós medimos</p></div>
-<div class="script"><p>Parte 8: o quarto capítulo do guia, a ocupação. Quantos warps cabem num SM, o que o guia recomenda, e o que medimos.</p></div>
+<div class="cues"><p>Parte 8, ~10 min</p><p>quantos warps cabem; o guia recomenda; nós medimos, nas duas GPUs</p></div>
+<div class="script"><p>Parte 8: o quarto capítulo do guia, a ocupação. Quantos warps cabem num SM, o que o guia recomenda, e o que medimos no laptop e na A30.</p></div>
 </aside>
 </section>
 
@@ -1582,40 +1582,41 @@ __device__ void count_photon_atomic(
 
 <section>
   <h2>Os registradores decidem quantos warps cabem</h2>
-  <p class="formula">\(\text{warps que cabem} = \dfrac{65\,536}{\lceil r/8\rceil\cdot 8 \times 32}\qquad\text{ocupação} = \dfrac{\text{warps residentes}}{\text{máximo}}\)</p>
+  <p class="formula">\(\text{warps que cabem} = 4\times\left\lfloor\dfrac{16\,384}{\lceil r/8\rceil\cdot 8 \times 32}\right\rfloor\qquad\text{ocupação} = \dfrac{\text{warps residentes}}{\text{máximo}}\)</p>
   <svg class="d" viewBox="0 0 1180 320" width="1180">
     <text class="bold" x="10" y="30">laptop, FP64</text><text class="small muted" x="10" y="52">80 registradores</text>
     <g id="occupancy-fp64"></g>
     <text class="bold" x="10" y="130">laptop, FP32</text><text class="small muted" x="10" y="152">67 → 72 registradores</text>
     <g id="occupancy-fp32"></g>
-    <text class="bold" x="10" y="230">A30, FP64</text><text class="small muted" x="10" y="252">96 registradores</text>
+    <text class="bold" x="10" y="230">A30, FP64</text><text class="small muted" x="10" y="252">102 → 104 registradores</text>
     <g id="occupancy-a30"></g>
-    <text class="tiny muted" x="250" y="312">cada quadrado: um warp · azul: residente · azul-claro: cabe nos registradores, mas o bloco não cabe inteiro · cinza: sem registradores</text>
+    <text class="tiny muted" x="250" y="312">cada quadrado: um warp · 4 grupos: os 4 quartos do SM, cada um com 16 384 registradores e o seu escalonador · azul: residente</text>
   </svg>
-  <p class="source">main.py measure → parts/occupancy.json (this_gpu, targets); a linha de lançamento de todo produto de GPU</p>
+  <p class="source">main.py measure → parts/occupancy.json, figures/registers_and_occupancy.png; a linha de lançamento de todo produto de GPU</p>
   <aside class="notes">
-<div class="cues"><p>65 536 registradores por SM, em passos de 8 por thread</p><p>FP64: 80 → cabem 25, lançamos 24 → 0,50</p><p>FP32: 67 → 72 → 28 → 0,58</p><p>A30 FP64: 96 → 21 de 64 → 0,33</p></div>
-<div class="script"><p>Quantos warps cabem num SM? Quem decide são os registradores. O SM tem 65 536, e eles são dados por warp, em passos de 8 por thread.</p><p>No nosso FP64, 80 registradores por thread: 2 560 por warp. Cabem 25 warps, mas lançamos 24, porque o bloco só entra inteiro. Ocupação: 24 de 48, 0,50.</p><p>Em FP32, 67 arredonda para 72: cabem 28, ocupação 0,58.</p><p>E na A30, o mesmo código compilado para ela pede 96 registradores: 21 warps de 64, no máximo 0,33.</p></div>
+<div class="cues"><p>65 536 registradores = 4 quartos de 16 384, um por escalonador</p><p>por warp: ⌈r/8⌉ · 8 · 32; um warp mora num quarto só</p><p>laptop FP64: 80 → 6 por quarto → 24 → 0,50</p><p>laptop FP32: 67 → 72 → 7 por quarto → 28 → 0,58</p><p>A30 FP64: 102 → 104 → 4 por quarto → 16 de 64 → 0,25</p></div>
+<div class="script"><p>Quantos warps cabem num SM? Quem decide são os registradores. O SM tem 65 536, mas não é um bolo só: são quatro quartos de 16 384, um para cada escalonador, e cada warp mora inteiro num quarto. Os registradores são dados por warp, em passos de 8 por thread.</p><p>No nosso FP64, 80 registradores por thread: 2 560 por warp. Num quarto cabem 6, nos quatro, 24 warps. Ocupação: 24 de 48, 0,50.</p><p>Em FP32, 67 arredonda para 72: 7 por quarto, 28 warps, ocupação 0,58.</p><p>E na A30, o compilador de lá pede 102 registradores, que arredondam para 104: só 4 por quarto, 16 warps de 64. Ocupação 0,25.</p><p>Essa regra dos quatro quartos bate exatamente com o que a API de ocupação escolheu nos quatro casos, laptop e A30, FP64 e FP32. Eu descobri olhando o lançamento da A30, que não fechava com a conta de um bolo só.</p></div>
 </aside>
 </section>
 
 <section>
   <h2>O nosso lançamento, como o orquestrador o imprime</h2>
   <pre class="terminal"><code class="nohighlight" data-trim data-noescape>
-<span class="dim">$ python main.py measure --plan</span>
-  FP64: 80 registers per thread (they allow 25 warps per SM) → 768 threads per block × 1 block(s) per SM
-        = 24 warps per SM (blocks fit only whole), occupancy 0.50; 27 648 threads in all
-  FP32: 67 registers per thread (they allow 28 warps per SM) → 896 threads per block × 1 block(s) per SM
-        = 28 warps per SM, occupancy 0.58; 32 256 threads in all
+<span class="dim">$ python main.py measure --plan                  # laptop, RTX 5070, 36 SMs</span>
+  FP64: 80 registers per thread (they allow 24 warps per SM) → 768 threads per block × 1 block(s) per SM
+        = 24 warps per SM, occupancy 0.50; 27 648 threads in all
+<span class="dim">$ python main.py measure --plan                  # A30 (pituna), 56 SMs, CUDA 11.5</span>
+  FP64: 102 registers per thread (they allow 16 warps per SM) → 512 threads per block × 1 block(s) per SM
+        = 16 warps per SM, occupancy 0.25; 28 672 threads in all
   </code></pre>
   <ul>
     <li>o tamanho do bloco vem da API de ocupação do CUDA (<code>cudaOccupancyMaxPotentialBlockSize</code>), não de um número fixo no código</li>
-    <li>na A30 a mesma chamada escolhe outro lançamento: <strong>nenhum <code>if</code> por GPU</strong></li>
+    <li>na A30 a mesma chamada escolheu outro bloco (512 threads): <strong>nenhum <code>if</code> por GPU</strong></li>
   </ul>
-  <p class="source">main.py (test, make, measure): environment.show_launch</p>
+  <p class="source">main.py (test, make, measure): environment.show_launch; a linha da A30: runs/a30_2026-11-23_16-14-31.log</p>
   <aside class="notes">
-<div class="cues"><p>todo produto de GPU imprime esta linha</p><p>o bloco vem da API de ocupação</p><p>nenhum if por GPU · [A30: a linha dela]</p></div>
-<div class="script"><p>Esta é a linha que o orquestrador imprime antes de qualquer execução na GPU: registradores, warps que cabem, threads por bloco, ocupação, total de threads.</p><p>O tamanho do bloco vem da API de ocupação do CUDA. Na A30, a mesma chamada escolhe o lançamento dela: não tem nenhum if por GPU no código.</p><p>[A30: ler aqui a linha que ela imprimiu.]</p></div>
+<div class="cues"><p>todo produto de GPU imprime esta linha</p><p>o bloco vem da API de ocupação</p><p>laptop: 768 threads, 24 warps, 0,50</p><p>A30: 512 threads, 16 warps, 0,25</p><p>nenhum if por GPU</p></div>
+<div class="script"><p>Esta é a linha que o orquestrador imprime antes de qualquer execução na GPU: registradores, warps que cabem, threads por bloco, ocupação, total de threads.</p><p>O tamanho do bloco vem da API de ocupação do CUDA. No laptop ela escolheu blocos de 768 threads. Na A30, com 102 registradores, a mesma chamada escolheu 512: não tem nenhum if por GPU no código.</p></div>
 </aside>
 </section>
 
@@ -1630,8 +1631,8 @@ __device__ void count_photon_atomic(
     <div class="half">
       <h3>a nossa pergunta</h3>
       <ul>
-        <li>limitar os registradores com <code>-maxrregcount</code> (80 → 72 → … → 32)</li>
-        <li>a ocupação sobe de 0,50 até 1,00</li>
+        <li>limitar os registradores com <code>-maxrregcount</code> (80 → 72 → … → 32), nas duas GPUs</li>
+        <li>a ocupação sobe de 0,50 até 1,00 (na A30, de 0,25)</li>
         <li>medir a velocidade <strong>em ciclos</strong>, para o <em>clock</em> não atrapalhar</li>
       </ul>
       <p class="question fragment">fica mais rápido?</p>
@@ -1651,7 +1652,7 @@ __device__ void count_photon_atomic(
   <p class="source">main.py measure → figures/registers_and_occupancy.png</p>
   <aside class="notes">
 <div class="cues"><p>não</p><p>FP64: igual até 0,67; depois até 10% mais lento</p><p>FP32: o mais rápido é sem limite</p></div>
-<div class="script"><p>Não. No gráfico de cima, a ocupação sobe exatamente como a conta manda. No de baixo, a velocidade em ciclos não melhora.</p><p>Em FP64 fica igual até ocupação 0,67, e depois piora, até 10% mais lento. Em FP32, o mais rápido é sem limite nenhum.</p></div>
+<div class="script"><p>No laptop, não. No gráfico de cima, a ocupação sobe exatamente como a conta dos quatro quartos manda. No de baixo, a velocidade em ciclos não melhora.</p><p>Em FP64 fica igual até ocupação 0,67, e depois piora, até 10% mais lento. Em FP32, o mais rápido é sem limite nenhum.</p></div>
 </aside>
 </section>
 
@@ -1692,29 +1693,38 @@ __device__ void count_photon_atomic(
   <aside class="notes">
 <div class="cues"><p>pico 1 : 64; medido 16,2×</p><p>o kernel também é inteiro (Philox, índices, bins)</p><p>1 063 NOPs em 2 744 instruções: espera pelas 2 unidades FP64</p><p>a fila é na unidade, não na memória</p><p>pergunta: e na A30?</p></div>
 <div class="script"><p>O laptop tem 2 unidades FP64 contra 128 faixas FP32: a razão de pico é 1 para 64. Mas medimos só 16 vezes. Por quê? Porque o kernel não é só FP64: o Philox, os índices e os bins são contas de inteiros, que não mudam com a precisão.</p><p>E olhando o código de máquina em FP64: 1 063 instruções NOP em 2 744. São esperas: o compilador faz o warp esperar as duas unidades FP64 terminarem. Isso veio de uma investigação nossa, não do orquestrador.</p><p>Por isso a ocupação não ajuda em FP64: a fila é na unidade de cálculo, não na memória.</p><p>E na A30, com 32 unidades FP64 por SM?</p></div>
-<div class="actions"><p>Clique: a pergunta. Resposta esperada: perto de 1 a 2 vezes; a medida está na parte 9.</p></div>
+<div class="actions"><p>Clique: a pergunta. Resposta: 1,8 vez, medida (próximo slide e parte 9).</p></div>
 </aside>
 </section>
 
 <section>
-  <h2>E a A30?</h2>
-  <ul>
-    <li>o mesmo código, compilado para ela: <strong>96 registradores</strong> em FP64, 76 em FP32</li>
-    <li>21 de 64 warps: ocupação no máximo <strong>0,33</strong> (0,39 em FP32)</li>
-    <li>mas FP64 rápido: a fila na unidade FP64 some, e a latência pode voltar a importar</li>
-  </ul>
+  <h2>Na A30, mais ocupação é mais rápido</h2>
+  <div class="columns top">
+    <div class="half">
+      <div class="figure"><img src="figures/registers_and_occupancy_a30.png" style="max-height: 470px" alt="A30: ocupação e velocidade em ciclos em função do limite de registradores"></div>
+    </div>
+    <div class="half">
+      <ul>
+        <li>sem limite, FP64 pede <strong>102 registradores</strong>: ocupação 0,25</li>
+        <li class="fragment">limitado a <strong>72</strong>: ocupação 0,44, 48 bytes derramados, +6% de instruções… e <strong>14% menos ciclos</strong> (64: 15% menos tempo)</li>
+        <li class="fragment">FP32 (76 → 56–64): só 2%</li>
+        <li class="fragment">a A30 tem 32 unidades FP64 por SM: a fila na unidade some, e esperar <strong>latência</strong> volta a ser o gargalo; mais warps escondem a espera</li>
+      </ul>
+    </div>
+  </div>
   <table class="compact">
     <thead><tr><th></th><th>laptop</th><th>A30</th></tr></thead>
     <tbody>
-      <tr><td>ocupação, FP64</td><td>0,50</td><td><span class="a30">[A30: medida]</span></td></tr>
-      <tr><td>registradores mais rápidos (varredura)</td><td>72 (≈ sem limite)</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>FP32 / FP64</td><td>16,2×</td><td><span class="a30">[A30]</span></td></tr>
+      <tr><td>FP64 sem limite: registradores → ocupação</td><td>80 → 0,50</td><td>102 → 0,25</td></tr>
+      <tr><td>FP64, o mais rápido da varredura</td><td>72: 0,999 dos ciclos (igual)</td><td>72: <strong>0,86</strong> dos ciclos</td></tr>
+      <tr><td>FP32 / FP64 (fótons/s)</td><td>16,6×</td><td><strong>1,8×</strong></td></tr>
     </tbody>
   </table>
-  <p class="source">main.py measure --targets 80 → parts/occupancy.json (targets); na A30: main.py measure</p>
+  <p class="source">main.py measure (na A30) → figures/registers_and_occupancy.png, parts/occupancy.json; main.py compare → parts/comparison.json</p>
   <aside class="notes">
-<div class="cues"><p>96 / 76 registradores → ocupação ≤ 0,33 / 0,39</p><p>FP64 rápido: a fila some, a latência pode importar</p><p>a medida decide · [A30]</p></div>
-<div class="script"><p>O mesmo código compilado para a A30 pede 96 registradores em FP64 e 76 em FP32. A ocupação fica no máximo em 0,33.</p><p>Mas o FP64 dela é rápido. A fila na unidade FP64 some, e a latência pode voltar a importar. Aí, mais ocupação talvez ajude. Quem decide é a medida.</p><p>Por que 96 e não 80? O compilador do CUDA 13 usa um front end mais novo só para Blackwell em diante. Também é investigação nossa.</p><p>[A30: ocupação medida, registradores mais rápidos na varredura, FP32 sobre FP64.]</p></div>
+<div class="cues"><p>sem limite: 102 registradores, ocupação 0,25</p><p>72: ocupação 0,44, +6% instruções, 14% menos ciclos</p><p>FP32: só 2%</p><p>32 FP64 por SM: o gargalo vira latência</p><p>o mesmo experimento, a resposta oposta</p></div>
+<div class="script"><p>Na A30, o mesmo experimento dá a resposta oposta. Sem limite, o FP64 pede 102 registradores: ocupação 0,25.</p><p>Limitando a 72, a ocupação sobe para 0,44. O kernel derrama um pouco e tem 6% mais instruções, e mesmo assim leva 14% menos ciclos. Com 64, 15% menos tempo. Em FP32, só 2%.</p><p>Por quê? A A30 tem 32 unidades FP64 por SM. A fila na unidade some, e o que segura o warp passa a ser esperar o resultado: latência. E latência é exatamente o que mais warps escondem.</p><p>Então o guia estava certo para a A30 e não para o laptop. Não existe ocupação certa: existe o gargalo de cada máquina, e a medida.</p><p>E a imagem continua idêntica em todos os limites.</p></div>
+<div class="actions"><p>Um clique por item.</p></div>
 </aside>
 </section>
 <!-- ================================ 10_star -->
@@ -2027,14 +2037,14 @@ PHILOX_TESTS=<span class="pass">PASS</span>
         <li>laptop: 93 min de fótons (\(1{,}1\times10^{10}\)/s), 1 h 43 min no total</li>
         <li>4 passes: 20 GB de imagem não cabem em 8 GB</li>
         <li>SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</li>
-        <li>A30: 24 GB, 1 passe · <span class="a30">[A30: tempo]</span></li>
+        <li>A30: 24 GB, 1 passe, previsto ≈ 30 min (\(8{,}6\times10^{9}\)/s medidos) · <span class="a30">[A30: tempo medido]</span></li>
       </ul>
     </div>
   </div>
   <p class="source">main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0</p>
   <aside class="notes">
-<div class="cues"><p>1,56·10¹³ fótons; 1 h 43 min no laptop</p><p>4 passes (20 GB > 8 GB)</p><p>SNR medida = prevista: 14,0 / 11,7</p><p>A30: 24 GB, 1 passe · [A30]</p></div>
-<div class="script"><p>A mesma estrela em 2048 por 2048. 15,6 trilhões de fótons: 93 minutos de fótons, uma hora e quarenta e três no total, no laptop.</p><p>Foram 4 passes: 20 GB de imagem não cabem em 8, e cada passe traça os fótons de novo, guardando só alguns observadores.</p><p>A relação sinal-ruído medida bate com a prevista: 14,0 no centro, 11,7 na borda.</p><p>A A30 tem 24 GB: um passe só. [A30: o tempo dela.]</p></div>
+<div class="cues"><p>1,56·10¹³ fótons; 1 h 43 min no laptop</p><p>4 passes (20 GB > 8 GB)</p><p>SNR medida = prevista: 14,0 / 11,7</p><p>A30: 24 GB, 1 passe, ≈ 30 min previstos</p></div>
+<div class="script"><p>A mesma estrela em 2048 por 2048. 15,6 trilhões de fótons: 93 minutos de fótons, uma hora e quarenta e três no total, no laptop.</p><p>Foram 4 passes: 20 GB de imagem não cabem em 8, e cada passe traça os fótons de novo, guardando só alguns observadores.</p><p>A relação sinal-ruído medida bate com a prevista: 14,0 no centro, 11,7 na borda.</p><p>A A30 tem 24 GB: um passe só. Com os 8,6 bilhões de fótons por segundo que medimos nela, a previsão é de meia hora. [A30: se a execução da noite terminou, o tempo medido.]</p></div>
 </aside>
 </section>
 
@@ -2054,23 +2064,23 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <h2>A A30: Amdahl em 56 SMs</h2>
   <div class="columns top">
     <div class="half figure">
-      <div style="height: 440px; border: 3px dashed var(--a30); border-radius: 8px; display: flex; align-items: center; justify-content: center">
-        <span class="a30">[A30: a figura do teto]</span>
-      </div>
+      <img src="figures/amdahl_ceiling_fp64_a30.png" style="max-height: 440px" alt="A30: teto de Amdahl em FP64, medido até 56 SMs">
     </div>
     <div class="half">
       <ul>
-        <li>fótons, 56 SMs contra 1: <span class="a30">[A30]</span></li>
-        <li>execução inteira: <span class="a30">[A30]</span>; teto \(1/s\): <span class="a30">[A30]</span></li>
-        <li><em>clock</em> durante os fótons: <span class="a30">[A30]</span></li>
-        <li>a parte serial: salvar 5 GB no disco do IAG, <span class="a30">[A30]</span> s</li>
+        <li>fótons, 56 SMs contra 1: <strong>48,7×</strong> (\(p = 0{,}9969\)); em ciclos, 55,7×</li>
+        <li class="fragment"><em>clock</em> durante os fótons: 1 440 MHz num SM, 1 255 MHz em todos</li>
+        <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); teto \(1/s \approx 4\)</li>
+        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar a imagem no disco do IAG <strong>13 s</strong> (laptop: 4,5 s)</li>
+        <li class="fragment">o N foi medido para o laptop; na A30 ele é pequeno demais: Gustafson pede N maior (fraca: eficiência 1,0)</li>
       </ul>
     </div>
   </div>
-  <p class="source">main.py measure, na A30 → figures/amdahl_ceiling_fp64.png, parts/scaling.json</p>
+  <p class="source">main.py measure, na A30 → figures/amdahl_ceiling_fp64.png, figures/phases_fp64.json, parts/scaling.json</p>
   <aside class="notes">
-<div class="cues"><p>[A30: figura + números]</p><p>fótons: FP64 rápido; execução inteira: o disco do IAG</p></div>
-<div class="script"><p>[A30: trocar o quadro tracejado pela figura da A30 e preencher.]</p><p>O que esperar na comparação: nos fótons, a A30 tem FP64 rápido; na execução inteira, o teto depende do disco do IAG, que é onde a imagem é salva.</p></div>
+<div class="cues"><p>fótons: 48,7× em 56 SMs; em ciclos 55,7×</p><p>clock: 1 440 → 1 255 MHz</p><p>execução inteira: 2,9×, teto ≈ 4</p><p>0,6 s de fótons contra 13 s de disco</p><p>cura: N maior (Gustafson)</p></div>
+<div class="script"><p>Na A30, os fótons escalam muito bem: 56 SMs fazem 48,7 vezes o trabalho de um. Contando ciclos, 55,7: o trabalho escala quase perfeito, e o que se perde é o clock, que cai de 1 440 para 1 255 MHz quando todos os SMs trabalham.</p><p>Mas a execução inteira só fica 2,9 vezes mais rápida, e o teto de Amdahl é 4. Por quê? Em 56 SMs, os fótons levam 0,6 segundo, e salvar a imagem no disco do IAG leva 13. É Amdahl ao vivo: a parte serial manda.</p><p>A cura não é mais SMs. É mais trabalho por execução: o N desta medida foi escolhido para o laptop, e é pequeno para a A30. Na escala fraca, em que o N cresce com os SMs, a eficiência fica em 1. Isso é Gustafson.</p></div>
+<div class="actions"><p>Um clique por item.</p></div>
 </aside>
 </section>
 
@@ -2079,19 +2089,20 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <table>
     <thead><tr><th></th><th>laptop (36 SMs)</th><th>A30 (56 SMs)</th></tr></thead>
     <tbody>
-      <tr><td>fótons/s, FP32</td><td>\(1{,}1\times10^{10}\)</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>fótons/s, FP64</td><td>\(6{,}7\times10^{8}\)</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>FP32 / FP64</td><td>16,2×</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>por SM por GHz, FP64</td><td><span class="a30">[compare]</span></td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>todos os SMs vs um SM (FP64)</td><td>36,3×</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>execução inteira, 1024²</td><td>19,3×</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>a mesma imagem (FP64)?</td><td colspan="2"><span class="a30">[compare: digests]</span></td></tr>
+      <tr><td>fótons/s, FP32</td><td><strong>\(1{,}1\times10^{10}\)</strong> (2,7 GHz)</td><td>\(8{,}6\times10^{9}\) (1,4 GHz)</td></tr>
+      <tr><td>fótons/s, FP64</td><td>\(6{,}7\times10^{8}\)</td><td><strong>\(4{,}8\times10^{9}\)</strong> (7,2×)</td></tr>
+      <tr><td>FP32 / FP64</td><td>16,6×</td><td>1,8×</td></tr>
+      <tr><td>por SM por GHz, FP32</td><td>\(1{,}13\times10^{8}\)</td><td>\(1{,}08\times10^{8}\)</td></tr>
+      <tr><td>por SM por GHz, FP64</td><td>\(6{,}4\times10^{6}\)</td><td>\(6{,}7\times10^{7}\) (10,5×)</td></tr>
+      <tr><td>todos os SMs vs um SM (FP64, fótons)</td><td>36,3×</td><td>48,7×</td></tr>
+      <tr><td>execução inteira, 1024² (FP64)</td><td>19,3×</td><td>2,9×</td></tr>
+      <tr><td>a mesma imagem?</td><td colspan="2">FP64: <strong>idêntica bit a bit</strong> (sm_120 + CUDA 13.3 e sm_80 + CUDA 11.5) · FP32: diferente</td></tr>
     </tbody>
   </table>
-  <p class="source">main.py compare runs/measure/&lt;laptop&gt; runs/measure/&lt;A30&gt;</p>
+  <p class="source">main.py compare runs/measure/2026-11-22_20-25-24-Welton-all runs/measure/2026-11-23_16-18-11-pituna-all</p>
   <aside class="notes">
-<div class="cues"><p>a resposta da parte 2: FP64? FP32?</p><p>por SM por GHz: o que um SM faz por ciclo</p><p>[A30: main.py compare]</p></div>
-<div class="script"><p>Agora a resposta à pergunta da parte 2: qual das duas ganha em FP64, e em FP32.</p><p>A linha "por SM por GHz" tira da conta o número de SMs e o clock, e deixa o que um SM faz por ciclo.</p><p>[A30: preencher com main.py compare.]</p></div>
+<div class="cues"><p>a resposta da parte 2: FP64? FP32?</p><p>por SM por GHz: o que um SM faz por ciclo</p><p>FP32: laptop 1,1·10¹⁰ × A30 8,6·10⁹ — o clock</p><p>FP64: A30 4,8·10⁹, 7,2× o laptop</p><p>por SM por GHz: FP32 igual; FP64 10,5×</p><p>a previsão acertou</p><p>FP64: a mesma imagem, bit a bit</p></div>
+<div class="script"><p>Agora a resposta à pergunta da parte 2: qual das duas ganha em FP64, e em FP32.</p><p>Em FP32, ganha o meu laptop: 11 bilhões de fótons por segundo contra 8,6. Mas olhem a linha por SM por GHz: as duas fazem o mesmo trabalho por SM por ciclo. O laptop ganha só no clock, 2,7 GHz contra 1,4.</p><p>Em FP64, a A30 é 7,2 vezes mais rápida, e por SM por ciclo faz 10,5 vezes mais: 32 unidades FP64 por SM contra 2. Por isso a razão entre FP32 e FP64 cai de 16,6 para 1,8.</p><p>Antes de ir ao IAG, previ a A30 a partir do laptop e da ficha técnica: FP32 entre 4,3 e 8,6 bilhões, FP64 entre 2,6 e 7,3. As duas medidas caíram dentro.</p><p>E a última linha: a imagem em FP64 saiu idêntica, bit a bit, em duas arquiteturas e dois compiladores diferentes. Em FP32, não: o último bit muda, como vimos na parte de ponto flutuante.</p></div>
 </aside>
 </section>
 
@@ -2125,7 +2136,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <ul>
     <li>pixels independentes (1999) → o kernel → <strong>um fóton por iteração</strong></li>
     <li>o SM (2006) → blocos inteiros por SM → <strong>a unidade de toda aceleração</strong></li>
-    <li>FP64 (2008) → unidades separadas → <strong>16× aqui</strong>, <span class="a30">[A30]</span> lá</li>
+    <li>FP64 (2008) → unidades separadas → <strong>16× aqui</strong>, <strong>1,8× na A30</strong></li>
     <li>a hierarquia de memória (2010) → <strong>o fóton, a estrela, a imagem</strong></li>
     <li>cooperar custa → atômicos → <strong>uma agulha não espera outra</strong></li>
     <li>números aleatórios em paralelo → um fluxo por pedaço → <strong>a mesma imagem na CPU e na GPU</strong></li>
@@ -2133,7 +2144,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   </ul>
   <aside class="notes">
 <div class="cues"><p>a tabela do começo, atravessada</p><p>ler 2 ou 3 linhas</p></div>
-<div class="script"><p>Lembram da tabela do começo? Agora cada linha foi atravessada. Os pixels independentes de 1999 viraram um fóton por iteração. O SM de 2006 virou a unidade de toda aceleração. O FP64 de 2008 virou 16 vezes mais lento aqui, e outra coisa na A30. E os números aleatórios em paralelo viraram a mesma imagem na CPU e na GPU.</p></div>
+<div class="script"><p>Lembram da tabela do começo? Agora cada linha foi atravessada. Os pixels independentes de 1999 viraram um fóton por iteração. O SM de 2006 virou a unidade de toda aceleração. O FP64 de 2008 virou 16 vezes mais lento aqui, e só 1,8 vez na A30. E os números aleatórios em paralelo viraram a mesma imagem na CPU e na GPU.</p></div>
 <div class="actions"><p>Ler duas ou três linhas, não todas.</p></div>
 </aside>
 </section>

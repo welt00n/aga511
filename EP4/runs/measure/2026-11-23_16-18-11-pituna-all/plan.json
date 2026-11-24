@@ -1,0 +1,5523 @@
+{
+  "points": [
+    {
+      "key": "gpu64-n2.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "digests"
+      ],
+      "prediction": {
+        "seconds": 38.96649813333334,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n2.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "digests",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 7.855387022222223,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "kernel",
+        "occupancy",
+        "strong-fp64",
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms01-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 1,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 185.6331648,
+        "speed": 16666666.666666666,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "kernel",
+        "occupancy",
+        "strong-fp32",
+        "weak-fp32",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "strong-fp32",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 205.6331648,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "kernel",
+        "occupancy",
+        "strong-fp64",
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms01-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 1,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 185.6331648,
+        "speed": 16666666.666666666,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "kernel",
+        "occupancy",
+        "strong-fp32",
+        "weak-fp32",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "strong-fp32",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 205.6331648,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "kernel",
+        "occupancy",
+        "strong-fp64",
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms01-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 1,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 185.6331648,
+        "speed": 16666666.666666666,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "kernel",
+        "occupancy",
+        "strong-fp32",
+        "weak-fp32",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "speed",
+        "strong-fp32",
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 205.6331648,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-scene_in_global-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "scene_in_global",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-no_fma-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "no_fma",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sections-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "sections",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-scene_in_global-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "scene_in_global",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-no_fma-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "no_fma",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sections-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "sections",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-scene_in_global-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "scene_in_global",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-no_fma-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "no_fma",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sections-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "sections",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-scene_in_global-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "scene_in_global",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-no_fma-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "no_fma",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sections-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "sections",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-scene_in_global-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "scene_in_global",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-no_fma-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "no_fma",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sections-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "sections",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-scene_in_global-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "scene_in_global",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-no_fma-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "no_fma",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sections-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "sections",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "kernel"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_72-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_72",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_64-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_64",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_56-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_56",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_48-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_48",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_40-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_40",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_32-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_32",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_64-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_64",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_56-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_56",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_48-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_48",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_40-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_40",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_32-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_32",
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_32-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_32",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_40-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_40",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_48-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_48",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_56-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_56",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_64-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_64",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_72-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_72",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_32-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_32",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_40-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_40",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_48-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_48",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_56-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_56",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_64-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_64",
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_72-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_72",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_64-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_64",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_56-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_56",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_48-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_48",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_40-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_40",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-registers_32-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": null,
+        "photons": 3000000000,
+        "variant": "registers_32",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_64-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_64",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_56-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_56",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_48-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_48",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_40-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_40",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-registers_32-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 50000000000,
+        "variant": "registers_32",
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "occupancy"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms01-n5.36e07-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 1,
+        "photons": 53571428,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745048,
+        "speed": 16666666.666666666,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms02-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 2,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 95.63316479999999,
+        "speed": 33333333.333333332,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms02-n1.07e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 2,
+        "photons": 107142857,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 33333333.333333332,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms03-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 3,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 65.6331648,
+        "speed": 50000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms03-n1.61e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 3,
+        "photons": 160714285,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.8474505,
+        "speed": 50000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms04-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 4,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 50.6331648,
+        "speed": 66666666.666666664,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms04-n2.14e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 4,
+        "photons": 214285714,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 66666666.666666664,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms06-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 6,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 35.6331648,
+        "speed": 100000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms06-n3.21e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 6,
+        "photons": 321428571,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 100000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms09-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 9,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 25.633164800000003,
+        "speed": 150000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms09-n4.82e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 9,
+        "photons": 482142857,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 150000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms12-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 12,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 20.6331648,
+        "speed": 200000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms12-n6.43e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 12,
+        "photons": 642857142,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 200000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms18-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 18,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 15.6331648,
+        "speed": 300000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms18-n9.64e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 18,
+        "photons": 964285714,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 300000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms24-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 24,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 13.1331648,
+        "speed": 400000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms24-n1.29e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 24,
+        "photons": 1285714285,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.8474505125,
+        "speed": 400000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms36-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 36,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms36-n1.93e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 36,
+        "photons": 1928571428,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms48-n3.00e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 48,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms48-n2.57e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 48,
+        "photons": 2571428571,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 9.918879085,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n8.93e08-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 892857142,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593368,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms02-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 2,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 105.63316479999999,
+        "speed": 500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms02-n1.79e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 2,
+        "photons": 1785714285,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.20459337,
+        "speed": 500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms03-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 3,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 72.29983146666666,
+        "speed": 750000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms03-n2.68e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 3,
+        "photons": 2678571428,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593370666666,
+        "speed": 750000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms04-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 4,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 55.6331648,
+        "speed": 1000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms04-n3.57e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 4,
+        "photons": 3571428571,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371,
+        "speed": 1000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms06-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 6,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 38.96649813333334,
+        "speed": 1500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms06-n5.36e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 6,
+        "photons": 5357142857,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 1500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms09-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 9,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 27.855387022222224,
+        "speed": 2250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms09-n8.04e09-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 9,
+        "photons": 8035714285,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.20459337111111,
+        "speed": 2250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms12-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 12,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 22.299831466666667,
+        "speed": 3000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms12-n1.07e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 12,
+        "photons": 10714285714,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 3000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms18-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 18,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 16.74427591111111,
+        "speed": 4500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms18-n1.61e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 18,
+        "photons": 16071428571,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 4500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms24-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 24,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 13.966498133333333,
+        "speed": 6000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms24-n2.14e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 24,
+        "photons": 21428571428,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 6000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms36-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 36,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms36-n3.21e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 36,
+        "photons": 32142857142,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms48-n5.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 48,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms48-n4.29e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 48,
+        "photons": 42857142857,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 10.395069561888889,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n2.00e10-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 85.63316479999999,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n1.00e11-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 100000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 405.63316480000003,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n1.00e11-r1-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 100000000000,
+        "variant": null,
+        "repeat": 1,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 16.74427591111111,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms01-n5.36e07-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 1,
+        "photons": 53571428,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745048,
+        "speed": 16666666.666666666,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms02-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 2,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 95.63316479999999,
+        "speed": 33333333.333333332,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms02-n1.07e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 2,
+        "photons": 107142857,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 33333333.333333332,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms03-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 3,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 65.6331648,
+        "speed": 50000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms03-n1.61e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 3,
+        "photons": 160714285,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.8474505,
+        "speed": 50000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms04-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 4,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 50.6331648,
+        "speed": 66666666.666666664,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms04-n2.14e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 4,
+        "photons": 214285714,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 66666666.666666664,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms06-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 6,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 35.6331648,
+        "speed": 100000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms06-n3.21e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 6,
+        "photons": 321428571,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 100000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms09-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 9,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 25.633164800000003,
+        "speed": 150000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms09-n4.82e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 9,
+        "photons": 482142857,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 150000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms12-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 12,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 20.6331648,
+        "speed": 200000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms12-n6.43e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 12,
+        "photons": 642857142,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 200000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms18-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 18,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 15.6331648,
+        "speed": 300000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms18-n9.64e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 18,
+        "photons": 964285714,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 300000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms24-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 24,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 13.1331648,
+        "speed": 400000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms24-n1.29e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 24,
+        "photons": 1285714285,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.8474505125,
+        "speed": 400000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms36-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 36,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms36-n1.93e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 36,
+        "photons": 1928571428,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms48-n3.00e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 48,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms48-n2.57e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 48,
+        "photons": 2571428571,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 9.918879085,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n8.93e08-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 892857142,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593368,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms02-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 2,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 105.63316479999999,
+        "speed": 500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms02-n1.79e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 2,
+        "photons": 1785714285,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.20459337,
+        "speed": 500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms03-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 3,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 72.29983146666666,
+        "speed": 750000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms03-n2.68e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 3,
+        "photons": 2678571428,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593370666666,
+        "speed": 750000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms04-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 4,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 55.6331648,
+        "speed": 1000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms04-n3.57e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 4,
+        "photons": 3571428571,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371,
+        "speed": 1000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms06-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 6,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 38.96649813333334,
+        "speed": 1500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms06-n5.36e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 6,
+        "photons": 5357142857,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 1500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms09-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 9,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 27.855387022222224,
+        "speed": 2250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms09-n8.04e09-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 9,
+        "photons": 8035714285,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.20459337111111,
+        "speed": 2250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms12-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 12,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 22.299831466666667,
+        "speed": 3000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms12-n1.07e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 12,
+        "photons": 10714285714,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 3000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms18-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 18,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 16.74427591111111,
+        "speed": 4500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms18-n1.61e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 18,
+        "photons": 16071428571,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 4500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms24-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 24,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 13.966498133333333,
+        "speed": 6000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms24-n2.14e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 24,
+        "photons": 21428571428,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 6000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms36-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 36,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms36-n3.21e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 36,
+        "photons": 32142857142,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms48-n5.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 48,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms48-n4.29e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 48,
+        "photons": 42857142857,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 10.395069561888889,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n2.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 85.63316479999999,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n2.00e10-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 7.855387022222223,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n1.00e11-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 100000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 405.63316480000003,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n1.00e11-r2-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 100000000000,
+        "variant": null,
+        "repeat": 2,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 16.74427591111111,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms01-n5.36e07-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 1,
+        "photons": 53571428,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745048,
+        "speed": 16666666.666666666,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms02-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 2,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 95.63316479999999,
+        "speed": 33333333.333333332,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms02-n1.07e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 2,
+        "photons": 107142857,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 33333333.333333332,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms03-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 3,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 65.6331648,
+        "speed": 50000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms03-n1.61e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 3,
+        "photons": 160714285,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.8474505,
+        "speed": 50000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms04-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 4,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 50.6331648,
+        "speed": 66666666.666666664,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms04-n2.14e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 4,
+        "photons": 214285714,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 66666666.666666664,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms06-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 6,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 35.6331648,
+        "speed": 100000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms06-n3.21e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 6,
+        "photons": 321428571,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 100000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms09-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 9,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 25.633164800000003,
+        "speed": 150000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms09-n4.82e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 9,
+        "photons": 482142857,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 150000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms12-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 12,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 20.6331648,
+        "speed": 200000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms12-n6.43e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 12,
+        "photons": 642857142,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.84745051,
+        "speed": 200000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms18-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 18,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 15.6331648,
+        "speed": 300000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms18-n9.64e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 18,
+        "photons": 964285714,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 300000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms24-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 24,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 13.1331648,
+        "speed": 400000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms24-n1.29e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 24,
+        "photons": 1285714285,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.8474505125,
+        "speed": 400000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms36-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 36,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms36-n1.93e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 36,
+        "photons": 1928571428,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 8.847450513333333,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms48-n3.00e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 48,
+        "photons": 3000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp64"
+      ],
+      "prediction": {
+        "seconds": 10.6331648,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu64-sms48-n2.57e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 64,
+        "sms": 48,
+        "photons": 2571428571,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp64"
+      ],
+      "prediction": {
+        "seconds": 9.918879085,
+        "speed": 600000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n8.93e08-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 892857142,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593368,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms02-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 2,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 105.63316479999999,
+        "speed": 500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms02-n1.79e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 2,
+        "photons": 1785714285,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.20459337,
+        "speed": 500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms03-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 3,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 72.29983146666666,
+        "speed": 750000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms03-n2.68e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 3,
+        "photons": 2678571428,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593370666666,
+        "speed": 750000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms04-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 4,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 55.6331648,
+        "speed": 1000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms04-n3.57e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 4,
+        "photons": 3571428571,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371,
+        "speed": 1000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms06-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 6,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 38.96649813333334,
+        "speed": 1500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms06-n5.36e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 6,
+        "photons": 5357142857,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 1500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms09-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 9,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 27.855387022222224,
+        "speed": 2250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms09-n8.04e09-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 9,
+        "photons": 8035714285,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.20459337111111,
+        "speed": 2250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms12-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 12,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 22.299831466666667,
+        "speed": 3000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms12-n1.07e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 12,
+        "photons": 10714285714,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 3000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms18-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 18,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 16.74427591111111,
+        "speed": 4500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms18-n1.61e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 18,
+        "photons": 16071428571,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 4500000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms24-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 24,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 13.966498133333333,
+        "speed": 6000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms24-n2.14e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 24,
+        "photons": 21428571428,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 6000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms36-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 36,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms36-n3.21e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 36,
+        "photons": 32142857142,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 9.204593371333333,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms48-n5.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 48,
+        "photons": 50000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "strong-fp32"
+      ],
+      "prediction": {
+        "seconds": 11.188720355555555,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms48-n4.29e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 48,
+        "photons": 42857142857,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "weak-fp32"
+      ],
+      "prediction": {
+        "seconds": 10.395069561888889,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n2.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 85.63316479999999,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n2.00e10-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 20000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 7.855387022222223,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-sms01-n1.00e11-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": 1,
+        "photons": 100000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 405.63316480000003,
+        "speed": 250000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    },
+    {
+      "key": "gpu32-n1.00e11-r3-frames300-size1024",
+      "point": {
+        "processor": "gpu",
+        "precision": 32,
+        "sms": null,
+        "photons": 100000000000,
+        "variant": null,
+        "repeat": 3,
+        "star": {
+          "size": 1024,
+          "frames": 300
+        }
+      },
+      "parts": [
+        "problem-size-fp32"
+      ],
+      "prediction": {
+        "seconds": 16.74427591111111,
+        "speed": 9000000000.0,
+        "speed_source": "the laptop's figure (not measured here)",
+        "passes": 1,
+        "device_bytes": 5033164800,
+        "disk_bytes": 5033164800
+      },
+      "validity": "valid"
+    }
+  ],
+  "tasks": [
+    {
+      "part": "validation",
+      "name": "independent-gpu64",
+      "seconds": 14.666666666666666,
+      "detail": "compare_independent at N = 1.0e+08 (N set by the statistics)"
+    },
+    {
+      "part": "validation",
+      "name": "precision-gpu64",
+      "seconds": 7.333333333333333,
+      "detail": "compare_precision at N = 3.0e+09 (N set by the statistics)"
+    },
+    {
+      "part": "validation",
+      "name": "gpu-gpu64",
+      "seconds": 14.666666666666666,
+      "detail": "compare_gpu at N = 1.0e+08 (N set by the statistics)"
+    },
+    {
+      "part": "validation",
+      "name": "gpu-gpu32",
+      "seconds": 10.344444444444445,
+      "detail": "compare_gpu at N = 1.0e+08 (N set by the statistics)"
+    }
+  ],
+  "total_seconds": 6189.791352858278,
+  "minimum_rule": "A run measures speed only if the GPU is busy long enough and evenly enough. Two rules, the larger wins: (1) at least 1 s of photons, so that the launch and the clock's ramp-up don't dominate; (2) at least 32 chunks per resident thread, so that every SM gets a fair share and the slowest one doesn't decide the time (at 10\u2077 photons on the laptop: 9 766 chunks for 27 648 threads, and pass times varied 0.6\u20131.6\u00d7; research/pass_order.py)."
+}

@@ -1,0 +1,367 @@
+=== 2026-11-23 16:14:31 the machine
+pituna
+Mon Nov 23 16:14:31 2026       
++-----------------------------------------------------------------------------------------+
+| NVIDIA-SMI 595.99.02              Driver Version: 595.99.02      CUDA Version: 13.2     |
++-----------------------------------------+------------------------+----------------------+
+| GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+| Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+|                                         |                        |               MIG M. |
+|=========================================+========================+======================|
+|   0  NVIDIA A30                     Off |   00000000:E1:00.0 Off |                    0 |
+| N/A   31C    P0             28W /  165W |       0MiB /  24576MiB |      0%      Default |
+|                                         |                        |             Disabled |
++-----------------------------------------+------------------------+----------------------+
+
++-----------------------------------------------------------------------------------------+
+| Processes:                                                                              |
+|  GPU   GI   CI              PID   Type   Process name                        GPU Memory |
+|        ID   ID                                                               Usage      |
+|=========================================================================================|
+|  No running processes found                                                             |
++-----------------------------------------------------------------------------------------+
+Filesystem      Size  Used Avail Use% Mounted on
+dados           5.1T  3.4T  1.8T  66% /dados
+/usr/bin/nvcc
+Cuda compilation tools, release 11.5, V11.5.119
+Build cuda_11.5.r11.5/compiler.30672275_0
+=== 2026-11-23 16:14:32 test
+
+The environment:
+  [  ok] nvcc: Build cuda_11.5.r11.5/compiler.30672275_0
+  [  ok] disk: 1918 GB free under runs/
+  [  ok] engine code: committed (code 72b86b63cbf7)
+  [  ok] GPU: NVIDIA A30, driver 595.99.02, 23.6 GiB free
+  [  ok] other GPU work: none
+  [  ok] GPU power: now 1305 MHz, 40.72 W of a 165.00 W limit, 32 °C (read only: clocks and limits are not changed)
+  [  ok] Python packages: numpy, matplotlib
+  [warn] speeds: not measured here yet for gpu64, gpu32: predictions use the laptop's figures (run `test` first, or accept rougher predictions)
+
+The GPU and the launch (the occupancy API sizes the blocks from the registers; one grid fills every SM once):
+  NVIDIA A30, cc 8.0, 56 SMs; per SM: 2048 threads (64 warps of 32), 65536 registers, at most 32 blocks
+  FP64: 102 registers per thread (they allow 19 warps per SM) → 512 threads per block × 1 block(s) per SM = 16 warps per SM (blocks fit only whole), occupancy 0.25; 28 672 threads in all
+  FP32: 76 registers per thread (they allow 25 warps per SM) → 768 threads per block × 1 block(s) per SM = 24 warps per SM (blocks fit only whole), occupancy 0.38; 43 008 threads in all
+
+The tests (12, N = 1e+07, ~50 s):
+  build        every engine compiles here
+  rng cpu      Philox on the CPU gives the published numbers
+  rng gpu      cuRAND's Philox on the GPU = the CPU's, bit for bit
+  run cpu64    the CPU engine runs (FP64)
+  run cpu32    the CPU engine runs (FP32)
+  run gpu64    the GPU engine runs (FP64)
+  run gpu32    the GPU engine runs (FP32)
+  split cpu64  any split of the chunks gives the same image (CPU)
+  split gpu64  any split of the chunks gives the same image (GPU)
+  passes gpu64 any number of passes gives the same image (GPU)
+  gpu = cpu    the GPU's image = the CPU's, bit for bit (FP64)
+  gpu ~ cpu    the GPU and the sequential CPU agree with independent photons (χ²)
+
+  [pass] build        every engine compiles here: 4 binaries built (0.0 s)
+  [pass] rng cpu      Philox on the CPU gives the published numbers: the numbers match the reference (0.0 s)
+  [pass] rng gpu      cuRAND's Philox on the GPU = the CPU's, bit for bit: cuRAND = the CPU's copy (0.4 s)
+  [pass] run cpu64    the CPU engine runs (FP64): 843339 of 1e+07 photons recorded (2.9 s)
+  [pass] run cpu32    the CPU engine runs (FP32): 843339 of 1e+07 photons recorded (2.0 s)
+  [pass] run gpu64    the GPU engine runs (FP64): 843339 of 1e+07 photons recorded (0.7 s)
+  [pass] run gpu32    the GPU engine runs (FP32): 843339 of 1e+07 photons recorded (0.8 s)
+  [pass] split cpu64  any split of the chunks gives the same image (CPU): two halves = the full run, bit for bit (7.6 s)
+  [pass] split gpu64  any split of the chunks gives the same image (GPU): two halves = the full run, bit for bit (3.5 s)
+  [pass] passes gpu64 any number of passes gives the same image (GPU): 1 pass = 4 passes, bit for bit (2.9 s)
+  [pass] gpu = cpu    the GPU's image = the CPU's, bit for bit (FP64): the GPU vs the sequential CPU: the images are identical, bit for bit (4.4 s)
+  [pass] gpu ~ cpu    the GPU and the sequential CPU agree with independent photons (χ²): χ²/dof = 1.0106: the same physics within noise (5.3 s)
+
+all 12 tests passed
+  runs/test/2026-11-23_16-14-34-pituna/summary.md
+=== 2026-11-23 16:15:04 measure (repeats 3)
+
+The environment:
+  [  ok] nvcc: Build cuda_11.5.r11.5/compiler.30672275_0
+  [  ok] disk: 1918 GB free under runs/
+  [  ok] engine code: committed (code 72b86b63cbf7)
+  [  ok] GPU: NVIDIA A30, driver 595.99.02, 23.6 GiB free
+  [  ok] other GPU work: none
+  [  ok] GPU power: now 210 MHz, 29.07 W of a 165.00 W limit, 31 °C (read only: clocks and limits are not changed)
+  [  ok] Python packages: numpy, matplotlib, pandas, nbformat, nbclient, nbconvert
+  [  ok] PDF: tectonic and pandoc
+  [warn] speeds: not measured here yet for gpu64, gpu32: predictions use the laptop's figures (run `test` first, or accept rougher predictions)
+
+The GPU and the launch (the occupancy API sizes the blocks from the registers; one grid fills every SM once):
+  NVIDIA A30, cc 8.0, 56 SMs; per SM: 2048 threads (64 warps of 32), 65536 registers, at most 32 blocks
+  FP64: 102 registers per thread (they allow 19 warps per SM) → 512 threads per block × 1 block(s) per SM = 16 warps per SM (blocks fit only whole), occupancy 0.25; 28 672 threads in all
+  FP32: 76 registers per thread (they allow 25 warps per SM) → 768 threads per block × 1 block(s) per SM = 24 warps per SM (blocks fit only whole), occupancy 0.38; 43 008 threads in all
+
+The measurement
+
+  part               work                N                  validity  predicted
+  -----------------  ------------------  -----------------  --------  ---------
+  digests            2 runs              2.0e+10 – 2.0e+10  valid     47 s     
+  problem-size-fp32  18 runs (7 shared)  2.0e+10 – 1.0e+11  valid     26 min   
+  speed              12 runs             3.0e+09 – 5.0e+10  valid     21 min   
+  kernel             24 runs (6 shared)  3.0e+09 – 5.0e+10  valid     3 min    
+  occupancy          39 runs (6 shared)  3.0e+09 – 5.0e+10  valid     6 min    
+  strong-fp64        36 runs (6 shared)  3.0e+09 – 3.0e+09  valid     17 min   
+  weak-fp64          36 runs (3 shared)  5.4e+07 – 3.0e+09  valid     5 min    
+  strong-fp32        36 runs (6 shared)  5.0e+10 – 5.0e+10  valid     19 min   
+  weak-fp32          36 runs (3 shared)  8.9e+08 – 5.0e+10  valid     5 min    
+  validation         0 runs + 4 checks   —                  —         47 s     
+
+  total: 1.7 h; 202 engine runs (13 shared between parts, run once); at most 5.03 GB on the device and 5.03 GB on disk at a time
+  speeds: the laptop's figure (not measured here)
+  check independent-gpu64: compare_independent at N = 1.0e+08 (N set by the statistics)
+  check precision-gpu64: compare_precision at N = 3.0e+09 (N set by the statistics)
+  check gpu-gpu64: compare_gpu at N = 1.0e+08 (N set by the statistics)
+  check gpu-gpu32: compare_gpu at N = 1.0e+08 (N set by the statistics)
+
+  The minimum N for a valid measurement on this machine:
+    gpu64 on all SMs: 9.4e+08 = max(6.0e+08 for 1 s at 6.00e+08/s, 9.4e+08 for 32 chunks × 28672 resident threads)
+    gpu64 on 1 SM: 1.7e+07 = max(1.7e+07 for 1 s at 1.67e+07/s, 1.7e+07 for 32 chunks × 512 resident threads)
+    gpu32 on all SMs: 9.0e+09 = max(9.0e+09 for 1 s at 9.00e+09/s, 1.4e+09 for 32 chunks × 43008 resident threads)
+    gpu32 on 1 SM: 2.5e+08 = max(2.5e+08 for 1 s at 2.50e+08/s, 2.5e+07 for 32 chunks × 768 resident threads)
+0 of 202 runs already done; 202 to go, ~1.7 h
+  1/202 gpu64-n2.00e10-r1-frames300-size1024: 17.1 s (predicted 39.0 s); ~1.7 h left
+  2/202 gpu32-n2.00e10-r1-frames300-size1024: 17.0 s (predicted 7.9 s); ~1.7 h left
+  3/202 gpu64-n3.00e09-r1-frames300-size1024: 11.6 s (predicted 10.6 s); ~1.7 h left
+  4/202 gpu64-sms01-n3.00e09-r1-frames300-size1024: 42.0 s (predicted 185.6 s); ~1.6 h left
+  5/202 gpu32-n5.00e10-r1-frames300-size1024: 16.2 s (predicted 11.2 s); ~1.6 h left
+  6/202 gpu32-sms01-n5.00e10-r1-frames300-size1024: 335.4 s (predicted 205.6 s); ~1.6 h left
+  7/202 gpu64-n3.00e09-r2-frames300-size1024: 16.4 s (predicted 10.6 s); ~1.6 h left
+  8/202 gpu64-sms01-n3.00e09-r2-frames300-size1024: 47.0 s (predicted 185.6 s); ~1.5 h left
+  9/202 gpu32-n5.00e10-r2-frames300-size1024: 27.6 s (predicted 11.2 s); ~1.5 h left
+  10/202 gpu32-sms01-n5.00e10-r2-frames300-size1024: 335.5 s (predicted 205.6 s); ~88 min left
+  11/202 gpu64-n3.00e09-r3-frames300-size1024: 19.1 s (predicted 10.6 s); ~88 min left
+  12/202 gpu64-sms01-n3.00e09-r3-frames300-size1024: 46.4 s (predicted 185.6 s); ~85 min left
+  13/202 gpu32-n5.00e10-r3-frames300-size1024: 24.2 s (predicted 11.2 s); ~84 min left
+  14/202 gpu32-sms01-n5.00e10-r3-frames300-size1024: 336.1 s (predicted 205.6 s); ~81 min left
+  15/202 gpu64-scene_in_global-n3.00e09-r1-frames300-size1024: 17.9 s (predicted 10.6 s); ~81 min left
+  16/202 gpu64-no_fma-n3.00e09-r1-frames300-size1024: 26.5 s (predicted 10.6 s); ~81 min left
+  17/202 gpu64-sections-n3.00e09-r1-frames300-size1024: 17.3 s (predicted 10.6 s); ~80 min left
+  18/202 gpu32-scene_in_global-n5.00e10-r1-frames300-size1024: 19.7 s (predicted 11.2 s); ~80 min left
+  19/202 gpu32-no_fma-n5.00e10-r1-frames300-size1024: 22.4 s (predicted 11.2 s); ~80 min left
+  20/202 gpu32-sections-n5.00e10-r1-frames300-size1024: 20.9 s (predicted 11.2 s); ~80 min left
+  21/202 gpu64-scene_in_global-n3.00e09-r2-frames300-size1024: 14.6 s (predicted 10.6 s); ~80 min left
+  22/202 gpu64-no_fma-n3.00e09-r2-frames300-size1024: 16.5 s (predicted 10.6 s); ~79 min left
+  23/202 gpu64-sections-n3.00e09-r2-frames300-size1024: 11.4 s (predicted 10.6 s); ~79 min left
+  24/202 gpu32-scene_in_global-n5.00e10-r2-frames300-size1024: 18.9 s (predicted 11.2 s); ~79 min left
+  25/202 gpu32-no_fma-n5.00e10-r2-frames300-size1024: 20.2 s (predicted 11.2 s); ~79 min left
+  26/202 gpu32-sections-n5.00e10-r2-frames300-size1024: 20.7 s (predicted 11.2 s); ~79 min left
+  27/202 gpu64-scene_in_global-n3.00e09-r3-frames300-size1024: 15.3 s (predicted 10.6 s); ~79 min left
+  28/202 gpu64-no_fma-n3.00e09-r3-frames300-size1024: 12.6 s (predicted 10.6 s); ~78 min left
+  29/202 gpu64-sections-n3.00e09-r3-frames300-size1024: 15.0 s (predicted 10.6 s); ~78 min left
+  30/202 gpu32-scene_in_global-n5.00e10-r3-frames300-size1024: 18.2 s (predicted 11.2 s); ~78 min left
+  31/202 gpu32-no_fma-n5.00e10-r3-frames300-size1024: 43.7 s (predicted 11.2 s); ~78 min left
+  32/202 gpu32-sections-n5.00e10-r3-frames300-size1024: 21.2 s (predicted 11.2 s); ~78 min left
+  33/202 gpu64-registers_72-n3.00e09-r1-frames300-size1024: 15.1 s (predicted 10.6 s); ~77 min left
+  34/202 gpu64-registers_64-n3.00e09-r1-frames300-size1024: 14.8 s (predicted 10.6 s); ~77 min left
+  35/202 gpu64-registers_56-n3.00e09-r1-frames300-size1024: 15.6 s (predicted 10.6 s); ~77 min left
+  36/202 gpu64-registers_48-n3.00e09-r1-frames300-size1024: 28.4 s (predicted 10.6 s); ~77 min left
+  37/202 gpu64-registers_40-n3.00e09-r1-frames300-size1024: 17.2 s (predicted 10.6 s); ~77 min left
+  38/202 gpu64-registers_32-n3.00e09-r1-frames300-size1024: 18.5 s (predicted 10.6 s); ~77 min left
+  39/202 gpu32-registers_64-n5.00e10-r1-frames300-size1024: 21.3 s (predicted 11.2 s); ~76 min left
+  40/202 gpu32-registers_56-n5.00e10-r1-frames300-size1024: 18.2 s (predicted 11.2 s); ~76 min left
+  41/202 gpu32-registers_48-n5.00e10-r1-frames300-size1024: 18.5 s (predicted 11.2 s); ~76 min left
+  42/202 gpu32-registers_40-n5.00e10-r1-frames300-size1024: 18.1 s (predicted 11.2 s); ~76 min left
+  43/202 gpu32-registers_32-n5.00e10-r1-frames300-size1024: 17.0 s (predicted 11.2 s); ~76 min left
+  44/202 gpu64-registers_32-n3.00e09-r2-frames300-size1024: 10.6 s (predicted 10.6 s); ~75 min left
+  45/202 gpu64-registers_40-n3.00e09-r2-frames300-size1024: 11.9 s (predicted 10.6 s); ~75 min left
+  46/202 gpu64-registers_48-n3.00e09-r2-frames300-size1024: 20.3 s (predicted 10.6 s); ~75 min left
+  47/202 gpu64-registers_56-n3.00e09-r2-frames300-size1024: 10.8 s (predicted 10.6 s); ~75 min left
+  48/202 gpu64-registers_64-n3.00e09-r2-frames300-size1024: 11.8 s (predicted 10.6 s); ~75 min left
+  49/202 gpu64-registers_72-n3.00e09-r2-frames300-size1024: 10.5 s (predicted 10.6 s); ~75 min left
+  50/202 gpu32-registers_32-n5.00e10-r2-frames300-size1024: 16.4 s (predicted 11.2 s); ~74 min left
+  51/202 gpu32-registers_40-n5.00e10-r2-frames300-size1024: 16.3 s (predicted 11.2 s); ~74 min left
+  52/202 gpu32-registers_48-n5.00e10-r2-frames300-size1024: 16.7 s (predicted 11.2 s); ~74 min left
+  53/202 gpu32-registers_56-n5.00e10-r2-frames300-size1024: 16.4 s (predicted 11.2 s); ~74 min left
+  54/202 gpu32-registers_64-n5.00e10-r2-frames300-size1024: 16.0 s (predicted 11.2 s); ~74 min left
+  55/202 gpu64-registers_72-n3.00e09-r3-frames300-size1024: 12.8 s (predicted 10.6 s); ~74 min left
+  56/202 gpu64-registers_64-n3.00e09-r3-frames300-size1024: 15.6 s (predicted 10.6 s); ~73 min left
+  57/202 gpu64-registers_56-n3.00e09-r3-frames300-size1024: 13.1 s (predicted 10.6 s); ~73 min left
+  58/202 gpu64-registers_48-n3.00e09-r3-frames300-size1024: 13.0 s (predicted 10.6 s); ~73 min left
+  59/202 gpu64-registers_40-n3.00e09-r3-frames300-size1024: 13.7 s (predicted 10.6 s); ~73 min left
+  60/202 gpu64-registers_32-n3.00e09-r3-frames300-size1024: 11.8 s (predicted 10.6 s); ~73 min left
+  61/202 gpu32-registers_64-n5.00e10-r3-frames300-size1024: 18.7 s (predicted 11.2 s); ~72 min left
+  62/202 gpu32-registers_56-n5.00e10-r3-frames300-size1024: 22.6 s (predicted 11.2 s); ~72 min left
+  63/202 gpu32-registers_48-n5.00e10-r3-frames300-size1024: 18.9 s (predicted 11.2 s); ~72 min left
+  64/202 gpu32-registers_40-n5.00e10-r3-frames300-size1024: 16.8 s (predicted 11.2 s); ~72 min left
+  65/202 gpu32-registers_32-n5.00e10-r3-frames300-size1024: 17.9 s (predicted 11.2 s); ~72 min left
+  66/202 gpu64-sms01-n5.36e07-r1-frames300-size1024: 10.7 s (predicted 8.8 s); ~72 min left
+  67/202 gpu64-sms02-n3.00e09-r1-frames300-size1024: 26.0 s (predicted 95.6 s); ~70 min left
+  68/202 gpu64-sms02-n1.07e08-r1-frames300-size1024: 11.1 s (predicted 8.8 s); ~70 min left
+  69/202 gpu64-sms03-n3.00e09-r1-frames300-size1024: 20.7 s (predicted 65.6 s); ~69 min left
+  70/202 gpu64-sms03-n1.61e08-r1-frames300-size1024: 10.8 s (predicted 8.8 s); ~69 min left
+  71/202 gpu64-sms04-n3.00e09-r1-frames300-size1024: 18.6 s (predicted 50.6 s); ~68 min left
+  72/202 gpu64-sms04-n2.14e08-r1-frames300-size1024: 10.3 s (predicted 8.8 s); ~68 min left
+  73/202 gpu64-sms06-n3.00e09-r1-frames300-size1024: 15.2 s (predicted 35.6 s); ~67 min left
+  74/202 gpu64-sms06-n3.21e08-r1-frames300-size1024: 11.6 s (predicted 8.8 s); ~67 min left
+  75/202 gpu64-sms09-n3.00e09-r1-frames300-size1024: 13.9 s (predicted 25.6 s); ~66 min left
+  76/202 gpu64-sms09-n4.82e08-r1-frames300-size1024: 10.5 s (predicted 8.8 s); ~66 min left
+  77/202 gpu64-sms12-n3.00e09-r1-frames300-size1024: 13.3 s (predicted 20.6 s); ~66 min left
+  78/202 gpu64-sms12-n6.43e08-r1-frames300-size1024: 18.7 s (predicted 8.8 s); ~66 min left
+  79/202 gpu64-sms18-n3.00e09-r1-frames300-size1024: 14.5 s (predicted 15.6 s); ~65 min left
+  80/202 gpu64-sms18-n9.64e08-r1-frames300-size1024: 13.6 s (predicted 8.8 s); ~65 min left
+  81/202 gpu64-sms24-n3.00e09-r1-frames300-size1024: 12.2 s (predicted 13.1 s); ~65 min left
+  82/202 gpu64-sms24-n1.29e09-r1-frames300-size1024: 11.4 s (predicted 8.8 s); ~65 min left
+  83/202 gpu64-sms36-n3.00e09-r1-frames300-size1024: 13.4 s (predicted 10.6 s); ~65 min left
+  84/202 gpu64-sms36-n1.93e09-r1-frames300-size1024: 12.2 s (predicted 8.8 s); ~65 min left
+  85/202 gpu64-sms48-n3.00e09-r1-frames300-size1024: 11.9 s (predicted 10.6 s); ~64 min left
+  86/202 gpu64-sms48-n2.57e09-r1-frames300-size1024: 12.0 s (predicted 9.9 s); ~64 min left
+  87/202 gpu32-sms01-n8.93e08-r1-frames300-size1024: 16.7 s (predicted 9.2 s); ~64 min left
+  88/202 gpu32-sms02-n5.00e10-r1-frames300-size1024: 169.7 s (predicted 105.6 s); ~62 min left
+  89/202 gpu32-sms02-n1.79e09-r1-frames300-size1024: 15.5 s (predicted 9.2 s); ~62 min left
+  90/202 gpu32-sms03-n5.00e10-r1-frames300-size1024: 116.5 s (predicted 72.3 s); ~61 min left
+  91/202 gpu32-sms03-n2.68e09-r1-frames300-size1024: 15.6 s (predicted 9.2 s); ~61 min left
+  92/202 gpu32-sms04-n5.00e10-r1-frames300-size1024: 89.6 s (predicted 55.6 s); ~60 min left
+  93/202 gpu32-sms04-n3.57e09-r1-frames300-size1024: 16.0 s (predicted 9.2 s); ~60 min left
+  94/202 gpu32-sms06-n5.00e10-r1-frames300-size1024: 64.8 s (predicted 39.0 s); ~59 min left
+  95/202 gpu32-sms06-n5.36e09-r1-frames300-size1024: 19.6 s (predicted 9.2 s); ~59 min left
+  96/202 gpu32-sms09-n5.00e10-r1-frames300-size1024: 49.8 s (predicted 27.9 s); ~59 min left
+  97/202 gpu32-sms09-n8.04e09-r1-frames300-size1024: 21.1 s (predicted 9.2 s); ~58 min left
+  98/202 gpu32-sms12-n5.00e10-r1-frames300-size1024: 42.4 s (predicted 22.3 s); ~58 min left
+  99/202 gpu32-sms12-n1.07e10-r1-frames300-size1024: 18.2 s (predicted 9.2 s); ~58 min left
+  100/202 gpu32-sms18-n5.00e10-r1-frames300-size1024: 32.4 s (predicted 16.7 s); ~58 min left
+  101/202 gpu32-sms18-n1.61e10-r1-frames300-size1024: 20.1 s (predicted 9.2 s); ~57 min left
+  102/202 gpu32-sms24-n5.00e10-r1-frames300-size1024: 26.8 s (predicted 14.0 s); ~57 min left
+  103/202 gpu32-sms24-n2.14e10-r1-frames300-size1024: 19.8 s (predicted 9.2 s); ~57 min left
+  104/202 gpu32-sms36-n5.00e10-r1-frames300-size1024: 20.7 s (predicted 11.2 s); ~57 min left
+  105/202 gpu32-sms36-n3.21e10-r1-frames300-size1024: 18.2 s (predicted 9.2 s); ~57 min left
+  106/202 gpu32-sms48-n5.00e10-r1-frames300-size1024: 18.4 s (predicted 11.2 s); ~57 min left
+  107/202 gpu32-sms48-n4.29e10-r1-frames300-size1024: 19.9 s (predicted 10.4 s); ~56 min left
+  108/202 gpu32-sms01-n2.00e10-r1-frames300-size1024: 141.2 s (predicted 85.6 s); ~55 min left
+  109/202 gpu32-sms01-n1.00e11-r1-frames300-size1024: 650.5 s (predicted 405.6 s); ~48 min left
+  110/202 gpu32-n1.00e11-r1-frames300-size1024: 20.6 s (predicted 16.7 s); ~48 min left
+  111/202 gpu64-sms01-n5.36e07-r2-frames300-size1024: 11.0 s (predicted 8.8 s); ~48 min left
+  112/202 gpu64-sms02-n3.00e09-r2-frames300-size1024: 25.0 s (predicted 95.6 s); ~46 min left
+  113/202 gpu64-sms02-n1.07e08-r2-frames300-size1024: 10.6 s (predicted 8.8 s); ~46 min left
+  114/202 gpu64-sms03-n3.00e09-r2-frames300-size1024: 19.6 s (predicted 65.6 s); ~45 min left
+  115/202 gpu64-sms03-n1.61e08-r2-frames300-size1024: 9.6 s (predicted 8.8 s); ~45 min left
+  116/202 gpu64-sms04-n3.00e09-r2-frames300-size1024: 18.2 s (predicted 50.6 s); ~44 min left
+  117/202 gpu64-sms04-n2.14e08-r2-frames300-size1024: 13.9 s (predicted 8.8 s); ~44 min left
+  118/202 gpu64-sms06-n3.00e09-r2-frames300-size1024: 16.1 s (predicted 35.6 s); ~43 min left
+  119/202 gpu64-sms06-n3.21e08-r2-frames300-size1024: 10.7 s (predicted 8.8 s); ~43 min left
+  120/202 gpu64-sms09-n3.00e09-r2-frames300-size1024: 14.2 s (predicted 25.6 s); ~43 min left
+  121/202 gpu64-sms09-n4.82e08-r2-frames300-size1024: 9.9 s (predicted 8.8 s); ~42 min left
+  122/202 gpu64-sms12-n3.00e09-r2-frames300-size1024: 12.7 s (predicted 20.6 s); ~42 min left
+  123/202 gpu64-sms12-n6.43e08-r2-frames300-size1024: 11.0 s (predicted 8.8 s); ~42 min left
+  124/202 gpu64-sms18-n3.00e09-r2-frames300-size1024: 12.4 s (predicted 15.6 s); ~42 min left
+  125/202 gpu64-sms18-n9.64e08-r2-frames300-size1024: 11.0 s (predicted 8.8 s); ~42 min left
+  126/202 gpu64-sms24-n3.00e09-r2-frames300-size1024: 12.4 s (predicted 13.1 s); ~41 min left
+  127/202 gpu64-sms24-n1.29e09-r2-frames300-size1024: 11.2 s (predicted 8.8 s); ~41 min left
+  128/202 gpu64-sms36-n3.00e09-r2-frames300-size1024: 11.0 s (predicted 10.6 s); ~41 min left
+  129/202 gpu64-sms36-n1.93e09-r2-frames300-size1024: 10.4 s (predicted 8.8 s); ~41 min left
+  130/202 gpu64-sms48-n3.00e09-r2-frames300-size1024: 10.9 s (predicted 10.6 s); ~41 min left
+  131/202 gpu64-sms48-n2.57e09-r2-frames300-size1024: 10.1 s (predicted 9.9 s); ~41 min left
+  132/202 gpu32-sms01-n8.93e08-r2-frames300-size1024: 15.3 s (predicted 9.2 s); ~40 min left
+  133/202 gpu32-sms02-n5.00e10-r2-frames300-size1024: 169.6 s (predicted 105.6 s); ~39 min left
+  134/202 gpu32-sms02-n1.79e09-r2-frames300-size1024: 15.7 s (predicted 9.2 s); ~38 min left
+  135/202 gpu32-sms03-n5.00e10-r2-frames300-size1024: 116.0 s (predicted 72.3 s); ~37 min left
+  136/202 gpu32-sms03-n2.68e09-r2-frames300-size1024: 15.4 s (predicted 9.2 s); ~37 min left
+  137/202 gpu32-sms04-n5.00e10-r2-frames300-size1024: 91.6 s (predicted 55.6 s); ~36 min left
+  138/202 gpu32-sms04-n3.57e09-r2-frames300-size1024: 15.8 s (predicted 9.2 s); ~36 min left
+  139/202 gpu32-sms06-n5.00e10-r2-frames300-size1024: 64.0 s (predicted 39.0 s); ~35 min left
+  140/202 gpu32-sms06-n5.36e09-r2-frames300-size1024: 16.8 s (predicted 9.2 s); ~35 min left
+  141/202 gpu32-sms09-n5.00e10-r2-frames300-size1024: 49.0 s (predicted 27.9 s); ~35 min left
+  142/202 gpu32-sms09-n8.04e09-r2-frames300-size1024: 16.6 s (predicted 9.2 s); ~35 min left
+  143/202 gpu32-sms12-n5.00e10-r2-frames300-size1024: 39.0 s (predicted 22.3 s); ~34 min left
+  144/202 gpu32-sms12-n1.07e10-r2-frames300-size1024: 17.0 s (predicted 9.2 s); ~34 min left
+  145/202 gpu32-sms18-n5.00e10-r2-frames300-size1024: 29.1 s (predicted 16.7 s); ~34 min left
+  146/202 gpu32-sms18-n1.61e10-r2-frames300-size1024: 17.6 s (predicted 9.2 s); ~34 min left
+  147/202 gpu32-sms24-n5.00e10-r2-frames300-size1024: 23.7 s (predicted 14.0 s); ~33 min left
+  148/202 gpu32-sms24-n2.14e10-r2-frames300-size1024: 15.5 s (predicted 9.2 s); ~33 min left
+  149/202 gpu32-sms36-n5.00e10-r2-frames300-size1024: 19.0 s (predicted 11.2 s); ~33 min left
+  150/202 gpu32-sms36-n3.21e10-r2-frames300-size1024: 15.0 s (predicted 9.2 s); ~33 min left
+  151/202 gpu32-sms48-n5.00e10-r2-frames300-size1024: 18.9 s (predicted 11.2 s); ~33 min left
+  152/202 gpu32-sms48-n4.29e10-r2-frames300-size1024: 20.8 s (predicted 10.4 s); ~33 min left
+  153/202 gpu32-sms01-n2.00e10-r2-frames300-size1024: 137.1 s (predicted 85.6 s); ~31 min left
+  154/202 gpu32-n2.00e10-r2-frames300-size1024: 11.3 s (predicted 7.9 s); ~31 min left
+  155/202 gpu32-sms01-n1.00e11-r2-frames300-size1024: 648.4 s (predicted 405.6 s); ~24 min left
+  156/202 gpu32-n1.00e11-r2-frames300-size1024: 20.8 s (predicted 16.7 s); ~24 min left
+  157/202 gpu64-sms01-n5.36e07-r3-frames300-size1024: 9.9 s (predicted 8.8 s); ~24 min left
+  158/202 gpu64-sms02-n3.00e09-r3-frames300-size1024: 25.0 s (predicted 95.6 s); ~22 min left
+  159/202 gpu64-sms02-n1.07e08-r3-frames300-size1024: 11.0 s (predicted 8.8 s); ~22 min left
+  160/202 gpu64-sms03-n3.00e09-r3-frames300-size1024: 20.8 s (predicted 65.6 s); ~21 min left
+  161/202 gpu64-sms03-n1.61e08-r3-frames300-size1024: 11.1 s (predicted 8.8 s); ~21 min left
+  162/202 gpu64-sms04-n3.00e09-r3-frames300-size1024: 17.8 s (predicted 50.6 s); ~20 min left
+  163/202 gpu64-sms04-n2.14e08-r3-frames300-size1024: 10.0 s (predicted 8.8 s); ~20 min left
+  164/202 gpu64-sms06-n3.00e09-r3-frames300-size1024: 16.0 s (predicted 35.6 s); ~19 min left
+  165/202 gpu64-sms06-n3.21e08-r3-frames300-size1024: 10.3 s (predicted 8.8 s); ~19 min left
+  166/202 gpu64-sms09-n3.00e09-r3-frames300-size1024: 13.4 s (predicted 25.6 s); ~19 min left
+  167/202 gpu64-sms09-n4.82e08-r3-frames300-size1024: 10.3 s (predicted 8.8 s); ~19 min left
+  168/202 gpu64-sms12-n3.00e09-r3-frames300-size1024: 12.6 s (predicted 20.6 s); ~18 min left
+  169/202 gpu64-sms12-n6.43e08-r3-frames300-size1024: 10.2 s (predicted 8.8 s); ~18 min left
+  170/202 gpu64-sms18-n3.00e09-r3-frames300-size1024: 11.2 s (predicted 15.6 s); ~18 min left
+  171/202 gpu64-sms18-n9.64e08-r3-frames300-size1024: 10.6 s (predicted 8.8 s); ~18 min left
+  172/202 gpu64-sms24-n3.00e09-r3-frames300-size1024: 10.6 s (predicted 13.1 s); ~17 min left
+  173/202 gpu64-sms24-n1.29e09-r3-frames300-size1024: 10.6 s (predicted 8.8 s); ~17 min left
+  174/202 gpu64-sms36-n3.00e09-r3-frames300-size1024: 10.6 s (predicted 10.6 s); ~17 min left
+  175/202 gpu64-sms36-n1.93e09-r3-frames300-size1024: 10.8 s (predicted 8.8 s); ~17 min left
+  176/202 gpu64-sms48-n3.00e09-r3-frames300-size1024: 10.3 s (predicted 10.6 s); ~17 min left
+  177/202 gpu64-sms48-n2.57e09-r3-frames300-size1024: 12.2 s (predicted 9.9 s); ~17 min left
+  178/202 gpu32-sms01-n8.93e08-r3-frames300-size1024: 15.6 s (predicted 9.2 s); ~16 min left
+  179/202 gpu32-sms02-n5.00e10-r3-frames300-size1024: 169.4 s (predicted 105.6 s); ~15 min left
+  180/202 gpu32-sms02-n1.79e09-r3-frames300-size1024: 15.3 s (predicted 9.2 s); ~15 min left
+  181/202 gpu32-sms03-n5.00e10-r3-frames300-size1024: 115.7 s (predicted 72.3 s); ~13 min left
+  182/202 gpu32-sms03-n2.68e09-r3-frames300-size1024: 15.5 s (predicted 9.2 s); ~13 min left
+  183/202 gpu32-sms04-n5.00e10-r3-frames300-size1024: 90.3 s (predicted 55.6 s); ~12 min left
+  184/202 gpu32-sms04-n3.57e09-r3-frames300-size1024: 16.1 s (predicted 9.2 s); ~12 min left
+  185/202 gpu32-sms06-n5.00e10-r3-frames300-size1024: 64.7 s (predicted 39.0 s); ~11 min left
+  186/202 gpu32-sms06-n5.36e09-r3-frames300-size1024: 17.8 s (predicted 9.2 s); ~11 min left
+  187/202 gpu32-sms09-n5.00e10-r3-frames300-size1024: 47.0 s (predicted 27.9 s); ~11 min left
+  188/202 gpu32-sms09-n8.04e09-r3-frames300-size1024: 18.3 s (predicted 9.2 s); ~11 min left
+  189/202 gpu32-sms12-n5.00e10-r3-frames300-size1024: 38.3 s (predicted 22.3 s); ~10 min left
+  190/202 gpu32-sms12-n1.07e10-r3-frames300-size1024: 15.5 s (predicted 9.2 s); ~10 min left
+  191/202 gpu32-sms18-n5.00e10-r3-frames300-size1024: 26.8 s (predicted 16.7 s); ~10 min left
+  192/202 gpu32-sms18-n1.61e10-r3-frames300-size1024: 15.7 s (predicted 9.2 s); ~10 min left
+  193/202 gpu32-sms24-n5.00e10-r3-frames300-size1024: 23.3 s (predicted 14.0 s); ~9 min left
+  194/202 gpu32-sms24-n2.14e10-r3-frames300-size1024: 14.8 s (predicted 9.2 s); ~9 min left
+  195/202 gpu32-sms36-n5.00e10-r3-frames300-size1024: 19.0 s (predicted 11.2 s); ~9 min left
+  196/202 gpu32-sms36-n3.21e10-r3-frames300-size1024: 15.3 s (predicted 9.2 s); ~9 min left
+  197/202 gpu32-sms48-n5.00e10-r3-frames300-size1024: 16.5 s (predicted 11.2 s); ~9 min left
+  198/202 gpu32-sms48-n4.29e10-r3-frames300-size1024: 20.4 s (predicted 10.4 s); ~9 min left
+  199/202 gpu32-sms01-n2.00e10-r3-frames300-size1024: 137.2 s (predicted 85.6 s); ~7 min left
+  200/202 gpu32-n2.00e10-r3-frames300-size1024: 14.8 s (predicted 7.9 s); ~7 min left
+  201/202 gpu32-sms01-n1.00e11-r3-frames300-size1024: 648.6 s (predicted 405.6 s); ~17 s left
+  202/202 gpu32-n1.00e11-r3-frames300-size1024: 21.4 s (predicted 16.7 s); ~0 s left
+analysing validation
+  validation independent-gpu64: χ²/dof = 0.9904: the same physics within noise
+  validation precision-gpu64: FP32 moves 7.18e-04 of the photons (noise 1.62e-01); 1.47× the speed of FP64
+  validation gpu-gpu64: the GPU vs the sequential CPU: the images are identical, bit for bit
+  validation gpu-gpu32: the GPU vs the sequential CPU: 2518 pixels differ (3.02e-04 of the photons moved)
+analysing speed
+analysing kernel
+analysing occupancy
+analysing scaling
+analysing costs
+writing the report
+[IPKernelApp] WARNING | Kernel is running over TCP without encryption. All communication (including code and outputs) is sent in plain text and is susceptible to eavesdropping. Use IPC transport or launch with kernel manager-provisioned CurveZMQ keys to enable transport encryption.
+
+GPU 4.8e+09/s FP64 (48.7× one SM), 8.6e+09/s FP32 (54.9× one SM); strong FP64 48.7× on 56 SMs; FP64 fastest at 72 registers (occupancy 0.44); validation passed
+  runs/measure/2026-11-23_16-18-11-pituna-all/summary.md
+=== 2026-11-23 18:59:35 make 2k
+
+The environment:
+  [  ok] nvcc: Build cuda_11.5.r11.5/compiler.30672275_0
+  [  ok] disk: 1587 GB free under runs/
+  [  ok] engine code: committed (code 72b86b63cbf7)
+  [  ok] GPU: NVIDIA A30, driver 595.99.02, 23.6 GiB free
+  [  ok] other GPU work: none
+  [  ok] GPU power: now 210 MHz, 29.26 W of a 165.00 W limit, 31 °C (read only: clocks and limits are not changed)
+  [  ok] Python packages: numpy, matplotlib
+  [  ok] video: ffmpeg: mp4
+  [  ok] speeds: measured on this machine
+
+The GPU and the launch (the occupancy API sizes the blocks from the registers; one grid fills every SM once):
+  NVIDIA A30, cc 8.0, 56 SMs; per SM: 2048 threads (64 warps of 32), 65536 registers, at most 32 blocks
+  FP64: 102 registers per thread (they allow 19 warps per SM) → 512 threads per block × 1 block(s) per SM = 16 warps per SM (blocks fit only whole), occupancy 0.25; 28 672 threads in all
+  FP32: 76 registers per thread (they allow 25 warps per SM) → 768 threads per block × 1 block(s) per SM = 24 warps per SM (blocks fit only whole), occupancy 0.38; 43 008 threads in all
+
+The pictures: N = 1.56e+13, 2048² pixels, 300 frames, nmu = odd nearest frames/π, observers at 1.5708, 1.0472, 0.5236, 0 rad, 3 spots, nmu 95, on gpu32
+  N = 1.565e+13 → SNR at the limb ring ≈ 10.0
+  predicted: 30 min (8.67e+09 photons/s, measured here); 1 pass(es), 20.13 GB on the device
+  videos: one rotation = 300 frames = 10 s at 30 fps, repeated 5× = 50 s each; one per observer, then all of them side by side, then around the star
+    each observer: 2048×2048
+    observers_grid.mp4: 1024×1024
+    observers_around.mp4: 1526×1514
+  disk: 20.13 GB of raw images while it runs (deleted after), ~4531 MB of mp4 kept
+  pictures aren't measurements: no minimum N applies
+=== 2026-11-23 19:23:46 done; bring back these folders:
+runs/measure/2026-11-23_16-18-11-pituna-all/
+runs/make/2026-11-23_18-59-39-2048-f300-gpu32-snr10/
+runs/a30_2026-11-23_16-14-31.log

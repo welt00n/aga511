@@ -122,12 +122,12 @@ No EP3 e no EP4 a divisão é dinâmica: uma fila. Quem termina antes pega mais.
 ## Os blocos vão inteiros
 • guia 1.2.2.1: um bloco, um SM; qualquer ordem
 • inteiro: __syncthreads precisa de todos vivos
-• 25 warps cabem, lançamos 24
+• a API escolhe o bloco que cabe inteiro: 24 warps
 • pergunta: bloco 0 escreve uma flag, bloco 1 espera. Funciona?
 O guia é bem claro: todos os threads de um bloco rodam num único SM, os blocos rodam em qualquer ordem, e não há garantia de escalonamento entre eles.
-Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso, com 80 registradores, cabem 25 warps no SM, mas nós lançamos 24: um bloco de 24 warps, inteiro. A conta vem na parte 8.
+Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso a API de ocupação escolhe um bloco que caiba inteiro: com 80 registradores cabem 24 warps no SM, e o nosso bloco tem exatamente 24, um por SM. A conta vem na parte 8.
 Uma pergunta: o bloco 0 escreve uma flag, e o bloco 1 fica esperando por ela. Funciona?
-▶ Cliques: inteiro, 25 e 24, qualquer ordem. Clique: a pergunta.
+▶ Cliques: inteiro, 24 warps, qualquer ordem. Clique: a pergunta.
 ▶ Resposta: depende da ordem; se o bloco 1 ocupar o lugar e ficar esperando, o 0 nunca entra e a GPU trava. Nos EPs, os blocos só se falam por atômicos que nunca esperam.
 
 ## Rodando o nosso kernel

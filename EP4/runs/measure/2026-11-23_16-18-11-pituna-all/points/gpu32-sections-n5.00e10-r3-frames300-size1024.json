@@ -1,0 +1,161 @@
+{
+  "processor": "gpu",
+  "precision": 32,
+  "sms": null,
+  "photons": 50000000000,
+  "variant": "sections",
+  "repeat": 3,
+  "star": {
+    "size": 1024,
+    "frames": 300
+  },
+  "IMAGE_DIGEST": "4e0cfe43ff1fa6ba",
+  "PROCESS_TIME": 21.212962737306952,
+  "SUMMARY": {
+    "PROCESSOR": "GPU",
+    "PROCESSOR_NAME": "NVIDIA_A30",
+    "COMPUTE_CAPABILITY": 8.0,
+    "COMPUTE_UNITS": 56,
+    "COMPUTE_UNITS_TOTAL": 56,
+    "UNIT": "sm",
+    "MEMORY_TOTAL": 25338052608,
+    "MEMORY_FREE": 25089736704,
+    "MEMORY_FOR_IMAGE": 24821301248,
+    "L2_BYTES": 25165824,
+    "PEAK_BANDWIDTH": 933100000000.0,
+    "FP32_PER_FP64": 2,
+    "MAX_THREADS_PER_UNIT": 2048,
+    "CUDA_RUNTIME": 11050,
+    "CUDA_DRIVER": 13020,
+    "REGISTERS_PER_THREAD": 92,
+    "LOCAL_BYTES_PER_THREAD": 32,
+    "CONSTANT_BYTES": 17256,
+    "THREADS_PER_BLOCK": 640,
+    "BLOCKS_PER_UNIT": 1,
+    "BLOCKS": 56,
+    "OCCUPANCY": 0.312,
+    "HOST": "pituna",
+    "PRECISION": 32,
+    "N": 50000000000,
+    "SEED": 42,
+    "A": 1,
+    "SPOTS": 3,
+    "UMBRA_RADIUS": 0.05,
+    "PENUMBRA_RADIUS": 0.1,
+    "SIZE": 1024,
+    "FRAMES": 300,
+    "NMU": 95,
+    "OBSERVERS": 4,
+    "OBSERVERS_PER_PASS": 4,
+    "PASSES": 1,
+    "CHUNK_SIZE": 1024,
+    "CHUNKS": 48828125,
+    "FIRST_CHUNK": 0,
+    "LAST_CHUNK": 48828125,
+    "PHOTONS": 50000000000,
+    "BLOCKED": 206120852,
+    "MISSED": 47706467680,
+    "RECORDED": 2087411468,
+    "RECORD": 1,
+    "IMAGE_BYTES": 5033164800,
+    "SETUP_TIME": 1.801072,
+    "ZERO_TIME": 1.7e-05,
+    "PHOTONS_TIME": 6.390115,
+    "COPY_TIME": 0.357229,
+    "SAVE_TIME": 11.737471,
+    "TIME": 20.953699,
+    "PHOTONS_PER_SECOND": 7824585000.0,
+    "OUTPUT_DIR": "/dados/AGA0511_welton/aga511/EP4/runs/measure/2026-11-23_16-18-11-pituna-all/scratch"
+  },
+  "KERNEL": [
+    {
+      "PASS": 1,
+      "KERNEL_TIME": 6.381701,
+      "SCENE_MEMORY": "constant",
+      "SECTION_TIMERS": 1
+    }
+  ],
+  "SMS": [
+    {
+      "PASS": 1,
+      "SMS_USED": 56,
+      "CYCLES": 9054613610
+    }
+  ],
+  "SECTIONS": [
+    {
+      "PASS": 1,
+      "NAME": "surface",
+      "CYCLES": 81813412151656,
+      "SHARE": 0.2534
+    },
+    {
+      "PASS": 1,
+      "NAME": "direction",
+      "CYCLES": 125712979324319,
+      "SHARE": 0.3893
+    },
+    {
+      "PASS": 1,
+      "NAME": "spots",
+      "CYCLES": 31560634671690,
+      "SHARE": 0.0977
+    },
+    {
+      "PASS": 1,
+      "NAME": "bin",
+      "CYCLES": 35741951399726,
+      "SHARE": 0.1107
+    },
+    {
+      "PASS": 1,
+      "NAME": "pixel",
+      "CYCLES": 1841927394730,
+      "SHARE": 0.0057
+    },
+    {
+      "PASS": 1,
+      "NAME": "chunk",
+      "CYCLES": 36134961221,
+      "SHARE": 0.0001
+    },
+    {
+      "PASS": 1,
+      "NAME": "record",
+      "CYCLES": 46172370689729,
+      "SHARE": 0.143
+    }
+  ],
+  "GPU_MONITOR": {
+    "GPU_SAMPLES": 105,
+    "SM_CLOCK_MHZ_MIN": 210.0,
+    "SM_CLOCK_MHZ_MEDIAN": 960.0,
+    "SM_CLOCK_MHZ_MAX": 1440.0,
+    "MEMORY_CLOCK_MHZ_MIN": 1215.0,
+    "MEMORY_CLOCK_MHZ_MEDIAN": 1215.0,
+    "MEMORY_CLOCK_MHZ_MAX": 1215.0,
+    "POWER_W_MIN": 29.97,
+    "POWER_W_MEDIAN": 32.92,
+    "POWER_W_MAX": 132.89,
+    "POWER_LIMIT_W_MIN": 165.0,
+    "POWER_LIMIT_W_MEDIAN": 165.0,
+    "POWER_LIMIT_W_MAX": 165.0,
+    "TEMPERATURE_C_MIN": 35.0,
+    "TEMPERATURE_C_MEDIAN": 36.0,
+    "TEMPERATURE_C_MAX": 42.0,
+    "UTILIZATION_PERCENT_MIN": 0.0,
+    "UTILIZATION_PERCENT_MEDIAN": 0.0,
+    "UTILIZATION_PERCENT_MAX": 100.0,
+    "MEMORY_USED_MIB_MIN": 1.0,
+    "MEMORY_USED_MIB_MEDIAN": 5041.0,
+    "MEMORY_USED_MIB_MAX": 5041.0,
+    "POWER_CAP_SHARE": 0.0,
+    "THERMAL_SLOWDOWN_SHARE": 0.0,
+    "HARDWARE_SLOWDOWN_SHARE": 0.0
+  },
+  "parts": [
+    "kernel"
+  ],
+  "validity": "valid",
+  "predicted_seconds": 11.188720355555555
+}

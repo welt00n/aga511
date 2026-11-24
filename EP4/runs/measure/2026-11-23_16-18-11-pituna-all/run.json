@@ -1,0 +1,46 @@
+{
+  "kind": "measure",
+  "label": "pituna-all",
+  "command": [
+    "python",
+    "main.py",
+    "measure",
+    "--repeats",
+    "3",
+    "--yes"
+  ],
+  "asked": {
+    "parts": [
+      "validation",
+      "speed",
+      "kernel",
+      "occupancy",
+      "scaling",
+      "costs"
+    ],
+    "seconds": 5.0,
+    "repeats": 3,
+    "targets": [
+      "80"
+    ],
+    "allow_invalid": false,
+    "photons": {
+      "gpu64": 3000000000,
+      "gpu32": 50000000000
+    },
+    "star": {
+      "size": 1024,
+      "frames": 300
+    }
+  },
+  "code_hash": "72b86b63cbf7",
+  "host": "pituna",
+  "machine": [
+    "NVIDIA A30 (cc 8.0, 56 SMs)"
+  ],
+  "started": "2026-11-23T16:18:11",
+  "finished": "2026-11-23T18:59:35",
+  "status": "done",
+  "passed": true,
+  "headline": "GPU 4.8e+09/s FP64 (48.7\u00d7 one SM), 8.6e+09/s FP32 (54.9\u00d7 one SM); strong FP64 48.7\u00d7 on 56 SMs; FP64 fastest at 72 registers (occupancy 0.44); validation passed"
+}

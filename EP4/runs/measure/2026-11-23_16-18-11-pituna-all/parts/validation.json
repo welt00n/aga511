@@ -1,0 +1,107 @@
+{
+  "checks": [
+    {
+      "name": "independent",
+      "processor": "gpu",
+      "precision": 64,
+      "passed": true,
+      "headline": "\u03c7\u00b2/dof = 0.9904: the same physics within noise",
+      "data": {
+        "photons": 100000000,
+        "precision": 64,
+        "seed": 42,
+        "chunks": {
+          "cpu": [
+            0,
+            97656
+          ],
+          "gpu": [
+            97656,
+            195313
+          ]
+        },
+        "chi2_per_dof": 0.9903573266728061,
+        "dof": 51899,
+        "sigma_from_1": -1.5533236376396955,
+        "block_pixels": 8,
+        "observer_totals": [
+          {
+            "observer": 0,
+            "gpu": 1049993,
+            "cpu": 1050440,
+            "difference_sigma": -0.308427509257442
+          },
+          {
+            "observer": 1,
+            "gpu": 1046063,
+            "cpu": 1045712,
+            "difference_sigma": 0.24268874306199592
+          },
+          {
+            "observer": 2,
+            "gpu": 1040602,
+            "cpu": 1039121,
+            "difference_sigma": 1.0269571220586577
+          },
+          {
+            "observer": 3,
+            "gpu": 1038271,
+            "cpu": 1037938,
+            "difference_sigma": 0.2311046579587379
+          }
+        ]
+      }
+    },
+    {
+      "name": "precision",
+      "processor": "gpu",
+      "precision": 64,
+      "passed": null,
+      "headline": "FP32 moves 7.18e-04 of the photons (noise 1.62e-01); 1.47\u00d7 the speed of FP64",
+      "data": {
+        "photons": 3000000000,
+        "processor": "gpu",
+        "moved": 0.0007177269072532324,
+        "noise": 0.16233127101316738,
+        "speed_ratio": 1.4669699210451106,
+        "fp64_photons_per_second": 4646704000.0,
+        "fp32_photons_per_second": 6816575000.0
+      }
+    },
+    {
+      "name": "gpu",
+      "processor": "gpu",
+      "precision": 64,
+      "passed": true,
+      "headline": "the GPU vs the sequential CPU: the images are identical, bit for bit",
+      "data": {
+        "photons": 100000000,
+        "precision": 64,
+        "identical": true,
+        "differing_pixels": 0,
+        "moved": 0.0,
+        "same_counts": true
+      }
+    },
+    {
+      "name": "gpu",
+      "processor": "gpu",
+      "precision": 32,
+      "passed": null,
+      "headline": "the GPU vs the sequential CPU: 2518 pixels differ (3.02e-04 of the photons moved)",
+      "data": {
+        "photons": 100000000,
+        "precision": 32,
+        "identical": false,
+        "differing_pixels": 2518,
+        "moved": 0.0003016846415440119,
+        "same_counts": false
+      }
+    }
+  ],
+  "digests": {
+    "gpu64": "cdf9e954ff51acea",
+    "gpu32": "b7957c00d68932b3"
+  },
+  "digest_photons": 20000000000
+}

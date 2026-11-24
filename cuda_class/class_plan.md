@@ -49,6 +49,44 @@ The projects drive the class; the foundations come first (the syllabus' 2–5), 
 | 10 | 6 | Result and closing | — | the SNR ladder; three takeaways |
 | | 5 | Questions | | |
 
+## The three-act structure (2026-11-23 afternoon, decided; replaces the 10-part sequence below)
+
+The rule: **each project's results decide what is taught before them.** Nothing is taught "for later". The "Guia I–IV" parts dissolve into the acts; the guide stays cited in the notes and in the handout.
+
+1. **Act 1: Introduction (~15 min).** The history of GPUs and of scientific computing side by side; applications (science and industry); how CUDA won the race of the last 20 years (the platform, the ecosystem, one chip for games and science); the hook (the star's video, "how?").
+2. **Act 2: From the hardware to Buffon (~50 min).** Hardware (CPU vs GPU, the SM, our two GPUs, FP32/FP64 units) → the programming model (host/device, SPMD → SIMT, thread → warp → block → grid) → the simple kernel (vector add, the index, the host program, the flow) → **compiling** (see the notes below) → what Buffon needs: cooperation (reduction, atomics), **random numbers, Buffon's way**, the SM strategy (blocks whole, persistent threads and the queue, the cooperative launch, the SM mask), Amdahl → **EP3's results** (π, error ∝ 1/√N, the three precisions, 34× on 36 SMs, the serial part = the CUDA context, p grows with N).
+3. **Act 3: From registers to the star (~45 min).** What the star needs: memory (registers, constant, global; the image as a histogram of integer atomics), threads and registers → occupancy (latency hiding, the register quarters, the guide vs our measurement), the last bit (FMA, math libraries), **random numbers, the star's way** → **EP4's results** (premise, a photon's life, validation, 36× photons vs 19× whole run, the serial part = the image, the ceiling, 2k, the ladder, the A30, a fair comparison).
+4. **Closing (~5 min).** The two serial parts side by side, three lessons, the commands.
+
+**The agenda shows four names (decided):** Introdução · Fundamentos · Projetos · Conclusão. Inside them:
+- **Introdução** = Act 1.
+- **Fundamentos** = what *both* projects use: hardware, the programming model, the simple kernel, compiling, cooperation (reduction, atomics), the foundations of random numbers, Amdahl.
+- **Projetos** = EP3 then EP4; each opens with what is only its own: EP3 the SM strategy (blocks whole, persistent threads and the queue, the cooperative launch, the SM mask) and its random numbers; EP4 memory, registers and occupancy, the last bit, and its random numbers. Then each one's results.
+- **Conclusão** = the closing.
+
+**Revised (the user, 2026-11-23, final):** **Fundamentos teaches all the concepts** (hardware, model, kernel, compiling, cooperation, memory, registers and occupancy, floating point, random numbers, Amdahl). **Projetos does not re-teach them: it shows how each problem was solved**, the non-trivial decisions, each one hooked back to its concept; the trivial (Buffon's geometry, the star's physics) is recapped in a line, since the room knows EP1–EP3. The chunks are the heart of it (the professor was impressed by them). Each project slide carries a small tag "↩ Fundamentos: <concept>".
+
+- **EP3, how Buffon was solved:** (1) chunks, each with its Philox stream ↩ random numbers; (2) persistent threads and a queue, launched from the occupancy API with a cooperative launch ↩ blocks and SMs, atomics; (3) the count as a reduction in registers, one atomic per thread ↩ reduction; (4) Amdahl over SMs, not blocks, through the SM mask ↩ the SM, Amdahl; (5) why N must be large: chunks per thread, the 0.15 s context, p grows with N ↩ the flow; (6) three precisions: FP32's floor is a bias ↩ floating point. Then the results.
+- **EP4, how the star was solved:** (1) one physics for two processors ↩ host/device; (2) our Philox on the CPU = cuRAND, the chunk fixed at 1024 because the chunk is the stream: the same image for any split, passes, SMs and GPU ↩ random numbers; (3) the image as a 5 GB histogram of integer atomics ↩ memory, atomics; (4) passes when the image exceeds the GPU's memory ↩ memory; (5) validation as a pyramid, the χ² with the same seed and other chunks ↩ random numbers; (6) registers and occupancy measured: the sweep, the A30, the register quarters ↩ occupancy, compiling; (7) Amdahl: the serial part is the image; cycles, minimum N, large N ↩ Amdahl, the flow; (8) the A30: the FP64 flip, its disk, the same images ↩ hardware. Then the results.
+
+### Notes for building the acts (from the user, 2026-11-23)
+
+**Random numbers are explained twice, because the two projects use them differently:**
+- *Buffon (Act 2):* cuRAND's Philox on the GPU, one subsequence per chunk; the CPU version used `drand48` (an LCG), so CPU and GPU are compared **statistically** (π and its error), not bit for bit; the chunk size adapts to N, which is fine because only the count matters; 2 numbers per needle; the FP32 floor is a bias of the comparison, not of the generator. The foundations go here: state (LCG) vs counter (Philox), one stream per chunk.
+- *The star (Act 3):* the same Philox **written by us for the CPU** too, so CPU and GPU draw the same bits (Random123 known answers, cuRAND = ours); the chunk size is **fixed at 1024** because the chunk *is* the stream: any split, any number of passes, any SMs, any GPU give the same image; the seed also places the spots (independent photons = same seed, other chunks); the SNR ladder's rungs are nested partial sums. The validation pyramid goes here.
+
+**Compiling goes in Act 2, before Buffon:**
+- Compute capability = the SM's version (laptop 12.0 → `sm_120`; A30 8.0 → `sm_80`); binaries are not compatible across major versions.
+- PTX is the virtual ISA (`compute_XX`), JIT-compiled by the driver for any later GPU (forward compatibility); a cubin/SASS is for one `sm_XX`; fatbins carry both (guide 1.3).
+- **Our choice:** build straight for the GPU in the machine (`-arch=native`; when nvcc is older than 11.6, the orchestrator asks the driver for the compute capability and passes `sm_XX`), no PTX and no JIT: what runs is exactly what was compiled and measured. EP3 the same (`nvcc buffon.cu -O2 -arch=native`).
+- What it shows: the registers come from the compiler, not only the GPU: FP64 needs 80 on the laptop (CUDA 13.3, sm_120), 96 for sm_80 with CUDA 13's older front end, **102 on pituna with CUDA 11.5**; `-Xptxas -v` prints them, and the orchestrator reads them.
+
+**Also to carry into Act 3 (measured on the A30, 2026-11-23):**
+- The launch on the A30: FP64 102 registers → **16 warps** (blocks of 512), occupancy 0.25, 28 672 threads; FP32 76 → 24 warps (blocks of 768), 0.38, 43 008 threads.
+- **The occupancy rule needs the register quarters:** warps = 4 × ⌊16 384 / registers per warp⌋. It gives 24 (laptop FP64), 28 (laptop FP32), 16 and 24 (A30), exactly what CUDA's occupancy API launched; the deck's "25 fit, 24 launched because blocks fit only whole" was the wrong reason. Fix: `lab/device.py`'s arithmetic, the launch line, the registers slide and the warp drawing, the "blocks whole" bullet, the notes, the handout.
+- Same images on two GPUs and two compilers: the A30's tests recorded the same 843 339 photons and the same χ² (1.0106) as the laptop; `compare` will confirm with the digests.
+- `nvtop` during the measurement: 100% GPU at 1440 MHz and 135 W during the photons, and a long idle stretch while the 5 GB image is saved to `/dados`: the A30's serial part, visibly.
+
 ## The deck's sequence (2026-11-23, replaces the table above)
 
 The slides are [`deck/aula.html`](deck/aula.html) (reveal.js, presented with [`deck/apresentar.py`](deck/README.md)). Every data point in them comes from the orchestrator; the map is [class_points.md](class_points.md). 77 slides, 11 parts, each opened by a divider with the agenda.
@@ -208,3 +246,20 @@ The broad idea: **history → foundations → programming model → Buffon → t
 - 2026-11-23: two slides in part 8 from Stanford CS149's lecture "GPU architecture and CUDA programming" (Fatahalian, Fall 2023; ideas redrawn, cited in the notes): blocks go whole to an SM and in any order (why 25 warps fit and 24 are launched; the flag-and-wait deadlock question), and persistent threads as the EP3/EP4 pattern, with its risk (all blocks assumed concurrent) and our guarantee (occupancy API + cooperative launch, then the %smid mask for n SMs). 83 slides.
 - 2026-11-23: **the deck restructured around the CUDA Programming Guide** ([cuda_guide_reference.md](cuda_guide_reference.md)): 10 parts, four of them "Guia I–IV" with our code as the examples, two before each project (execution model with SPMD and SIMT, and floating point before Buffon; memory and occupancy before the star). Buffon and the star each with premise, development and results. New slides: SPMD, SIMT vs SIMD, our kernel running one block per SM with the SM mask, FP16/32/64 bits, Buffon in three precisions, the last bit (FMA, ULP), choosing the computation (cancellation), EP3's results, the guide's memory table with an EP4 column, constant vs global (measured: no difference), the image as a histogram, "the guide says, we measure" (occupancy), the A30 Amdahl space, the handout. 95 slides. The deck is now built from `deck/parts/` and `deck/notes/` by `build_deck.py`; every slide has cues, a full script and actions (about 10 700 words, also as `roteiro.html` to study); the tablet (`tablet.html`) replaces the phone page; the handout is `deck/guia.html`. The A30 spaces stay marked `[A30: …]`.
 - 2026-11-21: date set: Tuesday 2026-11-24, 2 hours, CUDA + EP3 + EP4. The build plan up to it: [roadmap.md §0](../docs/roadmap.md#0-today-all-of-ep4-saturday-2026-11-21-to-review). EP4 is built on Saturday, the class prepared on Sunday, from [ep4_concepts.md](ep4_concepts.md).
+
+## Notes from the videos (2026-11-23 evening)
+
+Sources: NVIDIA talk "CUDA's two-tier parallelism" (https://www.youtube.com/watch?v=GmNkYayuaA4) and a hand-drawn explainer on CUDA, tensor cores, Triton and cuTile (https://www.youtube.com/watch?v=yMNlAy6X4pg).
+
+- **Why we scale SMs, not blocks or threads (Fundamentos, before EP3 Amdahl).** NVIDIA table: SM count grows every generation (Kepler 15, Maxwell 24, Pascal 60, Volta 80, A100 108, H100 132, B200 160) while max threads per SM stays 2048. The program never changes shape; oversubscribe blocks (blocks >> SMs) and it scales to the next GPU. This is exactly why our Amdahl axis is SMs (the `%smid` mask), and why the laptop (36 SMs) → A30 (56 SMs) comparison is meaningful.
+- **Parallel algorithms are a family (Fundamentos).** Map, reduce, scan, sort, histogram. Reduction as the showcase: a tree with N/2 threads finishes in log2(N) steps; a few threads each summing N/4 is the other extreme. Need more examples of this kind and a clear explanation. Say how hard it is: many different ways to attack the same problem.
+  - Our code's choice: each thread accumulates privately over its chunks, then one `atomicAdd` per thread (EP3 crossings, EP4 tallies); the image is a histogram of integer `atomicAdd`s. That is the "few partial sums, then combine" end of the spectrum, made cheap by persistent threads.
+- **CUDA libraries, clearly referenced in the class.** What we actually use:
+  - cuRAND device API (`curand_kernel.h`): `curand_init`, `curand_uniform(_double)` — Philox in EP4, cuRAND default in EP3.
+  - `cuda_fp16.h` (EP3, the FP16 variant).
+  - CUDA runtime API: occupancy calls, `cudaLaunchCooperativeKernel`, `cudaMemGetInfo`, atomics, `%smid` inline PTX.
+  - Toolkit tools for the analysis: `nvcc`, `ptxas -v` (register count, spills), `cuobjdump -sass` (instruction counts), `nvidia-smi`.
+  - We do NOT use CUB or Thrust. Mention CUB (block/warp/device collectives: BlockReduce, BlockScan, BlockHistogram, BlockRadixSort...) and its Python twin cuda.cooperative as "what you would use instead of hand-writing reductions".
+- **cuTile, just a little.** Tile programming: the application maps data onto blocks, the compiler maps blocks onto threads (array granularity vs SIMT element granularity). Coming to CUDA Python first, then C++. One slide at most, in Conclusão or as a forward look. Triton (OpenAI, tile-level Python, PyTorch's default backend) is the same idea.
+- **Compiling and portability, in Introdução→Fundamentos.** Fatbin = several cubins (SASS for specific sm_XX) + PTX (for JIT on future GPUs); compute capability; our choice to build for the GPU in the machine; how we read the binary: register count from `ptxas -v`, SASS from `cuobjdump`. All this must come before Buffon.
+- **Tensor cores — the presenter still needs to learn them.** Video frame: "one thread doing one thing" vs a matrix multiply in one instruction; the core abstraction unchanged since 2006, but peak performance has been in tensor cores since 2017 (Volta). One slide in Fundamentos or Conclusão; we do not use them (FP64/FP32 scalar Monte Carlo).

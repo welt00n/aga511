@@ -50,13 +50,14 @@ function fillEraStrip(strip) {
 }
 
 const SVG = 'http://www.w3.org/2000/svg';
-const SLOT = { x: 250, width: 12, step: 14, height: 36 };
-const SLOT_COLORS = { resident: '#2a78d6', allowed: '#a9c8ef', none: '#e4e3df' };
+const SLOT = { x: 250, width: 11, step: 13, height: 36, quarterGap: 16 };
+const QUARTERS = 4;
+const SLOT_COLORS = { resident: '#2a78d6', none: '#e4e3df' };
 
 const OCCUPANCY_ROWS = [
-  { id: 'occupancy-fp64', y: 20, maximum: 48, allowed: 25, resident: 24, text: '24 residentes de 48 → ocupação 0,50 (cabem 25, mas o bloco de 24 warps só entra inteiro)' },
-  { id: 'occupancy-fp32', y: 120, maximum: 48, allowed: 28, resident: 28, text: '28 de 48 → ocupação 0,58' },
-  { id: 'occupancy-a30', y: 220, maximum: 64, allowed: 21, resident: 21, text: '21 de 64 → ocupação no máximo 0,33' },
+  { id: 'occupancy-fp64', y: 20, maximum: 48, resident: 24, text: '16 384 ÷ 2 560 = 6 por quarto → 4 × 6 = 24 de 48 → ocupação 0,50' },
+  { id: 'occupancy-fp32', y: 120, maximum: 48, resident: 28, text: '16 384 ÷ 2 304 = 7 por quarto → 4 × 7 = 28 de 48 → 0,58' },
+  { id: 'occupancy-a30', y: 220, maximum: 64, resident: 16, text: '16 384 ÷ 3 328 = 4 por quarto → 4 × 4 = 16 de 64 → 0,25' },
 ];
 
 function svgElement(name, attributes) {
@@ -65,18 +66,16 @@ function svgElement(name, attributes) {
   return element;
 }
 
-function slotKind(index, row) {
-  if (index < row.resident) return 'resident';
-  return index < row.allowed ? 'allowed' : 'none';
-}
-
 function drawWarpSlots(row) {
   const group = document.getElementById(row.id);
   if (!group) return;
+  const perQuarter = row.maximum / QUARTERS;
   for (let index = 0; index < row.maximum; index++) {
+    const quarter = Math.floor(index / perQuarter);
+    const resident = index % perQuarter < row.resident / QUARTERS;
     group.appendChild(svgElement('rect', {
-      x: SLOT.x + index * SLOT.step, y: row.y, width: SLOT.width, height: SLOT.height,
-      fill: SLOT_COLORS[slotKind(index, row)],
+      x: SLOT.x + index * SLOT.step + quarter * SLOT.quarterGap, y: row.y, width: SLOT.width, height: SLOT.height,
+      fill: SLOT_COLORS[resident ? 'resident' : 'none'],
     }));
   }
   const label = svgElement('text', { x: SLOT.x, y: row.y + 58, class: 'small' });

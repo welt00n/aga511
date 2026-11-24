@@ -119,7 +119,7 @@ static inline __device__ void count_photon_atomic(PixelCount *counts, unsigned l
   <h3>O que o guia diz (2.3.7)</h3>
   <blockquote>A ocupação é a razão entre os warps ativos e o máximo de warps de um SM. "É uma boa prática ter a ocupação tão alta quanto possível"; limitar os registradores "pode resultar num ganho líquido de desempenho".</blockquote>
   <h3>No nosso código</h3>
-  <p>Os registradores por thread decidem quantos warps cabem: 65 536 / (⌈r/8⌉ · 8 · 32), no máximo 48 no laptop e 64 na A30. Para testar o guia, compilamos o kernel com <code>-maxrregcount</code> de 80 até 32 e medimos em ciclos, que não dependem do <em>clock</em>.</p>
+  <p>Os registradores por thread decidem quantos warps cabem. Os 65 536 registradores do SM são 4 quartos de 16 384, um por escalonador, e um warp mora num quarto só: warps = 4 × ⌊16 384 / (⌈r/8⌉ · 8 · 32)⌋, no máximo 48 no laptop e 64 na A30. A regra bate com a API de ocupação nos quatro lançamentos medidos (laptop FP64 80 → 24, FP32 67 → 28; A30 FP64 102 → 16, FP32 76 → 24). Para testar o guia, compilamos o kernel com <code>-maxrregcount</code> de 80 até 32 e medimos em ciclos, que não dependem do <em>clock</em>.</p>
   <h3>O que medimos</h3>
   <table>
     <tr><th>FP64, registradores</th><th>80</th><th>72</th><th>64</th><th>56</th><th>48</th><th>40</th></tr>
@@ -128,8 +128,9 @@ static inline __device__ void count_photon_atomic(PixelCount *counts, unsigned l
     <tr><td>instruções</td><td>1,000</td><td>1,015</td><td>1,035</td><td>1,070</td><td>1,090</td><td>1,131</td></tr>
     <tr><td>ciclos</td><td>1,000</td><td>0,999</td><td>1,001</td><td>1,049</td><td>1,072</td><td>1,097</td></tr>
   </table>
-  <p>No laptop, mais ocupação não foi mais rápida. Tirar registradores custa instruções antes mesmo de derramar (FP32 a 55 registradores, nada derramado: 4,7% mais instruções, 1,1% mais ciclos), e depois cada derramamento é uma escrita e uma leitura na memória local. Mais warps só pagariam se o SM ficasse parado esperando latência; aqui ele espera as 2 unidades FP64 (FP64 é 16,2× mais lento que FP32, e o código FP64 tem 1 063 <code>NOP</code>s de espera em 2 744 instruções). Na A30, com FP64 rápido e 96 registradores (ocupação ≤ 0,33), a resposta pode ser outra: <span class="a30">[A30: a medida]</span>.</p>
-  <p class="run">Reproduzir: <code>python main.py measure</code> → <code>parts/occupancy.json</code>, <code>figures/registers_and_occupancy.png</code>.</p>
+  <p>No laptop, mais ocupação não foi mais rápida. Tirar registradores custa instruções antes mesmo de derramar (FP32 a 55 registradores, nada derramado: 4,7% mais instruções, 1,1% mais ciclos), e depois cada derramamento é uma escrita e uma leitura na memória local. Mais warps só pagariam se o SM ficasse parado esperando latência; aqui ele espera as 2 unidades FP64 (FP64 é 16,2× mais lento que FP32, e o código FP64 tem 1 063 <code>NOP</code>s de espera em 2 744 instruções).</p>
+  <p>Na A30 a resposta é a oposta. Sem limite, FP64 usa 102 registradores (ocupação 0,25); limitado a 72 (ocupação 0,44, 48 bytes derramados, 6% mais instruções) leva 14% menos ciclos, e a 64, 15% menos tempo. Em FP32 o ganho é de 2%. A A30 tem 32 unidades FP64 por SM: a fila na unidade some, o gargalo passa a ser a latência, e mais warps a escondem. A imagem é idêntica em todos os limites, nas duas GPUs.</p>
+  <p class="run">Reproduzir: <code>python main.py measure</code> (em cada GPU) → <code>parts/occupancy.json</code>, <code>figures/registers_and_occupancy.png</code>; <code>python main.py compare</code> com as duas pastas.</p>
 </main>
 </body>
 </html>

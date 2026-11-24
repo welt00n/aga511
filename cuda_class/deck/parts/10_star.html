@@ -257,7 +257,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
         <li>laptop: 93 min de fótons (\(1{,}1\times10^{10}\)/s), 1 h 43 min no total</li>
         <li>4 passes: 20 GB de imagem não cabem em 8 GB</li>
         <li>SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</li>
-        <li>A30: 24 GB, 1 passe · <span class="a30">[A30: tempo]</span></li>
+        <li>A30: 24 GB, 1 passe, previsto ≈ 30 min (\(8{,}6\times10^{9}\)/s medidos) · <span class="a30">[A30: tempo medido]</span></li>
       </ul>
     </div>
   </div>
@@ -277,21 +277,20 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <h2>A A30: Amdahl em 56 SMs</h2>
   <div class="columns top">
     <div class="half figure">
-      <div style="height: 440px; border: 3px dashed var(--a30); border-radius: 8px; display: flex; align-items: center; justify-content: center">
-        <span class="a30">[A30: a figura do teto]</span>
-      </div>
+      <img src="figures/amdahl_ceiling_fp64_a30.png" style="max-height: 440px" alt="A30: teto de Amdahl em FP64, medido até 56 SMs">
     </div>
     <div class="half">
       <ul>
-        <li>fótons, 56 SMs contra 1: <span class="a30">[A30]</span></li>
-        <li>execução inteira: <span class="a30">[A30]</span>; teto \(1/s\): <span class="a30">[A30]</span></li>
-        <li><em>clock</em> durante os fótons: <span class="a30">[A30]</span></li>
-        <li>a parte serial: salvar 5 GB no disco do IAG, <span class="a30">[A30]</span> s</li>
+        <li>fótons, 56 SMs contra 1: <strong>48,7×</strong> (\(p = 0{,}9969\)); em ciclos, 55,7×</li>
+        <li class="fragment"><em>clock</em> durante os fótons: 1 440 MHz num SM, 1 255 MHz em todos</li>
+        <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); teto \(1/s \approx 4\)</li>
+        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar a imagem no disco do IAG <strong>13 s</strong> (laptop: 4,5 s)</li>
+        <li class="fragment">o N foi medido para o laptop; na A30 ele é pequeno demais: Gustafson pede N maior (fraca: eficiência 1,0)</li>
       </ul>
     </div>
   </div>
-  <p class="source">main.py measure, na A30 → figures/amdahl_ceiling_fp64.png, parts/scaling.json</p>
-  <aside class="notes"></aside>
+  <p class="source">main.py measure, na A30 → figures/amdahl_ceiling_fp64.png, figures/phases_fp64.json, parts/scaling.json</p>
+  <aside class="notes">Amdahl ao vivo. O trabalho escala quase perfeito (ciclos 55,7× em 56 SMs); o tempo dos fótons perde um pouco porque o clock cai quando todos os SMs trabalham. Mas a execução inteira é dominada por salvar a imagem: 0,6 s de fótons contra 13 s de disco. A cura não é mais SMs, é mais trabalho por execução (Gustafson): na escala fraca a eficiência fica em 1,0.</aside>
 </section>
 
 <section>
@@ -299,17 +298,18 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <table>
     <thead><tr><th></th><th>laptop (36 SMs)</th><th>A30 (56 SMs)</th></tr></thead>
     <tbody>
-      <tr><td>fótons/s, FP32</td><td>\(1{,}1\times10^{10}\)</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>fótons/s, FP64</td><td>\(6{,}7\times10^{8}\)</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>FP32 / FP64</td><td>16,2×</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>por SM por GHz, FP64</td><td><span class="a30">[compare]</span></td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>todos os SMs vs um SM (FP64)</td><td>36,3×</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>execução inteira, 1024²</td><td>19,3×</td><td><span class="a30">[A30]</span></td></tr>
-      <tr><td>a mesma imagem (FP64)?</td><td colspan="2"><span class="a30">[compare: digests]</span></td></tr>
+      <tr><td>fótons/s, FP32</td><td><strong>\(1{,}1\times10^{10}\)</strong> (2,7 GHz)</td><td>\(8{,}6\times10^{9}\) (1,4 GHz)</td></tr>
+      <tr><td>fótons/s, FP64</td><td>\(6{,}7\times10^{8}\)</td><td><strong>\(4{,}8\times10^{9}\)</strong> (7,2×)</td></tr>
+      <tr><td>FP32 / FP64</td><td>16,6×</td><td>1,8×</td></tr>
+      <tr><td>por SM por GHz, FP32</td><td>\(1{,}13\times10^{8}\)</td><td>\(1{,}08\times10^{8}\)</td></tr>
+      <tr><td>por SM por GHz, FP64</td><td>\(6{,}4\times10^{6}\)</td><td>\(6{,}7\times10^{7}\) (10,5×)</td></tr>
+      <tr><td>todos os SMs vs um SM (FP64, fótons)</td><td>36,3×</td><td>48,7×</td></tr>
+      <tr><td>execução inteira, 1024² (FP64)</td><td>19,3×</td><td>2,9×</td></tr>
+      <tr><td>a mesma imagem?</td><td colspan="2">FP64: <strong>idêntica bit a bit</strong> (sm_120 + CUDA 13.3 e sm_80 + CUDA 11.5) · FP32: diferente</td></tr>
     </tbody>
   </table>
-  <p class="source">main.py compare runs/measure/&lt;laptop&gt; runs/measure/&lt;A30&gt;</p>
-  <aside class="notes">A resposta à pergunta da parte 2: qual ganha em FP64, e em FP32. Por SM por GHz tira a diferença de número de SMs e de clock e deixa o que um SM faz por ciclo.</aside>
+  <p class="source">main.py compare runs/measure/2026-11-22_20-25-24-Welton-all runs/measure/2026-11-23_16-18-11-pituna-all</p>
+  <aside class="notes">A resposta à pergunta da parte 2. FP32: por SM por GHz as duas fazem o mesmo; o laptop ganha só no clock (36 × 2,7 contra 56 × 1,4). FP64: a A30 faz 10,5× mais por SM por ciclo, porque tem 32 unidades FP64 por SM contra 2. A previsão feita antes de ir ao IAG (FP32 4,3–8,6·10⁹, FP64 2,6–7,3·10⁹) acertou as duas. E a imagem FP64 sai idêntica bit a bit em duas arquiteturas e dois compiladores; a FP32 não (FMA e as funções matemáticas mudam o último bit).</aside>
 </section>
 
 <section>

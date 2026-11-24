@@ -8,6 +8,7 @@ import tempfile
 from lab import engine
 
 REGISTER_STEP = 8
+PARTITIONS_PER_SM = 4
 LIMITS_SOURCE = r"""
 #include <cstdio>
 #include <cuda_runtime.h>
@@ -64,7 +65,8 @@ def max_warps(device):
 
 
 def warps_allowed_by_registers(registers, device):
-    return device["REGISTERS_PER_SM"] // registers_per_warp(registers, device)
+    registers_per_partition = device["REGISTERS_PER_SM"] // PARTITIONS_PER_SM
+    return PARTITIONS_PER_SM * (registers_per_partition // registers_per_warp(registers, device))
 
 
 def occupancy_allowed_by_registers(registers, device):

@@ -1,0 +1,103 @@
+{
+  "gpu": {
+    "NAME": "NVIDIA A30",
+    "COMPUTE_CAPABILITY": 80,
+    "SMS": 56,
+    "REGISTERS_PER_SM": 65536,
+    "MAX_THREADS_PER_SM": 2048,
+    "MAX_BLOCKS_PER_SM": 32,
+    "WARP_SIZE": 32,
+    "SHARED_MEMORY_PER_SM": 167936
+  },
+  "nvcc": "Build cuda_11.5.r11.5/compiler.30672275_0",
+  "driver": "595.99.02",
+  "environment": [
+    {
+      "status": "ok",
+      "name": "nvcc",
+      "detail": "Build cuda_11.5.r11.5/compiler.30672275_0"
+    },
+    {
+      "status": "ok",
+      "name": "disk",
+      "detail": "1918 GB free under runs/"
+    },
+    {
+      "status": "ok",
+      "name": "engine code",
+      "detail": "committed (code 72b86b63cbf7)"
+    },
+    {
+      "status": "ok",
+      "name": "GPU",
+      "detail": "NVIDIA A30, driver 595.99.02, 23.6 GiB free"
+    },
+    {
+      "status": "ok",
+      "name": "other GPU work",
+      "detail": "none"
+    },
+    {
+      "status": "ok",
+      "name": "GPU power",
+      "detail": "now 210 MHz, 29.07 W of a 165.00 W limit, 31 \u00b0C (read only: clocks and limits are not changed)"
+    },
+    {
+      "status": "ok",
+      "name": "Python packages",
+      "detail": "numpy, matplotlib, pandas, nbformat, nbclient, nbconvert"
+    },
+    {
+      "status": "ok",
+      "name": "PDF",
+      "detail": "tectonic and pandoc"
+    },
+    {
+      "status": "warn",
+      "name": "speeds",
+      "detail": "not measured here yet for gpu64, gpu32: predictions use the laptop's figures (run `test` first, or accept rougher predictions)"
+    }
+  ],
+  "minimums": [
+    {
+      "minimum": 939524096,
+      "by_time": 600000000,
+      "by_work": 939524096,
+      "speed": 600000000.0,
+      "speed_source": "the laptop's figure (not measured here)",
+      "resident_threads": 28672,
+      "binary": "gpu64",
+      "sms": 56
+    },
+    {
+      "minimum": 16777216,
+      "by_time": 16666666,
+      "by_work": 16777216,
+      "speed": 16666666.666666666,
+      "speed_source": "the laptop's figure (not measured here)",
+      "resident_threads": 512,
+      "binary": "gpu64",
+      "sms": 1
+    },
+    {
+      "minimum": 9000000000,
+      "by_time": 9000000000,
+      "by_work": 1409286144,
+      "speed": 9000000000.0,
+      "speed_source": "the laptop's figure (not measured here)",
+      "resident_threads": 43008,
+      "binary": "gpu32",
+      "sms": 56
+    },
+    {
+      "minimum": 250000000,
+      "by_time": 250000000,
+      "by_work": 25165824,
+      "speed": 250000000.0,
+      "speed_source": "the laptop's figure (not measured here)",
+      "resident_threads": 768,
+      "binary": "gpu32",
+      "sms": 1
+    }
+  ]
+}
