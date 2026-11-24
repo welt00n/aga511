@@ -4,6 +4,86 @@
 </section>
 
 <section>
+  <h2>1948: um dos primeiros programas modernos era Monte Carlo</h2>
+  <div class="photo-row tall">
+    <figure>
+      <img src="figures/intro/ulam_fermiac.jpg" alt="Stanisław Ulam segurando o FERMIAC">
+      <figcaption><strong>1946: "jogue muitas vezes e conte"</strong>Ulam, com o FERMIAC (1947), que traçava nêutrons à mão</figcaption>
+      <p class="credit">Domínio público (Los Alamos), via Wikimedia Commons</p>
+    </figure>
+    <figure class="fragment">
+      <img src="figures/intro/eniac.jpg" alt="O ENIAC">
+      <figcaption><strong>12/04/1948: Monte Carlo no ENIAC</strong>~840 instruções, de John e Klára von Neumann</figcaption>
+      <p class="credit">Exército dos EUA, domínio público, via Wikimedia Commons</p>
+    </figure>
+  </div>
+  <p class="punch fragment">O EP3 e o EP4 são o mesmo método: sortear, simular, contar.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>GPUs antes das GPUs</h2>
+  <div class="photo-row">
+    <figure>
+      <img src="figures/intro/illiac.jpg" alt="ILLIAC IV">
+      <figcaption><strong>ILLIAC IV, anos 70</strong>1 instrução → 64 processadores: <em>o warp</em></figcaption>
+      <p class="credit">Steve Jurvetson, CC BY 2.0, via Wikimedia Commons</p>
+    </figure>
+    <figure class="fragment">
+      <img src="figures/intro/mpp.jpg" alt="Goodyear MPP">
+      <figcaption><strong>Goodyear MPP, NASA, 1983</strong>128 × 128 processadores, 1 por pixel do Landsat: <em>1 thread por pixel</em></figcaption>
+      <p class="credit">NASA, domínio público, via Wikimedia Commons</p>
+    </figure>
+    <figure class="fragment">
+      <img src="figures/intro/cm5.jpg" alt="Connection Machine CM-5">
+      <figcaption><strong>Connection Machine, 1985</strong>65 536 processadores; Feynman calculou o roteador: <em>milhares de threads</em></figcaption>
+      <p class="credit">CM-5: Daderot, CC0, via Wikimedia Commons</p>
+    </figure>
+  </div>
+  <p class="punch fragment">As ideias da GPU são dos anos 70 e 80. Faltava ficar barato.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Astrônomos construíram o seu próprio acelerador</h2>
+  <p><strong>GRAPE</strong> (GRAvity PipE), Universidade de Tóquio, 1989: um chip que só soma a gravidade entre pares de estrelas</p>
+  <svg class="d" viewBox="0 0 1180 190" width="1180">
+    <rect class="host" x="60" y="20" width="400" height="120" rx="10"/><text class="mid bold big" x="260" y="72">computador</text><text class="mid muted" x="260" y="108">guarda as estrelas, integra as órbitas</text>
+    <rect class="device" x="720" y="20" width="400" height="120" rx="10"/><text class="mid bold big" x="920" y="72">GRAPE</text><text class="mid muted" x="920" y="108">só as forças: N² pares, em paralelo</text>
+    <line class="line" x1="460" y1="58" x2="720" y2="58" marker-end="url(#arrow)"/><text class="small mid" x="590" y="46">posições</text>
+    <line class="line" x1="720" y1="104" x2="460" y2="104" marker-end="url(#arrow)"/><text class="small mid" x="590" y="128">forças</text>
+    <text class="mid bold device-ink" x="590" y="180">o mesmo par desta aula: host + device</text>
+  </svg>
+  <div class="big-stat fragment">
+    <div><b>~US$ 2 mi</b><span>GRAPE-4 (1995): 1 teraflop</span></div>
+    <div><b>~US$ 50 mi</b><span>ASCI Red: desempenho parecido</span></div>
+    <div><b>1995 e 1996</b><span>prêmios Gordon Bell</span></div>
+  </div>
+  <p class="source">Fukushige, Hut e Makino 1998 (astro-ph/9811419); IAS, página do GRAPE</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Por que tudo virou paralelo: Moore continuou, Dennard parou</h2>
+  <div class="photo-side">
+    <figure>
+      <img src="figures/intro/clock_cores.png" alt="Clock e número de núcleos das CPUs, 1970 a 2020" style="object-fit: contain; background: white">
+      <p class="credit">RenderingBlenders, CC0, via Wikimedia Commons</p>
+    </figure>
+    <div>
+      <ul>
+        <li><strong>Moore, 1965:</strong> transistores dobram a cada 2 anos. Acertou por 50 anos</li>
+        <li class="fragment"><strong>Dennard, 1974:</strong> menor = mais rápido sem esquentar</li>
+        <li class="fragment"><strong>~2005:</strong> Dennard acaba. O <em>clock</em> (preto) para; os <strong>núcleos</strong> (azul) crescem</li>
+      </ul>
+      <p class="punch fragment">Desde então, velocidade = mais trabalho ao mesmo tempo.</p>
+    </div>
+  </div>
+  <p class="source">Computer History Museum (Moore); Dennard et al., IEEE JSSC 1974; Horowitz, ISSCC 2014</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
   <h2>Ciência e indústria, juntas</h2>
   <svg class="d" viewBox="0 0 1180 400" width="1180">
     <rect class="fragment" data-fragment-index="1" x="802" y="26" width="356" height="360" fill="#e3eefb" opacity="0.6" rx="8"/>
@@ -46,28 +126,19 @@
 <section>
   <div class="era-strip" data-era="1"></div>
   <h2>1999: milhões de pixels por quadro</h2>
-  <div class="columns">
-    <div class="main">
+  <div class="photo-side right">
+    <div>
       <ul>
-        <li>GeForce 256: um <em>pipeline</em> fixo de gráficos</li>
+        <li>NVIDIA: fundada numa mesa de Denny's (1993), "a 30 dias de falir" mais de uma vez</li>
+        <li>GeForce 256: a NVIDIA define a palavra "GPU" sob medida para ela</li>
         <li>cada pixel é calculado <strong>independentemente</strong> dos outros</li>
         <li>muitas unidades simples em vez de poucas unidades rápidas</li>
       </ul>
     </div>
-    <div class="side">
-      <svg class="d" viewBox="0 0 380 260" width="380">
-        <g>
-          <rect class="device" x="10" y="10" width="60" height="45"/><rect class="device" x="80" y="10" width="60" height="45"/><rect class="device" x="150" y="10" width="60" height="45"/><rect class="device" x="220" y="10" width="60" height="45"/><rect class="device" x="290" y="10" width="60" height="45"/>
-          <rect class="device" x="10" y="65" width="60" height="45"/><rect class="device" x="80" y="65" width="60" height="45"/><rect class="device" x="150" y="65" width="60" height="45"/><rect class="device" x="220" y="65" width="60" height="45"/><rect class="device" x="290" y="65" width="60" height="45"/>
-          <rect class="device" x="10" y="120" width="60" height="45"/><rect class="device" x="80" y="120" width="60" height="45"/><rect class="device" x="150" y="120" width="60" height="45"/><rect class="device" x="220" y="120" width="60" height="45"/><rect class="device" x="290" y="120" width="60" height="45"/>
-        </g>
-        <text class="small mid mono" x="40" y="38">f(x,y)</text><text class="small mid mono" x="110" y="38">f(x,y)</text><text class="small mid mono" x="180" y="38">f(x,y)</text><text class="small mid mono" x="250" y="38">f(x,y)</text><text class="small mid mono" x="320" y="38">f(x,y)</text>
-        <text class="small mid mono" x="40" y="93">f(x,y)</text><text class="small mid mono" x="110" y="93">f(x,y)</text><text class="small mid mono" x="180" y="93">f(x,y)</text><text class="small mid mono" x="250" y="93">f(x,y)</text><text class="small mid mono" x="320" y="93">f(x,y)</text>
-        <text class="small mid mono" x="40" y="148">f(x,y)</text><text class="small mid mono" x="110" y="148">f(x,y)</text><text class="small mid mono" x="180" y="148">f(x,y)</text><text class="small mid mono" x="250" y="148">f(x,y)</text><text class="small mid mono" x="320" y="148">f(x,y)</text>
-        <text class="small muted mid" x="180" y="200">a mesma conta, em cada pixel,</text>
-        <text class="small muted mid" x="180" y="222">sem esperar pelos vizinhos</text>
-      </svg>
-    </div>
+    <figure>
+      <img src="figures/intro/geforce256.jpg" alt="GeForce 256">
+      <p class="credit">GeForce 256: Hyins, domínio público, via Wikimedia Commons</p>
+    </figure>
   </div>
   <p class="concept fragment"><strong>O conceito:</strong> paralelismo de dados; <strong>vazão</strong> (<em>throughput</em>) em vez de <strong>latência</strong></p>
   <aside class="notes">Perguntar antes de revelar: o que esse problema pede do hardware? Resposta: muitas contas iguais e independentes. O que importa é quantas por segundo (vazão), não quanto demora cada uma (latência).</aside>
@@ -78,9 +149,18 @@
   <h2>2001–2006: um programa por pixel, e os cientistas pegam carona</h2>
   <ul>
     <li><em>shaders</em> programáveis (GeForce 3, 2001): um pequeno programa roda uma vez por pixel</li>
-    <li>GPGPU (BrookGPU, 2004): matrizes disfarçadas de texturas, resultados lidos como imagens</li>
-    <li>funcionava, mas era preciso fingir que tudo era gráfico</li>
+    <li>GPGPU: para somar dois vetores, você fingia que eles eram imagens</li>
   </ul>
+  <svg class="d" viewBox="0 0 1180 150" width="1180">
+    <rect class="host" x="10" y="30" width="230" height="80" rx="8"/><text class="mid bold" x="125" y="64">vetores a, b</text><text class="small mid muted" x="125" y="88">guardados como texturas</text>
+    <line class="line" x1="240" y1="70" x2="300" y2="70" marker-end="url(#arrow)"/>
+    <rect class="device" x="300" y="30" width="250" height="80" rx="8"/><text class="mid bold" x="425" y="64">"desenhar" um retângulo</text><text class="small mid muted" x="425" y="88">um pixel por elemento</text>
+    <line class="line" x1="550" y1="70" x2="610" y2="70" marker-end="url(#arrow)"/>
+    <rect class="device" x="610" y="30" width="250" height="80" rx="8"/><text class="mid bold" x="735" y="64">shader: a + b</text><text class="small mid muted" x="735" y="88">o kernel, disfarçado</text>
+    <line class="line" x1="860" y1="70" x2="920" y2="70" marker-end="url(#arrow)"/>
+    <rect class="host" x="920" y="30" width="250" height="80" rx="8"/><text class="mid bold" x="1045" y="64">ler os pixels</text><text class="small mid muted" x="1045" y="88">o resultado é uma "imagem"</text>
+  </svg>
+  <p class="fragment" style="font-size: 0.85em">BrookGPU (Stanford, 2004): o doutorando <strong>Ian Buck</strong> esconde o disfarce atrás de uma linguagem; depois vai para a NVIDIA e cria o CUDA</p>
   <p class="concept fragment"><strong>Os conceitos:</strong> o <strong>kernel</strong> (um programa, muitos elementos); e por que faltava um modelo de programação de verdade</p>
   <aside class="notes">O shader já é um kernel: o mesmo programa executado uma vez por elemento. O que faltava era poder escrever isso sem a linguagem dos gráficos.</aside>
 </section>
@@ -88,11 +168,19 @@
 <section>
   <div class="era-strip" data-era="3"></div>
   <h2>2006–2007: CUDA</h2>
-  <ul>
-    <li><em>shaders</em> unificados (G80, 2006): núcleos iguais, agrupados em <strong>multiprocessadores</strong> (SMs)</li>
-    <li>CUDA (2007): programar a GPU em C, sem fingir que é gráfico</li>
-    <li>o maior salto de uma geração para a outra: o mesmo chip servia aos jogos e à ciência</li>
-  </ul>
+  <div class="photo-side right">
+    <div>
+      <ul>
+        <li>G80 (GeForce 8800, nov/2006): núcleos iguais, agrupados em <strong>multiprocessadores</strong> (SMs)</li>
+        <li>CUDA (2007): programar a GPU em C, sem fingir que é gráfico</li>
+        <li class="fragment"><strong>a aposta:</strong> CUDA em <strong>toda</strong> GeForce. Custo ~50% maior; a empresa chegou a valer ~US$ 1,5 bi. Toda placa de jogo virou uma máquina CUDA</li>
+      </ul>
+    </div>
+    <figure>
+      <img src="figures/intro/g80.jpg" alt="GeForce 8800 GTX">
+      <p class="credit">GeForce 8800 GTX: Hyins, domínio público, via Wikimedia Commons</p>
+    </figure>
+  </div>
   <p class="concept fragment"><strong>Os conceitos:</strong> <strong>host</strong> e <strong>device</strong>; o lançamento de um kernel; o <strong>SM</strong></p>
   <aside class="notes">O SM é a unidade desta aula inteira: nos dois EPs, comparamos um SM com todos.</aside>
 </section>
@@ -113,7 +201,7 @@
   <div class="era-strip" data-era="5"></div>
   <h2>2012–2017: aprendizado de máquina</h2>
   <ul>
-    <li>AlexNet (2012): uma rede neural treinada em duas GPUs de jogos (GTX 580)</li>
+    <li>AlexNet (2012): duas placas de jogo (GTX 580), 5 a 6 dias de treino, no quarto de Alex Krizhevsky na casa dos pais; erro de 15,3% contra 26,2% do segundo lugar</li>
     <li>redes neurais são produtos de matrizes: vazão pura</li>
     <li><em>tensor cores</em> (Volta, 2017): unidades especializadas em produtos de matrizes</li>
   </ul>
@@ -124,13 +212,33 @@
 <section>
   <div class="era-strip" data-era="6"></div>
   <h2>Hoje: exaescala, IA, e a energia como limite</h2>
-  <ul>
-    <li>Frontier (2022): o primeiro supercomputador exaescala é uma máquina de GPUs</li>
-    <li>o limite passou a ser a energia por operação</li>
-    <li><strong>no nosso laptop:</strong> com todos os SMs em FP32, o <em>driver</em> baixa o <em>clock</em> para caber na potência</li>
-  </ul>
-  <p class="concept fragment"><strong>Usos na ciência:</strong> transferência radiativa Monte Carlo (o EP4), N-corpos, clima, dinâmica molecular, IA</p>
+  <div class="photo-row">
+    <figure>
+      <img src="figures/intro/frontier.jpg" alt="O supercomputador Frontier">
+      <figcaption><strong>Frontier, 2022: o primeiro exaflop</strong>uma máquina de GPUs; hoje, mais da metade do TOP500 usa aceleradores. No Brasil: o Santos Dumont (LNCC), 14 PF com GPUs</figcaption>
+      <p class="credit">OLCF at ORNL, CC BY 2.0, via Wikimedia Commons</p>
+    </figure>
+    <figure class="fragment">
+      <img src="figures/intro/chime.jpg" alt="Os contêineres de GPUs do CHIME">
+      <figcaption><strong>Na astronomia: o CHIME</strong>nesses contêineres, GPUs correlacionam 6,6 Tb/s. E a Via Láctea com 242 bilhões de partículas; Monte Carlo radiativo em CUDA (o EP4)</figcaption>
+      <p class="credit">CHIME, X-engine: Z22, CC BY-SA 4.0, via Wikimedia Commons</p>
+    </figure>
+  </div>
+  <p class="fragment" style="font-size: 0.8em">o limite agora é a energia: <strong>no nosso laptop</strong>, com todos os SMs em FP32, o <em>driver</em> baixa o <em>clock</em></p>
   <aside class="notes">A transferência radiativa Monte Carlo é exatamente o EP4. O limite de potência aparece nas nossas medidas: FP32 em 36 SMs roda a 2730 MHz em vez de ~2890.</aside>
+</section>
+
+<section>
+  <h2>Por que o CUDA venceu</h2>
+  <div class="cards">
+    <div><b>1. chegou primeiro</b>o OpenCL, padrão aberto, só saiu em dez/2008: quase dois anos depois</div>
+    <div class="fragment"><b>2. era barato</b>rodava em toda placa de jogo; estudantes e cientistas já tinham uma</div>
+    <div class="fragment"><b>3. a IA chegou</b>quando só ele estava maduro (AlexNet, 2012)</div>
+    <div class="fragment"><b>4. 20 anos de código</b>bibliotecas, ferramentas, gente. Até a Frontier, com GPUs AMD, é programada em HIP: quase CUDA</div>
+  </div>
+  <p class="punch fragment">O CUDA fez 20 anos semana passada. O modelo dele venceu até onde o hardware não é da NVIDIA.</p>
+  <p class="source">Khronos/The Register 2008 (OpenCL); The Register 2024 (o "fosso"); ORNL (Frontier); NVIDIA, "CUDA at 20" (16/11/2026)</p>
+  <aside class="notes"></aside>
 </section>
 
 <section>
@@ -161,6 +269,26 @@
   </svg>
   <p class="concept fragment"><strong>O conceito:</strong> uma plataforma é mais que uma linguagem. É por isso que CUDA dura 20 anos.</p>
   <aside class="notes">Em negrito, o que nós usamos: o cuRAND (o Philox do EP3 e do EP4) e o Nsight Systems (o perfil do EP3). Os outros grupos da turma usam MPI, OpenMP e OpenACC: OpenACC é a forma "por diretivas" de chegar à GPU.</aside>
+</section>
+
+<section>
+  <h2>A GPU mais nova tem nome de astrônoma</h2>
+  <div class="photo-side">
+    <figure>
+      <img src="figures/intro/vera_rubin.jpg" alt="Vera Rubin no telescópio de 36 polegadas de Kitt Peak">
+      <p class="credit">Vera Rubin em Kitt Peak: KPNO/NOIRLab/NSF/AURA, CC BY 4.0, via Wikimedia Commons</p>
+    </figure>
+    <div>
+      <p style="font-size: 0.8em">Tesla, Fermi, <strong>Kepler</strong>, Maxwell, Pascal, Volta, Turing, <strong>Ampère</strong> (a A30), Hopper, Lovelace, <strong>Blackwell</strong> (o laptop)…</p>
+      <p class="punch fragment">2026: <strong>Rubin</strong> (GPU) e <strong>Vera</strong> (CPU). Vera Rubin: as curvas de rotação das galáxias, a matéria escura</p>
+      <div class="big-stat fragment">
+        <div><b>1 s</b><span>de uma placa de jogo (RTX 4090, 82 trilhões de contas/s)</span></div>
+        <div><b>2 h 46 min</b><span>da humanidade inteira, uma conta por segundo cada</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="source">NVIDIA (CES, jan/2026); Wikipedia (Vera Rubin); RTX 4090: 82,6 TFLOPS FP32 ÷ 8,3 bilhões de pessoas</p>
+  <aside class="notes"></aside>
 </section>
 
 <section>

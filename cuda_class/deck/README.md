@@ -54,6 +54,7 @@ The deck is built from parts and notes; don't edit `aula.html` or `roteiro.html`
 | `aula.html` | the slides (built) |
 | `roteiro.html` | the full script (built) |
 | `guia.html` | the handout: the CUDA guide with our code, four sections |
+| `historias.html` | study guide for the Introdução: each story in full, the numbers, the bridge to the next slide, likely questions, what not to claim (from `reports/GPU history fun facts and images.md`) |
 | `style.css`, `deck.js` | the look; the agenda, the era strip, the drawn warp slots and SM grid, the parts and their minutes |
 | `remote.js` | the deck's side of the remote (only active when served by `apresentar.py`) |
 | `tablet.html` | the presenter screen |

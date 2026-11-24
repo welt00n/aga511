@@ -5,7 +5,7 @@ const PARTS = [
   'Conclusão',
 ];
 
-const PART_MINUTES = [3, 15, 50, 45, 5];
+const PART_MINUTES = [3, 18, 48, 44, 5];
 
 const ERAS = ['1999', '2001–2006', '2006–2007', '2008–2010', '2012–2017', 'hoje'];
 

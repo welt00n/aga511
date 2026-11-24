@@ -1,5 +1,5 @@
 ## divisor
-• Parte 2 de 4, ~50 min
+• Parte 2 de 4, ~48 min
 • do hardware ao kernel; compilar; cooperar; bits; números aleatórios; memória; ocupação; Amdahl
 Parte 2: os fundamentos. Tudo o que os dois projetos usam, subindo do hardware até a lei de Amdahl. Cada conceito com o nosso código como exemplo. Nos projetos, eu não ensino de novo: aponto de volta para cá.
 
