@@ -98,13 +98,14 @@
   <h2>Um fluxo por pedaço de 1024 fótons</h2>
   <svg class="d" viewBox="0 0 1180 250" width="1180">
     <text class="bold" x="10" y="62">contador</text>
-    <rect class="device" x="120" y="30" width="500" height="54"/><text class="mid" x="370" y="56">pedaço (chunk): 64 bits</text><text class="small mid muted" x="370" y="76">palavras w, z</text>
-    <rect class="good" x="620" y="30" width="500" height="54"/><text class="mid" x="870" y="56">posição no pedaço: 64 bits</text><text class="small mid muted" x="870" y="76">palavras y, x (de 4 em 4 números)</text>
+    <rect class="device" x="120" y="30" width="500" height="54"/><text class="mid" x="370" y="56">pedaço (chunk): 64 bits</text><text class="small mid muted" x="370" y="76">qual pedaço: o mesmo para os 1024 fótons</text>
+    <rect class="good" x="620" y="30" width="500" height="54"/><text class="mid" x="870" y="56">posição no pedaço: 64 bits</text><text class="small mid muted" x="870" y="76">qual número dentro do pedaço (cada valor dá 4)</text>
     <text class="bold" x="10" y="146">chave</text>
     <rect class="gray" x="120" y="116" width="500" height="50"/><text class="mid" x="370" y="148">a semente: 64 bits</text>
     <text class="mid" x="590" y="212">1 pedaço usa ~6 000 números; cabem 2⁶⁶: os fluxos de dois pedaços <tspan class="bold">nunca</tspan> se encontram</text>
   </svg>
   <pre><code class="language-cpp" data-trim data-noescape>
+//          chave pedaço posição inicial
 curand_init(seed, chunk, 0, &amp;rng);    // GPU: cuRAND
 philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
   </code></pre>

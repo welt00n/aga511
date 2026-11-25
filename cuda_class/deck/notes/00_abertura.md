@@ -1,7 +1,7 @@
 ## CUDA: programando a GPU
 • CUDA + os dois EPs dentro da aula
 • cada conceito chega quando um projeto precisa dele
-Boa tarde. Hoje a aula é de CUDA, a plataforma da NVIDIA para programar a GPU. E os dois projetos que fiz com ela, o EP3, a agulha de Buffon, e o EP4, a estrela manchada, não vêm no fim: eles estão dentro da aula.
+Boa tarde. Hoje a aula é de CUDA, a plataforma da NVIDIA para programar a GPU. E os dois projetos que fiz com ela, o EP3, a agulha de Buffon, e o EP4, a estrela, não vêm no fim: eles estão dentro da aula.
 A ideia é simples: cada conceito de CUDA aparece no momento em que um dos projetos precisa dele. Então, quando eu falar de blocos, de memória ou de ponto flutuante, vocês vão ver isso funcionando num código de verdade, com números medidos.
 ▶ Ligar o relógio do tablet com o primeiro ▶.
 

@@ -77,7 +77,6 @@ static inline HD real sine_from_cosine(real cosine) {
   <ul>
     <li class="fragment">perto do polo, \(\cos \to 1\): \(1 - \cos^2\) subtrai dois números quase iguais e perde os bits que importam</li>
     <li class="fragment">\((1-\cos)(1+\cos)\) é a mesma conta, com o mesmo custo, e guarda a diferença pequena exata: até ~400× melhor no pior caso</li>
-    <li class="fragment">o mesmo nas manchas: comparamos a corda ao quadrado, \(|p - s|^2 &lt; 4\sin^2(r/2)\), em vez de \(\cos\) contra \(\cos r\), ambos perto de 1</li>
   </ul>
   <p class="concept fragment">Monte Carlo perdoa muito: cada fóton é uma conta curta, e a imagem é uma <strong>contagem inteira</strong>. O que importa é não introduzir <strong>viés</strong>.</p>
   <p class="source">EP4/engine/physics/real.cuh (sine_from_cosine), photon.cuh (escapes_spots); docs/precision.md</p>

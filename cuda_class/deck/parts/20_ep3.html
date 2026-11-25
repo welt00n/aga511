@@ -95,22 +95,59 @@ pi = 2 * L * n / (D * crossings);
 <section>
   <h2>EP3: o mesmo laço na GPU</h2>
   <p class="hook">↩ cooperar: a redução e os atômicos</p>
-  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="|2|3-6|10-11">
-__device__ unsigned long long count_crossings_in_chunk(long long chunk, ...) {
-    curand_init(seed, chunk, 0, &amp;rng);            // um fluxo Philox por pedaço
-    for (long long i = first; i &lt; last; i++)
-        if (gpu_needle_crosses(precision, &amp;rng))
-            crossings++;                          // resultado parcial, em registrador
+  <pre style="font-size: 0.62em"><code class="language-cpp" data-trim data-noescape data-line-numbers="1-5|7-15|17-23">
+__global__ void throw_needles(...) {                     // ① o kernel: cada thread começa aqui
+    if (!is_allowed(sm_id(), ...)) return;               //    SM fora dos escolhidos? sai (a máscara)
+    unsigned long long minhas = take_chunks_until_none_left(...);
+    atomicAdd(counters.crossings, minhas);               //    1 atômico por thread, no fim
+}
+
+__device__ unsigned long long take_chunks_until_none_left(...) {   // ② a fila
+    unsigned long long crossings = 0;
+    long long chunk = atomicAdd(next_chunk, 1);          //    pega o próximo pedaço
+    while (chunk &lt; chunks) {                             //    até a fila acabar
+        crossings += count_crossings_in_chunk(chunk, ...);
+        chunk = atomicAdd(next_chunk, 1);
+    }
     return crossings;
 }
 
-__global__ void throw_needles(...) {
-    atomicAdd(counters.crossings,                 // combinação: um atômico por thread
-              take_chunks_until_none_left(...));  // pega pedaços da fila até acabar
+__device__ unsigned long long count_crossings_in_chunk(long long chunk, ...) {   // ③ um pedaço
+    curand_init(seed, chunk, 0, &amp;rng);                //    o fluxo Philox do pedaço
+    for (long long i = first; i &lt; last; i++)            //    as agulhas do pedaço
+        if (gpu_needle_crosses(precision, &amp;rng))
+            crossings++;                                 //    conta em registrador
+    return crossings;
 }
   </code></pre>
-  <p class="source">EP3/buffon.cu</p>
-  <aside class="notes">Três ideias das partes anteriores num só kernel: o fluxo por pedaço (6), a redução em registrador e o atômico (5), a fila (slide anterior).</aside>
+  <p class="source">EP3/buffon.cu (simplificado: só os argumentos que importam)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>EP3: os números aleatórios, do jeito do Buffon</h2>
+  <p class="hook">↩ números aleatórios</p>
+  <div class="columns top">
+    <div class="half">
+      <h3>na GPU</h3>
+      <ul>
+        <li>cuRAND, o Philox da NVIDIA: <code>curand_init(seed, pedaço, 0)</code>, <strong>um fluxo por pedaço</strong></li>
+        <li class="fragment">o tamanho do pedaço <strong>muda com N</strong>: N / (4 × threads), entre 64 e 4 096 agulhas</li>
+        <li class="fragment">pode mudar, porque o resultado é <strong>uma contagem</strong>: só importa quantas cruzaram</li>
+      </ul>
+    </div>
+    <div class="half">
+      <h3>na CPU (<code>-c</code>, como no EP1)</h3>
+      <ul>
+        <li class="fragment"><code>drand48</code>: um gerador com estado, de 48 bits</li>
+        <li class="fragment">CPU e GPU sorteiam <strong>números diferentes</strong></li>
+        <li class="fragment">então comparamos <strong>estatisticamente</strong>: o mesmo π, dentro do erro, e o erro caindo como \(1/\sqrt{N}\)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="punch fragment">Na estrela vai ser diferente: lá, os mesmos bits.</p>
+  <p class="source">EP3/buffon.cu: choose_chunk_size, count_crossings_in_chunk, cpu_uniform (drand48)</p>
+  <aside class="notes"></aside>
 </section>
 
 <section>
@@ -120,14 +157,14 @@ __global__ void throw_needles(...) {
     <div class="side"><svg id="sm-grid" class="d" viewBox="0 0 740 500" width="640"></svg></div>
     <div class="main">
       <ul>
-        <li>FP64: <strong>36 blocos × 768 threads</strong> = 27 648 threads, um bloco em cada SM</li>
+        <li>EP3, FP64: <strong>36 blocos × 1024 threads</strong> = 36 864 threads, um bloco em cada SM</li>
         <li class="fragment">lançamento cooperativo: os 36 entram juntos, ou o lançamento falha</li>
-        <li class="fragment">com <code>--sms 12</code>, os blocos dos outros 24 SMs leem <code>%smid</code> e <strong>voltam na hora</strong></li>
+        <li class="fragment">com <code>-m 12</code>, os blocos dos outros 24 SMs leem <code>%smid</code> e <strong>voltam na hora</strong></li>
         <li class="fragment">os 12 que ficam pegam todos os pedaços da fila: assim medimos Amdahl em 1, 2, …, 36 SMs</li>
       </ul>
     </div>
   </div>
-  <p class="source">engine --sms n (main.py measure, escala forte); EP4/engine/gpu/gpu.cu, gpu_sms.cuh</p>
+  <p class="source">EP3/buffon.cu (-m sms, %smid); runs/2026-11-08_20-36-22-gpu-fp64/results.csv (36 blocos de 1024); o EP4 faz o mesmo (--sms)</p>
   <aside class="notes"></aside>
 </section>
 
@@ -167,7 +204,7 @@ __global__ void throw_needles(...) {
     <thead><tr><th></th><th>resultado</th><th>de onde</th></tr></thead>
     <tbody>
       <tr><td>todas as agulhas juntas</td><td>\(\pi = 3{,}1415942 \pm 0{,}0000024\) (o verdadeiro está a 0,6σ), \(9{,}7\times10^{11}\) agulhas</td><td>FP64</td></tr>
-      <tr><td>o erro</td><td>\(\propto N^{-0{,}499\pm0{,}009}\); \(k = 2{,}38 \pm 0{,}10\) (teoria 2,374)</td><td>294 execuções</td></tr>
+      <tr><td>o erro</td><td>\(\text{erro} = k/\sqrt{N}\): expoente medido \(-0{,}499\pm0{,}009\); \(k = 2{,}38 \pm 0{,}10\), teoria \(\pi\sqrt{\pi/2-1} = 2{,}374\)</td><td>294 execuções</td></tr>
       <tr><td>o tempo</td><td>\(T = 0{,}15\ \text{s} + 1{,}5\times10^{-10}\ \text{s}\times N\)</td><td>36 SMs</td></tr>
       <tr><td>velocidade</td><td>FP64 \(6{,}6\times10^{9}\)/s; FP32 \(1{,}07\times10^{11}\)/s</td><td>36 SMs</td></tr>
       <tr><td>14 casas de π</td><td>\(5{,}6\times10^{28}\) agulhas: \(2{,}7\times10^{11}\) anos nesta GPU</td><td>extrapolado</td></tr>

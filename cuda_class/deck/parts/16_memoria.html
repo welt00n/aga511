@@ -2,23 +2,23 @@
   <h2>O modelo de memória</h2>
   <svg class="d" viewBox="0 0 1180 440" width="1180">
     <rect class="line" x="20" y="10" width="760" height="420" rx="6"/><text class="small muted" x="34" y="32">grid</text>
-    <rect class="line-muted" x="40" y="42" width="340" height="236" rx="4"/><text class="small muted" x="52" y="62">bloco</text>
+    <rect class="line-muted" x="40" y="42" width="340" height="236" rx="4"/><text class="small bold device-ink" x="52" y="62">bloco · mora num SM</text>
     <rect class="good" x="55" y="72" width="310" height="40"/><text class="small mid" x="210" y="98">memória compartilhada (do bloco)</text>
     <rect class="device" x="55" y="128" width="145" height="135"/><text class="small mid" x="127" y="152">thread</text><rect class="gray" x="68" y="172" width="119" height="70"/><text class="small mid" x="127" y="212">registradores</text>
     <rect class="device" x="220" y="128" width="145" height="135"/><text class="small mid" x="292" y="152">thread</text><rect class="gray" x="233" y="172" width="119" height="70"/><text class="small mid" x="292" y="212">registradores</text>
-    <rect class="line-muted" x="420" y="42" width="340" height="236" rx="4"/><text class="small muted" x="432" y="62">bloco</text>
+    <rect class="line-muted" x="420" y="42" width="340" height="236" rx="4"/><text class="small bold device-ink" x="432" y="62">bloco · mora noutro SM</text>
     <rect class="good" x="435" y="72" width="310" height="40"/><text class="small mid" x="590" y="98">memória compartilhada (do bloco)</text>
     <rect class="device" x="435" y="128" width="145" height="135"/><text class="small mid" x="507" y="152">thread</text><rect class="gray" x="448" y="172" width="119" height="70"/><text class="small mid" x="507" y="212">registradores</text>
     <rect class="device" x="600" y="128" width="145" height="135"/><text class="small mid" x="672" y="152">thread</text><rect class="gray" x="613" y="172" width="119" height="70"/><text class="small mid" x="672" y="212">registradores</text>
     <line class="line-muted" x1="127" y1="263" x2="127" y2="300"/><line class="line-muted" x1="292" y1="263" x2="292" y2="300"/><line class="line-muted" x1="507" y1="263" x2="507" y2="300"/><line class="line-muted" x1="672" y1="263" x2="672" y2="300"/>
-    <rect class="host" x="40" y="300" width="720" height="52"/><text class="mid" x="400" y="332">memória global: todos os threads, GBs</text>
-    <rect class="gray" x="40" y="364" width="720" height="50"/><text class="mid" x="400" y="395">memória constante: todos leem, ninguém escreve, 64 KB</text>
+    <rect class="host" x="40" y="300" width="720" height="52"/><text class="mid" x="400" y="324">memória global: todos os threads, GBs</text><text class="small mid muted" x="400" y="344">fora dos SMs: a memória da GPU (DRAM), passando pela cache L2</text>
+    <rect class="gray" x="40" y="364" width="720" height="50"/><text class="mid" x="400" y="386">memória constante: todos leem, ninguém escreve, 64 KB</text><text class="small mid muted" x="400" y="405">também na DRAM, com uma cache pequena em cada SM</text>
 
     <text class="bold" x="810" y="40">quem vê, quanto, quão rápido</text>
-    <text x="810" y="82">registradores</text><text class="small muted" x="810" y="104">um thread · 65 536 por SM · o mais rápido</text>
-    <text x="810" y="146">compartilhada</text><text class="small muted" x="810" y="168">um bloco · ~100 KB por SM · rápida</text>
-    <text x="810" y="210">constante</text><text class="small muted" x="810" y="232">todos · 64 KB · rápida se todos leem o mesmo</text>
-    <text x="810" y="274">global</text><text class="small muted" x="810" y="296">todos · GBs · centenas de ciclos</text>
+    <text x="810" y="82">registradores</text><text class="small muted" x="810" y="104">um thread · no SM · 65 536 por SM · o mais rápido</text>
+    <text x="810" y="146">compartilhada</text><text class="small muted" x="810" y="168">um bloco · no SM · ~100 KB por SM · rápida</text>
+    <text x="810" y="210">constante</text><text class="small muted" x="810" y="232">todos · DRAM + cache no SM · 64 KB</text>
+    <text x="810" y="274">global</text><text class="small muted" x="810" y="296">todos · DRAM, fora dos SMs · centenas de ciclos</text>
     <g class="fragment">
       <line class="line-thin" x1="810" y1="320" x2="1170" y2="320"/>
       <text class="bold" x="810" y="352">no EP4</text>

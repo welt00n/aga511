@@ -65,21 +65,16 @@
 
 <section>
   <h2>Por que tudo virou paralelo: Moore continuou, Dennard parou</h2>
-  <div class="photo-side">
-    <figure>
-      <img src="figures/intro/clock_cores.png" alt="Clock e número de núcleos das CPUs, 1970 a 2020" style="object-fit: contain; background: white">
-      <p class="credit">RenderingBlenders, CC0, via Wikimedia Commons</p>
-    </figure>
+  <div class="trend">
+    <img src="figures/intro/trend.png" alt="50 anos de processadores: transistores, desempenho, clock, potência e núcleos" style="width: 760px; max-width: 66%; height: auto">
     <div>
-      <ul>
-        <li><strong>Moore, 1965:</strong> transistores dobram a cada 2 anos. Acertou por 50 anos</li>
-        <li class="fragment"><strong>Dennard, 1974:</strong> menor = mais rápido sem esquentar</li>
-        <li class="fragment"><strong>~2005:</strong> Dennard acaba. O <em>clock</em> (preto) para; os <strong>núcleos</strong> (azul) crescem</li>
-      </ul>
-      <p class="punch fragment">Desde então, velocidade = mais trabalho ao mesmo tempo.</p>
+      <p><strong>Moore (1965):</strong> os transistores continuam dobrando</p>
+      <p class="fragment"><strong>Dennard (1974):</strong> menor = mais rápido sem esquentar… até <strong>~2005</strong></p>
+      <p class="fragment">depois: o <em>clock</em> para em <strong>~4 GHz</strong>; potência e desempenho de um núcleo também; os <strong>núcleos</strong> sobem</p>
+      <p class="punch fragment">Velocidade, agora, é mais trabalho ao mesmo tempo.</p>
     </div>
   </div>
-  <p class="source">Computer History Museum (Moore); Dennard et al., IEEE JSSC 1974; Horowitz, ISSCC 2014</p>
+  <p class="source">dados: Karl Rupp, "50 years of microprocessor trend data", CC BY 4.0 (gráfico nosso: make_trend_chart.py); Dennard et al., IEEE JSSC 1974</p>
   <aside class="notes"></aside>
 </section>
 
@@ -190,7 +185,7 @@
   <h2>2008–2010: a ciência pede precisão e confiabilidade</h2>
   <ul>
     <li>precisão dupla (FP64) no GT200 (2008); memória com correção de erros (ECC) e caches L1/L2 no Fermi (2010)</li>
-    <li>FP32: 24 bits de mantissa; FP64: 53 bits</li>
+    <li>FP32: 24 bits de mantissa ≈ <strong>7 dígitos</strong>; FP64: 53 bits ≈ <strong>16 dígitos</strong></li>
     <li>unidades FP64 <strong>separadas</strong>: quantas, depende do mercado do chip</li>
   </ul>
   <p class="concept fragment"><strong>Os conceitos:</strong> <strong>precisão numérica</strong>; a <strong>hierarquia de memória</strong></p>
@@ -250,7 +245,6 @@
     <text class="bold" x="40" y="74">linguagens</text>
     <text class="small" x="40" y="104">C, C++, Fortran</text>
     <text class="small" x="40" y="130">Python: CuPy, Numba</text>
-    <text class="small" x="40" y="156">diretivas: OpenACC (outro grupo da turma)</text>
     <rect class="good" x="780" y="40" width="380" height="140" rx="10"/>
     <text class="bold" x="800" y="74">bibliotecas</text>
     <text class="small" x="800" y="104">cuBLAS (álgebra), cuFFT (Fourier)</text>
@@ -268,7 +262,7 @@
     <text class="small" x="800" y="336">Monte Carlo: transporte de radiação (o EP4)</text>
   </svg>
   <p class="concept fragment"><strong>O conceito:</strong> uma plataforma é mais que uma linguagem. É por isso que CUDA dura 20 anos.</p>
-  <aside class="notes">Em negrito, o que nós usamos: o cuRAND (o Philox do EP3 e do EP4) e o Nsight Systems (o perfil do EP3). Os outros grupos da turma usam MPI, OpenMP e OpenACC: OpenACC é a forma "por diretivas" de chegar à GPU.</aside>
+  <aside class="notes">Em negrito, o que nós usamos: o cuRAND (o Philox do EP3 e do EP4) e o Nsight Systems (o perfil do EP3).</aside>
 </section>
 
 <section>
@@ -297,17 +291,17 @@
     <div class="side figure">
       <video data-autoplay muted loop playsinline height="590" src="videos/observers_around.mp4"></video>
     </div>
-    <div class="main">
-      <ul>
-        <li>uma estrela com manchas, vista por 7 observadores</li>
-        <li>imagem 1024², 300 quadros por rotação</li>
-        <li>\(N = 3{,}9\times10^{12}\) fótons, SNR 10</li>
-        <li><strong>6 min</strong> nos 36 SMs; <strong>3,5 h</strong> em um SM</li>
-        <li>em 2048²: \(1{,}6\times10^{13}\) fótons, 1 h 43 min no laptop; na A30, ≈ 30 min previstos <span class="a30">[A30: medido]</span></li>
-      </ul>
-      <p class="question fragment">Como?</p>
+    <div class="main hook-facts">
+      <p class="hook-what">uma estrela com manchas, girando, vista por <strong>7 observadores</strong><br><span>1024 × 1024 pixels · 300 quadros por rotação · SNR 10</span></p>
+      <p class="hook-n"><b>3,9 × 10¹²</b> fótons. Quanto tempo?</p>
+      <div class="big-stat ladder">
+        <div><b>3,5 h</b><span>1 SM</span></div>
+        <div class="win"><b>6 min</b><span>36 SMs, o laptop</span></div>
+      </div>
+      <p class="hook-more">o EP2, na CPU: 200 × 200 pixels, 10¹⁰ fótons em <strong>26 min</strong> · na GPU: 256 × 256 pixels, 2,2 × 10¹⁰ fótons em <strong>2,5 s</strong></p>
+      <p class="hook-more">em 2048², 4 observadores: laptop <strong>1 h 43 min</strong> (4 passes) · A30 (1 passe): <span class="a30">[medido: —]</span></p>
     </div>
   </div>
-  <p class="source">main.py make --snr 10</p>
-  <aside class="notes">O gancho. Não explicar: só mostrar o que vamos conseguir fazer. A pergunta "como?" fica aberta até o EP4, nos projetos.</aside>
+  <p class="source">main.py make --snr 10; 256²: main.py make --size 256 --snr 3; EP2: EP2/2026-10-06_21-25-21</p>
+  <aside class="notes">O gancho. Não explicar: só mostrar o que vamos conseguir fazer. O "como" fica para o EP4, nos projetos.</aside>
 </section>

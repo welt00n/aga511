@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="lib/reveal/dist/reveal.css">
   <link rel="stylesheet" href="lib/reveal/dist/theme/white.css">
   <link rel="stylesheet" href="lib/reveal/plugin/highlight/monokai.css">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="style.css?v=1795492884">
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
@@ -23,13 +23,13 @@
 <div class="slides">
 
 <!-- ================================ 00_abertura -->
-<section>
-  <h1>CUDA: programando a GPU</h1>
-  <p class="subtitle">e dois projetos: a agulha de Buffon (EP3) e a estrela manchada (EP4)</p>
-  <p class="byline">Welton<br>AGA 511 · Métodos Computacionais em Astronomia · IAG/USP<br>24 de novembro de 2026</p>
+<section class="title-hero" data-background-color="#04060b" data-background-image="figures/star_2k_60deg.jpg" data-background-size="auto 100%" data-background-position="135% center">
+  <h1>CUDA:<br>programando a GPU</h1>
+  <p class="subtitle">e dois projetos: a agulha de Buffon (EP3) e a estrela (EP4)</p>
+  <p class="byline"><b>Welton</b><br>AGA 511 · Métodos Computacionais em Astronomia · IAG/USP<br>24 de novembro de 2026</p>
   <aside class="notes">
 <div class="cues"><p>CUDA + os dois EPs dentro da aula</p><p>cada conceito chega quando um projeto precisa dele</p></div>
-<div class="script"><p>Boa tarde. Hoje a aula é de CUDA, a plataforma da NVIDIA para programar a GPU. E os dois projetos que fiz com ela, o EP3, a agulha de Buffon, e o EP4, a estrela manchada, não vêm no fim: eles estão dentro da aula.</p><p>A ideia é simples: cada conceito de CUDA aparece no momento em que um dos projetos precisa dele. Então, quando eu falar de blocos, de memória ou de ponto flutuante, vocês vão ver isso funcionando num código de verdade, com números medidos.</p></div>
+<div class="script"><p>Boa tarde. Hoje a aula é de CUDA, a plataforma da NVIDIA para programar a GPU. E os dois projetos que fiz com ela, o EP3, a agulha de Buffon, e o EP4, a estrela, não vêm no fim: eles estão dentro da aula.</p><p>A ideia é simples: cada conceito de CUDA aparece no momento em que um dos projetos precisa dele. Então, quando eu falar de blocos, de memória ou de ponto flutuante, vocês vão ver isso funcionando num código de verdade, com números medidos.</p></div>
 <div class="actions"><p>Ligar o relógio do tablet com o primeiro ▶.</p></div>
 </aside>
 </section>
@@ -149,25 +149,20 @@
 
 <section>
   <h2>Por que tudo virou paralelo: Moore continuou, Dennard parou</h2>
-  <div class="photo-side">
-    <figure>
-      <img src="figures/intro/clock_cores.png" alt="Clock e número de núcleos das CPUs, 1970 a 2020" style="object-fit: contain; background: white">
-      <p class="credit">RenderingBlenders, CC0, via Wikimedia Commons</p>
-    </figure>
+  <div class="trend">
+    <img src="figures/intro/trend.png?v=1795490808" alt="50 anos de processadores: transistores, desempenho, clock, potência e núcleos" style="width: 760px; max-width: 66%; height: auto">
     <div>
-      <ul>
-        <li><strong>Moore, 1965:</strong> transistores dobram a cada 2 anos. Acertou por 50 anos</li>
-        <li class="fragment"><strong>Dennard, 1974:</strong> menor = mais rápido sem esquentar</li>
-        <li class="fragment"><strong>~2005:</strong> Dennard acaba. O <em>clock</em> (preto) para; os <strong>núcleos</strong> (azul) crescem</li>
-      </ul>
-      <p class="punch fragment">Desde então, velocidade = mais trabalho ao mesmo tempo.</p>
+      <p><strong>Moore (1965):</strong> os transistores continuam dobrando</p>
+      <p class="fragment"><strong>Dennard (1974):</strong> menor = mais rápido sem esquentar… até <strong>~2005</strong></p>
+      <p class="fragment">depois: o <em>clock</em> para em <strong>~4 GHz</strong>; potência e desempenho de um núcleo também; os <strong>núcleos</strong> sobem</p>
+      <p class="punch fragment">Velocidade, agora, é mais trabalho ao mesmo tempo.</p>
     </div>
   </div>
-  <p class="source">Computer History Museum (Moore); Dennard et al., IEEE JSSC 1974; Horowitz, ISSCC 2014</p>
+  <p class="source">dados: Karl Rupp, "50 years of microprocessor trend data", CC BY 4.0 (gráfico nosso: make_trend_chart.py); Dennard et al., IEEE JSSC 1974</p>
   <aside class="notes">
-<div class="cues"><p>Moore 1965: dobra a cada 2 anos</p><p>Dennard 1974: menor sem esquentar</p><p>~2005: linha preta para, azul sobe</p><p>velocidade = trabalho ao mesmo tempo</p></div>
-<div class="script"><p>Por que, de repente, todo mundo precisou de paralelismo? Em 1965, Gordon Moore olhou para cinco pontos num gráfico e previu que o número de transistores num chip dobraria a cada ano. Em 1975 ele corrigiu para cada dois anos. E acertou por cinquenta anos. O nome "lei de Moore", aliás, foi dado por outro, o Carver Mead.</p><p>Mas o que fazia os programas ficarem mais rápidos sozinhos era outra lei, a de Dennard, da IBM, de 1974: transistores menores gastam proporcionalmente menos energia. Dava para subir o clock sem o chip esquentar mais.</p><p>Por volta de 2005 isso acabou: a corrente de fuga não encolhe junto, e os chips ficaram quentes demais. A Intel cancelou um processador inteiro em 2004 por isso. O clock parou de subir, e o que cresceu foi o número de núcleos.</p><p>Desde então, a única forma de ficar mais rápido é fazer mais trabalho ao mesmo tempo. E é aí que a GPU entra.</p></div>
-<div class="actions"><p>No gráfico: a linha preta é o clock, a azul é o número de núcleos. Apontar o joelho em 2005.</p><p>Um clique por item.</p></div>
+<div class="cues"><p>Moore 1965: dobra a cada 2 anos</p><p>Dennard 1974: menor sem esquentar</p><p>log: comparar inclinações, não alturas</p><p>ler de cima: transistores ↑, clock e potência param, núcleos ↑</p><p>~2005: 3,7 GHz, e ~4 GHz até hoje; núcleos sobem</p><p>velocidade = trabalho ao mesmo tempo</p></div>
+<div class="script"><p>Por que, de repente, todo mundo precisou de paralelismo? Em 1965, Gordon Moore olhou para cinco pontos num gráfico e previu que o número de transistores num chip dobraria a cada ano. Em 1975 ele corrigiu para cada dois anos. E acertou por cinquenta anos. O nome "lei de Moore", aliás, foi dado por outro, o Carver Mead.</p><p>Mas o que fazia os programas ficarem mais rápidos sozinhos era outra lei, a de Dennard, da IBM, de 1974: transistores menores gastam proporcionalmente menos energia. Dava para subir o clock sem o chip esquentar mais.</p><p>Por volta de 2005 isso acabou: a corrente de fuga não encolhe junto, e os chips ficaram quentes demais. A Intel cancelou um processador inteiro em 2004 por isso. O clock parou de subir: chegou a uns 3,7 GHz em 2005, e até hoje os processadores ficam perto de 4 GHz. O que cresceu foi o número de núcleos.</p><p>Cada série tem a sua unidade, entre colchetes, e o eixo é logarítmico: não comparem alturas, comparem inclinações. Uma linha reta subindo é crescimento exponencial; uma linha deitada é estagnação. Leiam o gráfico de cima para baixo. Os transistores, em azul-escuro, continuam subindo: isso é Moore. O clock, em preto, sobe até uns 3,7 GHz em 2005 e para. Por quê? A potência, em laranja, parou junto, perto de 100 watts: mais rápido, o chip esquenta mais do que dá para resfriar. Sem clock mais rápido, um núcleo, em verde, quase para de melhorar. Então, o que fazer com os transistores que continuam chegando? Mais núcleos, em azul-claro, que sobem depois de 2005. E a GPU é esse caminho levado ao extremo: milhares de núcleos simples.</p><p>Desde então, a única forma de ficar mais rápido é fazer mais trabalho ao mesmo tempo. E é aí que a GPU entra.</p></div>
+<div class="actions"><p>No gráfico: azul-escuro (transistores) sobe sempre; preto (clock) e laranja (potência) param na faixa azul; azul-claro (núcleos) sobe. Apontar a linha de 2005.</p><p>Um clique por item.</p></div>
 </aside>
 </section>
 
@@ -294,13 +289,13 @@
   <h2>2008–2010: a ciência pede precisão e confiabilidade</h2>
   <ul>
     <li>precisão dupla (FP64) no GT200 (2008); memória com correção de erros (ECC) e caches L1/L2 no Fermi (2010)</li>
-    <li>FP32: 24 bits de mantissa; FP64: 53 bits</li>
+    <li>FP32: 24 bits de mantissa ≈ <strong>7 dígitos</strong>; FP64: 53 bits ≈ <strong>16 dígitos</strong></li>
     <li>unidades FP64 <strong>separadas</strong>: quantas, depende do mercado do chip</li>
   </ul>
   <p class="concept fragment"><strong>Os conceitos:</strong> <strong>precisão numérica</strong>; a <strong>hierarquia de memória</strong></p>
   <aside class="notes">
-<div class="cues"><p>FP64 (2008), ECC e caches (Fermi, 2010)</p><p>FP32: 24 bits; FP64: 53 bits</p><p>unidades FP64 separadas: 2 no laptop, 32 na A30</p></div>
-<div class="script"><p>A ciência pediu duas coisas: precisão dupla, o FP64, que chegou em 2008, e memória confiável e com cache, que veio com a arquitetura Fermi, em 2010.</p><p>FP32 tem 24 bits de mantissa, FP64 tem 53. E as unidades de FP64 são separadas das de FP32: quantas cada chip tem depende de para quem ele é vendido. O nosso laptop tem 2 por SM. A A30 do IAG tem 32. Isso vai voltar no fim, na comparação entre as duas.</p></div>
+<div class="cues"><p>FP64 (2008), ECC e caches (Fermi, 2010)</p><p>mantissa = os dígitos: FP32 ≈ 7, FP64 ≈ 16</p><p>unidades FP64 separadas: 2 no laptop, 32 na A30</p></div>
+<div class="script"><p>A ciência pediu duas coisas: precisão dupla, o FP64, que chegou em 2008, e memória confiável e com cache, que veio com a arquitetura Fermi, em 2010.</p><p>A mantissa são os dígitos significativos do número, como o 6,674 em 6,674 × 10⁻¹¹. FP32 tem 24 bits de mantissa, uns 7 dígitos decimais; FP64 tem 53, uns 16. É por isso que o Buffon em FP32 trava na sexta casa do π. E as unidades de FP64 são separadas das de FP32: quantas cada chip tem depende de para quem ele é vendido. O nosso laptop tem 2 por SM. A A30 do IAG tem 32. Isso vai voltar no fim, na comparação entre as duas.</p></div>
 <div class="actions"><p>Clique: o conceito. Quadro: precisão; hierarquia de memória.</p></div>
 </aside>
 </section>
@@ -370,7 +365,6 @@
     <text class="bold" x="40" y="74">linguagens</text>
     <text class="small" x="40" y="104">C, C++, Fortran</text>
     <text class="small" x="40" y="130">Python: CuPy, Numba</text>
-    <text class="small" x="40" y="156">diretivas: OpenACC (outro grupo da turma)</text>
     <rect class="good" x="780" y="40" width="380" height="140" rx="10"/>
     <text class="bold" x="800" y="74">bibliotecas</text>
     <text class="small" x="800" y="104">cuBLAS (álgebra), cuFFT (Fourier)</text>
@@ -389,8 +383,8 @@
   </svg>
   <p class="concept fragment"><strong>O conceito:</strong> uma plataforma é mais que uma linguagem. É por isso que CUDA dura 20 anos.</p>
   <aside class="notes">
-<div class="cues"><p>linguagens, bibliotecas, ferramentas, aplicações</p><p>nós usamos: cuRAND, Nsight Systems</p><p>OpenACC: outro grupo</p></div>
-<div class="script"><p>CUDA não é só uma extensão do C. É um ecossistema: linguagens, de C++ a Python; bibliotecas, como cuBLAS e cuFFT; ferramentas de perfil; e aplicações. É isso que faz uma plataforma durar vinte anos.</p><p>Em negrito está o que eu usei: o cuRAND, o gerador de números aleatórios dos dois EPs, e o Nsight Systems, com que medi o EP3.</p><p>E OpenACC, o jeito de chegar à GPU por diretivas, é o tema de outro grupo da turma.</p></div>
+<div class="cues"><p>linguagens, bibliotecas, ferramentas, aplicações</p><p>nós usamos: cuRAND, Nsight Systems</p></div>
+<div class="script"><p>CUDA não é só uma extensão do C. É um ecossistema: linguagens, de C++ a Python; bibliotecas, como cuBLAS e cuFFT; ferramentas de perfil; e aplicações. É isso que faz uma plataforma durar vinte anos.</p><p>Em negrito está o que eu usei: o cuRAND, o gerador de números aleatórios dos dois EPs, e o Nsight Systems, com que medi o EP3.</p></div>
 <div class="actions"><p>Clique: o conceito.</p></div>
 </aside>
 </section>
@@ -425,22 +419,22 @@
     <div class="side figure">
       <video data-autoplay muted loop playsinline height="590" src="videos/observers_around.mp4"></video>
     </div>
-    <div class="main">
-      <ul>
-        <li>uma estrela com manchas, vista por 7 observadores</li>
-        <li>imagem 1024², 300 quadros por rotação</li>
-        <li>\(N = 3{,}9\times10^{12}\) fótons, SNR 10</li>
-        <li><strong>6 min</strong> nos 36 SMs; <strong>3,5 h</strong> em um SM</li>
-        <li>em 2048²: \(1{,}6\times10^{13}\) fótons, 1 h 43 min no laptop; na A30, ≈ 30 min previstos <span class="a30">[A30: medido]</span></li>
-      </ul>
-      <p class="question fragment">Como?</p>
+    <div class="main hook-facts">
+      <p class="hook-what">uma estrela com manchas, girando, vista por <strong>7 observadores</strong><br><span>1024 × 1024 pixels · 300 quadros por rotação · SNR 10</span></p>
+      <p class="hook-n"><b>3,9 × 10¹²</b> fótons. Quanto tempo?</p>
+      <div class="big-stat ladder">
+        <div><b>3,5 h</b><span>1 SM</span></div>
+        <div class="win"><b>6 min</b><span>36 SMs, o laptop</span></div>
+      </div>
+      <p class="hook-more">o EP2, na CPU: 200 × 200 pixels, 10¹⁰ fótons em <strong>26 min</strong> · na GPU: 256 × 256 pixels, 2,2 × 10¹⁰ fótons em <strong>2,5 s</strong></p>
+      <p class="hook-more">em 2048², 4 observadores: laptop <strong>1 h 43 min</strong> (4 passes) · A30 (1 passe): <span class="a30">[medido: —]</span></p>
     </div>
   </div>
-  <p class="source">main.py make --snr 10</p>
+  <p class="source">main.py make --snr 10; 256²: main.py make --size 256 --snr 3; EP2: EP2/2026-10-06_21-25-21</p>
   <aside class="notes">
-<div class="cues"><p>deixar o vídeo rodar (10 s)</p><p>3,9·10¹² fótons, 7 observadores, 1024²</p><p>6 min em 36 SMs; 3,5 h em 1 SM</p><p>2048²: 1 h 43 min no laptop; A30 ≈ 30 min previstos</p></div>
-<div class="script"><p>Antes de continuar, quero mostrar onde a gente vai chegar.</p><p>Isto é uma estrela com manchas, girando, vista por sete observadores, dos dois hemisférios. A imagem é 1024 por 1024, com 300 quadros por rotação.</p><p>São 3,9 trilhões de fótons, o que dá uma relação sinal-ruído de 10. Nos 36 SMs do meu laptop: seis minutos. Num SM só: três horas e meia. E a mesma estrela em 2048 por 2048: uma hora e quarenta e três minutos no laptop. Na A30 do IAG, a previsão é de meia hora. [A30: se a execução da noite terminou, dizer o tempo medido.]</p></div>
-<div class="actions"><p>Deixar o vídeo rodar uma volta em silêncio antes de falar.</p><p>Clique: "Como?". Dizer: a resposta é a aula; voltamos aqui no EP4.</p></div>
+<div class="cues"><p>deixar o vídeo rodar (10 s)</p><p>3,9·10¹² fótons: quanto tempo?</p><p>1 SM 3,5 h → 36 SMs 6 min</p><p>EP2 na CPU: 10¹⁰ fótons, 26 min; GPU: 2,2·10¹⁰ em 2,5 s</p><p>2048²: laptop 1 h 43 (4 passes); A30 1 passe</p></div>
+<div class="script"><p>Antes de continuar, quero mostrar onde a gente vai chegar.</p><p>Isto é uma estrela com manchas, girando, vista por sete observadores, dos dois hemisférios. A imagem é 1024 por 1024, com 300 quadros por rotação, e uma relação sinal-ruído de 10.</p><p>São 3,9 trilhões de fótons. Quanto tempo isso leva? Num SM da GPU, três horas e meia. Nos 36 SMs do meu laptop, seis minutos.</p><p>Para comparar com o que vocês fizeram: no EP2, na CPU, uma imagem de 200 por 200 com dez bilhões de fótons levou 26 minutos. Na GPU, uma imagem de 256 por 256 com vinte e dois bilhões de fótons levou dois segundos e meio.</p><p>E a mesma estrela em 2048 por 2048, com quatro observadores: uma hora e quarenta e três minutos no laptop. As imagens somam uns 20 GB e a GPU tem 8, então o programa traça os fótons quatro vezes, guardando um observador por vez: são quatro passes. A A30, com 24 GB, faz um passe só. [A30: se a execução da noite terminou, dizer o tempo medido; se não, pular.]</p></div>
+<div class="actions"><p>Deixar o vídeo rodar uma volta em silêncio antes de falar.</p><p>Ler as duas caixas: horas, minutos.</p><p>Fechar: "como isso é possível é o resto da aula; voltamos aqui no EP4."</p></div>
 </aside>
 </section>
 <!-- ================================ 10_hardware -->
@@ -497,61 +491,45 @@
 
 <section data-chapter="o hardware">
   <h2>O que há dentro de um SM</h2>
-  <svg class="d" viewBox="0 0 1180 500" width="1180">
-    <rect class="paper" x="20" y="10" width="760" height="480" rx="6"/>
-    <text class="bold" x="40" y="42">um SM do nosso laptop (Blackwell, cc 12.0)</text>
-    <g>
-      <rect class="line-muted" x="35" y="60" width="360" height="170" rx="4"/>
-      <rect class="gray" x="45" y="70" width="340" height="30"/><text class="small mid" x="215" y="91">escalonador de warps</text>
-      <rect class="device" x="45" y="110" width="200" height="72"/><text class="mid" x="145" y="140">32 faixas</text><text class="small mid" x="145" y="164">FP32 / INT32</text>
-      <rect class="good" x="255" y="110" width="130" height="32"/><text class="small mid" x="320" y="131">tensor</text>
-      <rect class="gray" x="255" y="150" width="130" height="32"/><text class="small mid" x="320" y="171">LD/ST · SFU</text>
-      <rect class="gray" x="45" y="190" width="340" height="32"/><text class="small mid" x="215" y="211">16 384 registradores</text>
-    </g>
-    <g>
-      <rect class="line-muted" x="405" y="60" width="360" height="170" rx="4"/>
-      <rect class="gray" x="415" y="70" width="340" height="30"/><text class="small mid" x="585" y="91">escalonador de warps</text>
-      <rect class="device" x="415" y="110" width="200" height="72"/><text class="mid" x="515" y="140">32 faixas</text><text class="small mid" x="515" y="164">FP32 / INT32</text>
-      <rect class="good" x="625" y="110" width="130" height="32"/><text class="small mid" x="690" y="131">tensor</text>
-      <rect class="gray" x="625" y="150" width="130" height="32"/><text class="small mid" x="690" y="171">LD/ST · SFU</text>
-      <rect class="gray" x="415" y="190" width="340" height="32"/><text class="small mid" x="585" y="211">16 384 registradores</text>
-    </g>
-    <g>
-      <rect class="line-muted" x="35" y="240" width="360" height="170" rx="4"/>
-      <rect class="gray" x="45" y="250" width="340" height="30"/><text class="small mid" x="215" y="271">escalonador de warps</text>
-      <rect class="device" x="45" y="290" width="200" height="72"/><text class="mid" x="145" y="320">32 faixas</text><text class="small mid" x="145" y="344">FP32 / INT32</text>
-      <rect class="good" x="255" y="290" width="130" height="32"/><text class="small mid" x="320" y="311">tensor</text>
-      <rect class="gray" x="255" y="330" width="130" height="32"/><text class="small mid" x="320" y="351">LD/ST · SFU</text>
-      <rect class="gray" x="45" y="370" width="340" height="32"/><text class="small mid" x="215" y="391">16 384 registradores</text>
-    </g>
-    <g>
-      <rect class="line-muted" x="405" y="240" width="360" height="170" rx="4"/>
-      <rect class="gray" x="415" y="250" width="340" height="30"/><text class="small mid" x="585" y="271">escalonador de warps</text>
-      <rect class="device" x="415" y="290" width="200" height="72"/><text class="mid" x="515" y="320">32 faixas</text><text class="small mid" x="515" y="344">FP32 / INT32</text>
-      <rect class="good" x="625" y="290" width="130" height="32"/><text class="small mid" x="690" y="311">tensor</text>
-      <rect class="gray" x="625" y="330" width="130" height="32"/><text class="small mid" x="690" y="351">LD/ST · SFU</text>
-      <rect class="gray" x="415" y="370" width="340" height="32"/><text class="small mid" x="585" y="391">16 384 registradores</text>
-    </g>
-    <rect class="host" x="35" y="422" width="360" height="56"/><text class="mid bold" x="215" y="446">2 unidades FP64</text><text class="small mid" x="215" y="467">para o SM inteiro</text>
-    <rect class="gray" x="405" y="422" width="360" height="56"/><text class="mid" x="585" y="446">L1 / memória compartilhada</text><text class="small mid" x="585" y="467">até 100 KB para os blocos</text>
-
-    <text class="bold" x="820" y="60">por SM</text><text class="bold end" x="1050" y="60">laptop</text><text class="bold end" x="1160" y="60">A30</text>
-    <line class="line-thin" x1="820" y1="72" x2="1165" y2="72"/>
-    <text x="820" y="104">FP32</text><text class="end" x="1050" y="104">128</text><text class="end" x="1160" y="104">64</text>
-    <text x="820" y="140">INT32</text><text class="end small" x="1050" y="140">(as mesmas)</text><text class="end" x="1160" y="140">64</text>
-    <text x="820" y="176">FP64</text><text class="end bold host-ink" x="1050" y="176">2</text><text class="end bold host-ink" x="1160" y="176">32</text>
-    <text x="820" y="212">registradores</text><text class="end" x="1050" y="212">65 536</text><text class="end" x="1160" y="212">65 536</text>
-    <text x="820" y="248">warps, no máximo</text><text class="end" x="1050" y="248">48</text><text class="end" x="1160" y="248">64</text>
-    <text x="820" y="284">SMs</text><text class="end" x="1050" y="284">36</text><text class="end" x="1160" y="284">56</text>
-    <line class="line-thin" x1="820" y1="300" x2="1165" y2="300"/>
-    <text class="small muted" x="820" y="332">FP64 : FP32 = 1 : 64 no laptop,</text>
-    <text class="small muted" x="820" y="354">1 : 2 na A30</text>
-  </svg>
-  <p class="source">main.py measure → parts/occupancy.json (device), e os dados técnicos da NVIDIA</p>
+  <svg class="d" viewBox="0 0 1180 520" width="1180">
+    <rect class="paper" x="10" y="40" width="290" height="300" rx="8"/><text class="bold mid" x="155" y="30">a GPU do laptop</text>
+    <rect class="device" x="30" y="60" width="36" height="36" rx="2"/><rect class="device" x="76" y="60" width="36" height="36" rx="2"/><rect class="device" x="122" y="60" width="36" height="36" rx="2"/><rect class="device" x="168" y="60" width="36" height="36" rx="2"/><rect class="device" x="214" y="60" width="36" height="36" rx="2"/><rect class="device" x="260" y="60" width="36" height="36" rx="2"/><rect class="device" x="30" y="106" width="36" height="36" rx="2"/><rect class="device" x="76" y="106" width="36" height="36" rx="2"/><rect class="device" x="122" y="106" width="36" height="36" rx="2"/><rect class="device" x="168" y="106" width="36" height="36" rx="2"/><rect class="device" x="214" y="106" width="36" height="36" rx="2"/><rect class="device" x="260" y="106" width="36" height="36" rx="2"/><rect class="device" x="30" y="152" width="36" height="36" rx="2"/><rect class="device" x="76" y="152" width="36" height="36" rx="2"/><rect class="device" x="122" y="152" width="36" height="36" rx="2"/><rect class="device" x="168" y="152" width="36" height="36" rx="2"/><rect class="device" x="214" y="152" width="36" height="36" rx="2"/><rect class="device" x="260" y="152" width="36" height="36" rx="2"/><rect class="device" x="30" y="198" width="36" height="36" rx="2"/><rect class="device" x="76" y="198" width="36" height="36" rx="2"/><rect class="device" x="122" y="198" width="36" height="36" rx="2"/><rect class="device" x="168" y="198" width="36" height="36" rx="2"/><rect class="device" x="214" y="198" width="36" height="36" rx="2"/><rect class="device" x="260" y="198" width="36" height="36" rx="2"/><rect class="device" x="30" y="244" width="36" height="36" rx="2"/><rect class="device" x="76" y="244" width="36" height="36" rx="2"/><rect class="device" x="122" y="244" width="36" height="36" rx="2"/><rect class="device" x="168" y="244" width="36" height="36" rx="2"/><rect class="device" x="214" y="244" width="36" height="36" rx="2"/><rect class="device" x="260" y="244" width="36" height="36" rx="2"/><rect class="device" x="30" y="290" width="36" height="36" rx="2"/><rect class="device" x="76" y="290" width="36" height="36" rx="2"/><rect class="device" x="122" y="290" width="36" height="36" rx="2"/><rect class="device" x="168" y="290" width="36" height="36" rx="2"/><rect class="device" x="214" y="290" width="36" height="36" rx="2"/><rect class="device" x="260" y="290" width="36" height="36" rx="2"/>
+    <rect class="device-solid" x="30" y="60" width="36" height="36" rx="2"/>
+    <text class="mid" x="155" y="370">36 SMs iguais</text>
+    <line class="line-muted" x1="66" y1="60" x2="340" y2="20"/><line class="line-muted" x1="66" y1="96" x2="340" y2="510"/>
+    <rect class="paper" x="340" y="20" width="830" height="490" rx="8"/><text class="bold" x="360" y="50">1 SM = 4 partições</text>
+    <rect class="gray" x="355" y="65" width="395" height="165" rx="6"/>
+    <text class="small bold" x="367" y="87">escalonador de warps</text>
+    <rect class="device-solid" x="367" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="367" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="367" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="367" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="171" width="20" height="20" rx="2"/>
+    <text class="mid bold" x="655" y="135">32 faixas</text><text class="small mid" x="655" y="157">FP32 / INT32</text>
+    <rect class="paper" x="367" y="197" width="371" height="24" rx="3"/><text class="small mid" x="552" y="214">16 384 registradores</text>
+    <rect class="gray" x="355" y="240" width="395" height="165" rx="6"/>
+    <text class="small bold" x="367" y="262">escalonador de warps</text>
+    <rect class="device-solid" x="367" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="367" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="367" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="367" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="391" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="415" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="439" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="463" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="487" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="511" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="535" y="346" width="20" height="20" rx="2"/>
+    <text class="mid bold" x="655" y="310">32 faixas</text><text class="small mid" x="655" y="332">FP32 / INT32</text>
+    <rect class="paper" x="367" y="372" width="371" height="24" rx="3"/><text class="small mid" x="552" y="389">16 384 registradores</text>
+    <rect class="gray" x="760" y="65" width="395" height="165" rx="6"/>
+    <text class="small bold" x="772" y="87">escalonador de warps</text>
+    <rect class="device-solid" x="772" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="99" width="20" height="20" rx="2"/><rect class="device-solid" x="772" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="123" width="20" height="20" rx="2"/><rect class="device-solid" x="772" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="147" width="20" height="20" rx="2"/><rect class="device-solid" x="772" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="171" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="171" width="20" height="20" rx="2"/>
+    <text class="mid bold" x="1060" y="135">32 faixas</text><text class="small mid" x="1060" y="157">FP32 / INT32</text>
+    <rect class="paper" x="772" y="197" width="371" height="24" rx="3"/><text class="small mid" x="957" y="214">16 384 registradores</text>
+    <rect class="gray" x="760" y="240" width="395" height="165" rx="6"/>
+    <text class="small bold" x="772" y="262">escalonador de warps</text>
+    <rect class="device-solid" x="772" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="274" width="20" height="20" rx="2"/><rect class="device-solid" x="772" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="298" width="20" height="20" rx="2"/><rect class="device-solid" x="772" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="322" width="20" height="20" rx="2"/><rect class="device-solid" x="772" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="796" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="820" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="844" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="868" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="892" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="916" y="346" width="20" height="20" rx="2"/><rect class="device-solid" x="940" y="346" width="20" height="20" rx="2"/>
+    <text class="mid bold" x="1060" y="310">32 faixas</text><text class="small mid" x="1060" y="332">FP32 / INT32</text>
+    <rect class="paper" x="772" y="372" width="371" height="24" rx="3"/><text class="small mid" x="957" y="389">16 384 registradores</text>
+    <rect class="host" x="355" y="420" width="260" height="78" rx="6"/>
+    <rect class="host-solid" x="372" y="440" width="20" height="20" rx="2"/><rect class="host-solid" x="398" y="440" width="20" height="20" rx="2"/>
+    <text class="small bold" x="430" y="452">2 unidades FP64</text><text class="small muted" x="430" y="474">para o SM inteiro</text>
+    <rect class="good" x="625" y="420" width="250" height="78" rx="6"/><text class="small bold mid" x="750" y="452">tensor cores</text><text class="small muted mid" x="750" y="474">produtos de matrizes</text>
+    <rect class="gray" x="885" y="420" width="270" height="78" rx="6"/><text class="small bold mid" x="1020" y="452">L1 / compartilhada</text><text class="small muted mid" x="1020" y="474">memória rápida do SM</text>
+    </svg>
+  <p class="note">cada quadradinho azul é uma faixa: <strong>4 × 32 = 128 faixas FP32</strong> por SM · um <strong>warp</strong> = 32 threads que executam juntos a mesma instrução, um por faixa</p>
+  <p class="source">guia CUDA 1.2 e o whitepaper da arquitetura (desenho nosso); main.py test (36 SMs)</p>
   <aside class="notes">
-<div class="cues"><p>4 partições: escalonador, 32 faixas, tensor, 16 384 registradores</p><p>o SM inteiro: 2 unidades FP64 (laptop) × 32 (A30)</p><p>registradores iguais; warps: 48 × 64</p></div>
-<div class="script"><p>Este é um SM do meu laptop, arquitetura Blackwell. Ele tem quatro partições. Cada uma tem o seu escalonador de warps, 32 faixas que fazem FP32 ou inteiros, um tensor core, as unidades de memória e de funções especiais, e 16 384 registradores.</p><p>Agora reparem embaixo: para o SM inteiro, só duas unidades de FP64. É uma placa de jogos. A A30, que é uma placa de ciência, tem 32.</p><p>Na tabela da direita, as duas GPUs: os mesmos 65 536 registradores por SM, mas a A30 comporta 64 warps, e o laptop 48.</p></div>
-<div class="actions"><p>Apontar o 2 e o 32, em laranja: isso volta no fim.</p></div>
+<div class="cues"><p>a GPU = 36 SMs iguais; abrir um</p><p>4 partições: escalonador + 32 faixas + registradores</p><p>4 × 32 = 128 faixas; 2 FP64 para o SM inteiro</p><p>warp = 32 threads juntos, 1 por faixa</p></div>
+<div class="script"><p>A GPU do meu laptop são 36 SMs iguais. Vamos abrir um.</p><p>Um SM tem quatro partições. Cada uma tem o seu escalonador de warps, que decide qual warp roda agora, 32 faixas que fazem contas FP32 ou de inteiros, cada quadradinho azul é uma faixa, e 16 384 registradores. Quatro vezes 32: 128 faixas por SM. Vezes 36 SMs: 4 608 no laptop.</p><p>Uma palavra que vai aparecer o tempo todo: warp. Um warp é um grupo de 32 threads que andam juntos: a mesma instrução, ao mesmo tempo, cada thread numa faixa. Por isso cada partição tem 32 faixas: uma por thread do warp. O escalonador guarda vários warps prontos e, a cada ciclo, escolhe um que não está esperando.</p><p>Embaixo, o que é do SM inteiro: só duas unidades FP64, os quadradinhos laranja; os tensor cores, para produtos de matrizes; e a memória L1, rápida, compartilhada pelo SM.</p></div>
+<div class="actions"><p>Apontar: a GPU, o SM aberto, uma partição, os 32 quadradinhos, os 2 laranja.</p></div>
 </aside>
 </section>
 
@@ -569,11 +547,35 @@
       <tr><td>memória</td><td>8 GB</td><td>24 GB</td></tr>
     </tbody>
   </table>
-  <p class="question fragment">qual das duas ganha em FP64? E em FP32?</p>
   <aside class="notes">
-<div class="cues"><p>laptop: 36 SMs, cc 12.0, FP64 : FP32 = 1 : 64</p><p>A30 (pituna, IAG): 56 SMs, cc 8.0, 1 : 2</p><p>pergunta: qual ganha em FP64? E em FP32?</p></div>
-<div class="script"><p>As duas GPUs desta aula. A RTX 5070 do meu laptop: Blackwell, 36 SMs, compute capability 12.0. E a A30 do IAG, a máquina se chama pituna: Ampere, 56 SMs, compute capability 8.0, 24 GB de memória.</p><p>A razão entre FP64 e FP32 é de 1 para 64 no laptop e de 1 para 2 na A30.</p><p>Então pergunto: qual das duas ganha em FP64? E em FP32?</p></div>
-<div class="actions"><p>Clique: a pergunta. Deixar a turma apostar; anotar as apostas no quadro.</p><p>Dizer: a resposta, medida, vem no EP4.</p></div>
+<div class="cues"><p>laptop: RTX 5070, Blackwell, 36 SMs, cc 12.0, 8 GB</p><p>A30 (pituna, IAG): Ampère, 56 SMs, cc 8.0, 24 GB</p><p>FP64 : FP32 = 1 : 64 no laptop, 1 : 2 na A30</p></div>
+<div class="script"><p>As duas GPUs desta aula. A RTX 5070 do meu laptop: Blackwell, 36 SMs, compute capability 12.0, 8 GB de memória. E a A30 do IAG, a máquina se chama pituna: Ampère, 56 SMs, compute capability 8.0, 24 GB.</p><p>A linha que importa é a última de baixo: a razão entre FP64 e FP32 é de 1 para 64 no laptop e de 1 para 2 na A30. Vamos ver por quê, olhando um SM de cada.</p></div>
+</aside>
+</section>
+
+<section data-chapter="o hardware">
+  <h2>Um SM do laptop e um SM da A30</h2>
+  <svg class="d" viewBox="0 0 1180 500" width="980">
+    <rect class="paper" x="10" y="10" width="570" height="480" rx="8"/><text class="bold" x="30" y="44">1 SM do laptop (RTX 5070, Blackwell)</text>
+    <text class="small bold device-ink" x="30" y="104">FP32: 128 faixas</text>
+    <rect class="device-solid" x="30" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="244" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="276" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="308" width="26" height="26" rx="2"/><rect class="device-solid" x="30" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="62" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="94" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="126" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="158" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="190" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="222" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="254" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="286" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="318" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="350" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="382" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="414" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="446" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="478" y="340" width="26" height="26" rx="2"/><rect class="device-solid" x="510" y="340" width="26" height="26" rx="2"/>
+    <text class="small bold host-ink" x="30" y="404">FP64: 2 unidades</text>
+    <rect class="host-solid" x="30" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="62" y="416" width="26" height="26" rx="2"/>
+    <text class="small muted" x="30" y="70">até 48 warps (1 536 threads) residentes · 65 536 registradores</text>
+    <rect class="paper" x="600" y="10" width="570" height="480" rx="8"/><text class="bold" x="620" y="44">1 SM da A30 (Ampère)</text>
+    <text class="small bold device-ink" x="620" y="104">FP32: 64 faixas</text>
+    <rect class="device-solid" x="620" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="652" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="684" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="716" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="748" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="780" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="812" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="844" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="876" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="908" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="940" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="972" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="1004" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="1036" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="1068" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="1100" y="116" width="26" height="26" rx="2"/><rect class="device-solid" x="620" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="652" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="684" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="716" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="748" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="780" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="812" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="844" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="876" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="908" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="940" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="972" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="1004" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="1036" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="1068" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="1100" y="148" width="26" height="26" rx="2"/><rect class="device-solid" x="620" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="652" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="684" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="716" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="748" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="780" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="812" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="844" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="876" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="908" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="940" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="972" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="1004" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="1036" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="1068" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="1100" y="180" width="26" height="26" rx="2"/><rect class="device-solid" x="620" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="652" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="684" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="716" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="748" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="780" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="812" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="844" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="876" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="908" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="940" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="972" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="1004" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="1036" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="1068" y="212" width="26" height="26" rx="2"/><rect class="device-solid" x="1100" y="212" width="26" height="26" rx="2"/>
+    <text class="small bold host-ink" x="620" y="404">FP64: 32 unidades</text>
+    <rect class="host-solid" x="620" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="652" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="684" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="716" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="748" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="780" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="812" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="844" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="876" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="908" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="940" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="972" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="1004" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="1036" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="1068" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="1100" y="416" width="26" height="26" rx="2"/><rect class="host-solid" x="620" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="652" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="684" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="716" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="748" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="780" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="812" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="844" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="876" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="908" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="940" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="972" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="1004" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="1036" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="1068" y="448" width="26" height="26" rx="2"/><rect class="host-solid" x="1100" y="448" width="26" height="26" rx="2"/>
+    <text class="small muted" x="620" y="70">até 64 warps (2 048 threads) residentes · 65 536 registradores</text>
+    </svg>
+  <p class="note fragment">o laptop tem o dobro de faixas FP32; a A30 tem <strong>16 vezes</strong> mais unidades FP64. FP64 : FP32 = 1 : 64 no laptop, 1 : 2 na A30</p>
+  <p class="question fragment">qual das duas ganha em FP64? E em FP32?</p>
+  <p class="source">main.py measure → parts/occupancy.json (device); NVIDIA: whitepapers Ampère e Blackwell</p>
+  <aside class="notes">
+<div class="cues"><p>laptop: 128 FP32, 2 FP64</p><p>A30: 64 FP32, 32 FP64</p><p>2× FP32 no laptop; 16× FP64 na A30</p><p>pergunta: qual ganha em FP64? E em FP32?</p></div>
+<div class="script"><p>Agora um SM de cada GPU, lado a lado, com as unidades desenhadas na escala.</p><p>O SM do laptop tem 128 faixas FP32 e só 2 unidades FP64: é uma placa de jogos, e jogos usam FP32. O SM da A30 tem 64 faixas FP32 e 32 unidades FP64: é uma placa de ciência.</p><p>Então o laptop tem o dobro de faixas FP32, e a A30 tem 16 vezes mais FP64. A razão entre FP64 e FP32 é de 1 para 64 no laptop e de 1 para 2 na A30.</p><p>Os registradores são os mesmos, 65 536 por SM. E cada SM guarda no máximo um certo número de warps ao mesmo tempo: 48, ou 1 536 threads, no laptop; 64, ou 2 048 threads, na A30. É um limite do hardware, fixo pela compute capability. Quantos cabem de fato depende dos registradores do kernel: isso é a ocupação.</p></div>
+<div class="actions"><p>Clique: a conclusão. Apontar as duas fileiras laranja.</p><p>Clique: a pergunta "qual ganha em FP64? E em FP32?". Deixar a turma apostar; anotar no quadro. A resposta, medida, vem no EP4.</p><p>Se perguntarem "quantos threads por faixa?": uma instrução de um thread por ciclo; mas o SM guarda até 1 536 threads no laptop (12 por faixa) e 2 048 na A30 (32 por faixa), e troca de warp de graça para esconder a espera. O nosso FP64: 6 por faixa no laptop, 8 na A30. Isso é a ocupação.</p></div>
 </aside>
 </section>
 
@@ -638,13 +640,15 @@
 
 <section data-chapter="o modelo de programação">
   <h2>Um kernel mínimo, e o índice de cada thread</h2>
-  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="1-4|2|6">
+  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="1-4|2|3|6-8">
 __global__ void soma(const float *a, const float *b, float *c, int n) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;   // quem sou eu?
-    if (i &lt; n) c[i] = a[i] + b[i];
+    int i = blockIdx.x * blockDim.x + threadIdx.x;   // quem sou eu? (o meu elemento)
+    if (i &lt; n) c[i] = a[i] + b[i];                   // os threads além de n não fazem nada
 }
 
-soma&lt;&lt;&lt;(n + 255) / 256, 256&gt;&gt;&gt;(a, b, c, n);           // blocos de 256 threads
+int threads = 256;                                   // threads por bloco
+int blocks  = (n + threads - 1) / threads;           // blocos: arredondar para cima
+soma&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(a, b, c, n);
   </code></pre>
   <svg class="d" viewBox="0 0 1180 190" width="1100">
     <text class="small muted" x="40" y="22">blockIdx.x = 0</text><text class="small muted" x="400" y="22">blockIdx.x = 1</text><text class="small muted" x="760" y="22">blockIdx.x = 2</text>
@@ -662,9 +666,45 @@ soma&lt;&lt;&lt;(n + 255) / 256, 256&gt;&gt;&gt;(a, b, c, n);           // bloco
     <text class="mid" x="590" y="150">no desenho blockDim.x = 8: o thread pintado calcula i = 2 · 8 + 5 = <tspan class="bold">21</tspan></text>
   </svg>
   <aside class="notes">
-<div class="cues"><p>soma de vetores: o exemplo do guia</p><p>i = blockIdx.x · blockDim.x + threadIdx.x</p><p>if (i < n): o último bloco passa do fim</p><p>desenho: bloco 2, thread 5 → i = 21</p></div>
-<div class="script"><p>O primeiro exemplo de todo curso de CUDA, e do guia: somar dois vetores. Cada thread executa exatamente o mesmo código. A única coisa que muda é o índice: blockIdx vezes blockDim mais threadIdx, que é "quem sou eu". O guia chama essa conta de muito comum, e é verdade: está em quase todo kernel.</p><p>O if existe porque o último bloco pode passar do fim do vetor.</p><p>No desenho, com blocos de 8 threads: o thread pintado é o 5 do bloco 2, então ele calcula o elemento 2 vezes 8 mais 5, o 21.</p></div>
-<div class="actions"><p>Clique: destaca o índice. Clique: o lançamento.</p><p>Perguntar: "com n = 1000 e blocos de 256, quantos blocos?" (4)</p></div>
+<div class="cues"><p>soma de vetores: o exemplo do guia</p><p>i = blockIdx.x · blockDim.x + threadIdx.x: "quem sou eu"</p><p>if (i < n): threads além do fim não fazem nada</p><p>desenho: bloco 2, thread 5 → i = 21</p></div>
+<div class="script"><p>O primeiro exemplo de todo curso de CUDA, e do guia: somar dois vetores. Cada thread executa exatamente o mesmo código. A única coisa que muda é o índice.</p><p>Como um thread sabe quem é? O CUDA dá a cada thread três números prontos: blockIdx, o número do seu bloco; blockDim, quantos threads tem um bloco; e threadIdx, a sua posição dentro do bloco. O índice global é blockIdx vezes blockDim mais threadIdx. O guia chama essa conta de muito comum, e está em quase todo kernel.</p><p>No desenho, com blocos de 8 threads: o thread pintado é o 5 do bloco 2, então ele cuida do elemento 2 vezes 8 mais 5, o 21.</p><p>E o if: como os blocos têm tamanho fixo, quase sempre sobram threads depois do último elemento. Eles calculam um i maior que n e não fazem nada.</p><p>Embaixo, o lançamento: 256 threads por bloco, e o número de blocos arredondado para cima. Por que essa conta? Próximo slide.</p></div>
+<div class="actions"><p>Clique: o índice. Clique: o if. Clique: o lançamento.</p></div>
+</aside>
+</section>
+
+<section data-chapter="o modelo de programação">
+  <h2>Quantos blocos? Arredondar para cima</h2>
+  <svg class="d" viewBox="0 0 1180 200" width="1180">
+    <text class="small bold" x="40" y="24">os dados: n = 1000 elementos</text>
+    <rect class="host" x="40" y="34" width="977" height="36" rx="3"/>
+    <rect class="device" x="40" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="162" y="124">bloco 0: 256 threads</text>
+    <rect class="device" x="290" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="412" y="124">bloco 1: 256 threads</text>
+    <rect class="device" x="540" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="662" y="124">bloco 2: 256 threads</text>
+    <rect class="device" x="790" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="912" y="124">bloco 3: 256 threads</text>
+    <rect class="gray-solid" x="1017" y="96" width="23" height="44"/>
+    <line class="line" x1="1017" y1="28" x2="1017" y2="150"/>
+    <text class="small end" x="1040" y="172">fim dos dados (i = 999) · os 24 threads cinza (i = 1000…1023) param no if</text>
+    </svg>
+  <div class="columns top">
+    <div class="half">
+      <p class="formula" style="font-size: 0.8em">\(\lfloor 1000 / 256 \rfloor = 3\) blocos: <strong>falta</strong><br>\(\lfloor (1000 + 255) / 256 \rfloor = 4\) blocos: <strong>sobra 24</strong></p>
+    </div>
+    <div class="half fragment">
+      <pre><code class="language-cpp" data-trim data-noescape>
+#include &lt;cuda/cmath&gt;
+int blocks = cuda::ceil_div(n, threads);
+      </code></pre>
+    </div>
+  </div>
+  <p class="source">guia CUDA, o exemplo da soma de vetores: (n + threads − 1) / threads ou cuda::ceil_div (libcu++, &lt;cuda/cmath&gt;)</p>
+  <aside class="notes">
+<div class="cues"><p>n = 1000, blocos de 256</p><p>1000 / 256 = 3 (divisão inteira) → 768 threads: faltam 232</p><p>(1000 + 255) / 256 = 4 → 1024: sobram 24, param no if</p><p>pronto: cuda::ceil_div(n, threads)</p></div>
+<div class="script"><p>Um exemplo: mil elementos, blocos de 256 threads. Quantos blocos?</p><p>Se eu fizer mil dividido por 256 em inteiros, dá 3: 3 blocos, 768 threads. Faltariam 232 elementos sem ninguém para calcular. Errado.</p><p>O que eu quero é arredondar para cima: 4 blocos, 1024 threads. A conta que faz isso com inteiros é somar 255 antes de dividir: 1255 dividido por 256 dá 4. Sobram 24 threads, do 1000 ao 1023, e é para eles que existe o if do kernel.</p><p>E não precisa lembrar o truque: a biblioteca do CUDA tem isso pronto, cuda::ceil_div, do cabeçalho cuda/cmath. O guia usa as duas formas.</p></div>
+<div class="actions"><p>Apontar: a barra laranja (os 1000 elementos), os 4 blocos azuis, a sobra cinza depois da linha.</p><p>Clique: cuda::ceil_div.</p></div>
 </aside>
 </section>
 
@@ -728,8 +768,8 @@ cudaFree(a); cudaFree(b); cudaFree(c);                   // liberar
   </svg>
   <p class="question fragment">um bloco de 768 threads tem quantos warps?</p>
   <aside class="notes">
-<div class="cues"><p>thread → warp (32) → bloco (≤ 1024) → grid → SMs</p><p>o nosso FP64: blocos de 768 threads, 36 blocos, 1 por SM</p><p>pergunta: 768 threads = quantos warps? (24)</p></div>
-<div class="script"><p>A hierarquia, de baixo para cima. O thread executa o kernel uma vez. O warp são 32 threads que andam juntos, executando a mesma instrução. O bloco é um grupo de até 1024 threads que podem cooperar, e vai inteiro para um SM. E o grid são todos os blocos de um lançamento, que se distribuem pelos SMs.</p><p>O nosso caso em FP64: blocos de 768 threads, 36 blocos, um em cada SM.</p><p>Pergunta: um bloco de 768 threads tem quantos warps?</p></div>
+<div class="cues"><p>thread → warp (32) → bloco (≤ 1024) → grid → SMs</p><p>o EP4 em FP64, no laptop: blocos de 768 threads, 36 blocos, 1 por SM</p><p>pergunta: 768 threads = quantos warps? (24)</p></div>
+<div class="script"><p>A hierarquia, de baixo para cima. O thread executa o kernel uma vez. O warp são 32 threads que andam juntos, executando a mesma instrução. O bloco é um grupo de até 1024 threads que podem cooperar, e vai inteiro para um SM. E o grid são todos os blocos de um lançamento, que se distribuem pelos SMs.</p><p>O caso do EP4, em FP64, no laptop: blocos de 768 threads, 36 blocos, um em cada SM.</p><p>Pergunta: um bloco de 768 threads tem quantos warps?</p></div>
 <div class="actions"><p>Um clique por nível: warp, bloco, grid, SMs.</p><p>Clique: a pergunta. Resposta: 24.</p></div>
 </aside>
 </section>
@@ -789,7 +829,7 @@ cudaFree(a); cudaFree(b); cudaFree(c);                   // liberar
     <text class="bold" x="760" y="60">Single Program, Multiple Data</text>
     <text class="small" x="760" y="94">cada instância tem os seus dados</text>
     <text class="small" x="760" y="120">e o seu caminho pelo código</text>
-    <text class="small" x="760" y="160">o mesmo estilo do MPI (outro grupo):</text>
+    <text class="small" x="760" y="160">o mesmo estilo do MPI:</text>
     <text class="small" x="760" y="186">lá, processos; aqui, threads</text>
     <text class="small muted" x="760" y="226">o termo é de F. Darema (IBM, 1984)</text>
   </svg>
@@ -797,7 +837,7 @@ cudaFree(a); cudaFree(b); cudaFree(c);                   // liberar
   <p class="source">guia CUDA 1.2 (kernels, threads); EP4/engine/gpu/gpu.cu (trace_photons)</p>
   <aside class="notes">
 <div class="cues"><p>Single Program, Multiple Data: um programa, escrito para UM thread</p><p>lançado como 27 648 instâncias, cada uma com os seus dados</p><p>o mesmo estilo do MPI: lá processos, aqui threads</p><p>SPMD = como escrevemos</p></div>
-<div class="script"><p>Antes de falar de como a GPU executa, quero separar duas ideias que costumam se misturar.</p><p>A primeira é SPMD: Single Program, Multiple Data, um programa, muitos dados. O nosso kernel, trace_photons, está escrito para um thread só: pega um pedaço da fila, traça os fótons dele, soma os resultados. E ele é lançado como 27 648 instâncias, cada uma com os seus pedaços e o seu caminho pelo código.</p><p>É o mesmo estilo de um programa MPI, que é o tema de outro grupo: lá, o mesmo programa roda em vários processos, cada um com o seu rank; aqui, em vários threads, cada um com o seu índice. O termo é dos anos 80, da IBM.</p><p>SPMD é o modelo de programação: diz como pensamos e escrevemos. Não diz nada sobre como o hardware executa.</p></div>
+<div class="script"><p>Antes de falar de como a GPU executa, quero separar duas ideias que costumam se misturar.</p><p>A primeira é SPMD: Single Program, Multiple Data, um programa, muitos dados. O nosso kernel, trace_photons, está escrito para um thread só: pega um pedaço da fila, traça os fótons dele, e no fim soma as suas contagens, as tallies: quantos fótons simulou, quantos caíram numa mancha, quantos não chegaram a nenhum observador, quantos viraram pixel. Uma vez só, com um atômico cada. E ele é lançado como 27 648 instâncias, cada uma com os seus pedaços e o seu caminho pelo código.</p><p>É o mesmo estilo de um programa MPI: lá, o mesmo programa roda em vários processos, cada um com o seu rank; aqui, em vários threads, cada um com o seu índice. O termo é dos anos 80, da IBM.</p><p>SPMD é o modelo de programação: diz como pensamos e escrevemos. Não diz nada sobre como o hardware executa.</p></div>
 <div class="actions"><p>Clique: a conclusão. Dizer: e agora, como a GPU executa isso?</p></div>
 </aside>
 </section>
@@ -1128,7 +1168,7 @@ __global__ void soma(const float *a, const float *b, float *c, long long n) {
   </div>
   <aside class="notes">
 <div class="cues"><p>guia 1.2.2.1: um bloco, um SM; qualquer ordem</p><p>inteiro: __syncthreads precisa de todos vivos</p><p>a API escolhe o bloco que cabe inteiro: 24 warps</p><p>pergunta: bloco 0 escreve uma flag, bloco 1 espera. Funciona?</p></div>
-<div class="script"><p>O guia é bem claro: todos os threads de um bloco rodam num único SM, os blocos rodam em qualquer ordem, e não há garantia de escalonamento entre eles.</p><p>Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso a API de ocupação escolhe um bloco que caiba inteiro: com 80 registradores cabem 24 warps no SM, e o nosso bloco tem exatamente 24, um por SM. A conta vem na ocupação.</p><p>Uma pergunta: o bloco 0 escreve uma flag, e o bloco 1 fica esperando por ela. Funciona?</p></div>
+<div class="script"><p>O guia é bem claro: todos os threads de um bloco rodam num único SM, os blocos rodam em qualquer ordem, e não há garantia de escalonamento entre eles.</p><p>Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso a API de ocupação escolhe um bloco que caiba inteiro: no EP4 em FP64, no laptop, com 80 registradores cabem 24 warps no SM, e o bloco tem exatamente 24, um por SM. A conta vem na ocupação.</p><p>Uma pergunta: o bloco 0 escreve uma flag, e o bloco 1 fica esperando por ela. Funciona?</p></div>
 <div class="actions"><p>Cliques: inteiro, 24 warps, qualquer ordem. Clique: a pergunta.</p><p>Resposta: depende da ordem; se o bloco 1 ocupar o lugar e ficar esperando, o 0 nunca entra e a GPU trava. Nos EPs, os blocos só se falam por atômicos que nunca esperam.</p></div>
 </aside>
 </section>
@@ -1247,14 +1287,13 @@ static inline HD real sine_from_cosine(real cosine) {
   <ul>
     <li class="fragment">perto do polo, \(\cos \to 1\): \(1 - \cos^2\) subtrai dois números quase iguais e perde os bits que importam</li>
     <li class="fragment">\((1-\cos)(1+\cos)\) é a mesma conta, com o mesmo custo, e guarda a diferença pequena exata: até ~400× melhor no pior caso</li>
-    <li class="fragment">o mesmo nas manchas: comparamos a corda ao quadrado, \(|p - s|^2 &lt; 4\sin^2(r/2)\), em vez de \(\cos\) contra \(\cos r\), ambos perto de 1</li>
   </ul>
   <p class="concept fragment">Monte Carlo perdoa muito: cada fóton é uma conta curta, e a imagem é uma <strong>contagem inteira</strong>. O que importa é não introduzir <strong>viés</strong>.</p>
   <p class="source">EP4/engine/physics/real.cuh (sine_from_cosine), photon.cuh (escapes_spots); docs/precision.md</p>
   <aside class="notes">
-<div class="cues"><p>1 − cos² perto do polo: cancelamento</p><p>(1 − cos)(1 + cos): mesma conta, até ~400× melhor</p><p>manchas: corda ao quadrado</p><p>Monte Carlo perdoa: contagem inteira; cuidado com viés</p></div>
-<div class="script"><p>E precisão não é só escolher o tipo. É também escolher a conta. Este é o nosso código: para tirar o seno a partir do cosseno, perto do polo o cosseno vai a 1, e 1 menos cosseno ao quadrado subtrai dois números quase iguais, perdendo justamente os bits que importam.</p><p>Escrevendo um menos cosseno vezes um mais cosseno, é a mesma conta, com o mesmo custo, e a diferença pequena fica exata: até umas 400 vezes melhor no pior caso. Nas manchas fiz o mesmo: comparo a corda ao quadrado, em vez de dois cossenos perto de 1.</p><p>E a boa notícia: Monte Carlo perdoa muito. Cada fóton é uma conta curta, e a imagem é uma contagem inteira. O que importa é não introduzir viés.</p></div>
-<div class="actions"><p>Clique: destaca a linha. Cliques: cancelamento, conta certa, manchas, conclusão.</p></div>
+<div class="cues"><p>1 − cos² perto do polo: cancelamento</p><p>(1 − cos)(1 + cos): mesma conta, até ~400× melhor</p><p>Monte Carlo perdoa: contagem inteira; cuidado com viés</p></div>
+<div class="script"><p>E precisão não é só escolher o tipo. É também escolher a conta. Este é o nosso código: para tirar o seno a partir do cosseno, perto do polo o cosseno vai a 1, e 1 menos cosseno ao quadrado subtrai dois números quase iguais, perdendo justamente os bits que importam.</p><p>Escrevendo um menos cosseno vezes um mais cosseno, é a mesma conta, com o mesmo custo, e a diferença pequena fica exata: até umas 400 vezes melhor no pior caso.</p><p>E a boa notícia: Monte Carlo perdoa muito. Cada fóton é uma conta curta, e a imagem é uma contagem inteira. O que importa é não introduzir viés.</p></div>
+<div class="actions"><p>Clique: destaca a linha. Cliques: cancelamento, conta certa, conclusão.</p></div>
 </aside>
 </section>
 <!-- ================================ 15_aleatorios -->
@@ -1373,21 +1412,22 @@ static inline HD real sine_from_cosine(real cosine) {
   <h2>Um fluxo por pedaço de 1024 fótons</h2>
   <svg class="d" viewBox="0 0 1180 250" width="1180">
     <text class="bold" x="10" y="62">contador</text>
-    <rect class="device" x="120" y="30" width="500" height="54"/><text class="mid" x="370" y="56">pedaço (chunk): 64 bits</text><text class="small mid muted" x="370" y="76">palavras w, z</text>
-    <rect class="good" x="620" y="30" width="500" height="54"/><text class="mid" x="870" y="56">posição no pedaço: 64 bits</text><text class="small mid muted" x="870" y="76">palavras y, x (de 4 em 4 números)</text>
+    <rect class="device" x="120" y="30" width="500" height="54"/><text class="mid" x="370" y="56">pedaço (chunk): 64 bits</text><text class="small mid muted" x="370" y="76">qual pedaço: o mesmo para os 1024 fótons</text>
+    <rect class="good" x="620" y="30" width="500" height="54"/><text class="mid" x="870" y="56">posição no pedaço: 64 bits</text><text class="small mid muted" x="870" y="76">qual número dentro do pedaço (cada valor dá 4)</text>
     <text class="bold" x="10" y="146">chave</text>
     <rect class="gray" x="120" y="116" width="500" height="50"/><text class="mid" x="370" y="148">a semente: 64 bits</text>
     <text class="mid" x="590" y="212">1 pedaço usa ~6 000 números; cabem 2⁶⁶: os fluxos de dois pedaços <tspan class="bold">nunca</tspan> se encontram</text>
   </svg>
   <pre><code class="language-cpp" data-trim data-noescape>
+//          chave pedaço posição inicial
 curand_init(seed, chunk, 0, &amp;rng);    // GPU: cuRAND
 philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
   </code></pre>
   <p class="concept fragment">O pedaço, não o thread, escolhe os números. Então <strong>quem</strong> traça um pedaço (que SM, que thread, CPU ou GPU) não muda a imagem.</p>
   <aside class="notes">
-<div class="cues"><p>chave = semente; contador = (pedaço, posição)</p><p>~6 000 números por pedaço, cabem 2⁶⁶</p><p>curand_init(seed, chunk, 0) = philox_init(seed, chunk, 0)</p><p>o pedaço escolhe os números, não o thread</p></div>
-<div class="script"><p>Como uso isso. A chave é a semente. O contador tem duas metades: o número do pedaço, 64 bits, e a posição dentro do pedaço, outros 64. Um pedaço de 1024 fótons usa uns 6 mil números, e cabem 2 a 66: os fluxos de dois pedaços nunca se encontram.</p><p>Na GPU, curand_init com a semente e o pedaço; na CPU, a nossa philox_init com os mesmos argumentos. É a mesma coisa.</p><p>E esta é a decisão central do EP4: quem escolhe os números é o pedaço, não o thread. Então quem traça um pedaço, que SM, que thread, CPU ou GPU, não muda a imagem.</p></div>
-<div class="actions"><p>Clique: a conclusão. Dizer: guardem isso; é o que torna a estrela bit a bit.</p></div>
+<div class="cues"><p>chave = semente; contador = (pedaço, posição), 128 bits</p><p>~6 000 números por pedaço, cabem 2⁶⁶</p><p>curand_init(seed, chunk, 0) = philox_init(seed, chunk, 0)</p><p>o pedaço escolhe os números, não o thread</p></div>
+<div class="script"><p>Como uso isso. A chave é a semente. O contador tem 128 bits, em duas metades: o número do pedaço, 64 bits, e a posição dentro do pedaço, outros 64. Cada valor do contador dá quatro números de uma vez. Um pedaço de 1024 fótons usa uns 6 mil números, e cabem 2 a 66: os fluxos de dois pedaços nunca se encontram.</p><p>Na GPU, curand_init com a semente, o pedaço e a posição inicial, zero: cada pedaço começa no início do seu fluxo. Depois, cada número sorteado avança a posição sozinho. Na CPU, a nossa philox_init com os mesmos argumentos. É a mesma coisa.</p><p>E esta é a decisão central do EP4: quem escolhe os números é o pedaço, não o thread. Então quem traça um pedaço, que SM, que thread, CPU ou GPU, não muda a imagem.</p></div>
+<div class="actions"><p>Clique: a conclusão. Dizer: guardem isso; é o que torna a estrela bit a bit.</p><p>Se perguntarem como o cuRAND guarda: o contador são 4 palavras de 32 bits (x, y, z, w); o pedaço vai em z e w, a posição em x e y.</p></div>
 </aside>
 </section>
 
@@ -1411,23 +1451,23 @@ philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
   <h2>O modelo de memória</h2>
   <svg class="d" viewBox="0 0 1180 440" width="1180">
     <rect class="line" x="20" y="10" width="760" height="420" rx="6"/><text class="small muted" x="34" y="32">grid</text>
-    <rect class="line-muted" x="40" y="42" width="340" height="236" rx="4"/><text class="small muted" x="52" y="62">bloco</text>
+    <rect class="line-muted" x="40" y="42" width="340" height="236" rx="4"/><text class="small bold device-ink" x="52" y="62">bloco · mora num SM</text>
     <rect class="good" x="55" y="72" width="310" height="40"/><text class="small mid" x="210" y="98">memória compartilhada (do bloco)</text>
     <rect class="device" x="55" y="128" width="145" height="135"/><text class="small mid" x="127" y="152">thread</text><rect class="gray" x="68" y="172" width="119" height="70"/><text class="small mid" x="127" y="212">registradores</text>
     <rect class="device" x="220" y="128" width="145" height="135"/><text class="small mid" x="292" y="152">thread</text><rect class="gray" x="233" y="172" width="119" height="70"/><text class="small mid" x="292" y="212">registradores</text>
-    <rect class="line-muted" x="420" y="42" width="340" height="236" rx="4"/><text class="small muted" x="432" y="62">bloco</text>
+    <rect class="line-muted" x="420" y="42" width="340" height="236" rx="4"/><text class="small bold device-ink" x="432" y="62">bloco · mora noutro SM</text>
     <rect class="good" x="435" y="72" width="310" height="40"/><text class="small mid" x="590" y="98">memória compartilhada (do bloco)</text>
     <rect class="device" x="435" y="128" width="145" height="135"/><text class="small mid" x="507" y="152">thread</text><rect class="gray" x="448" y="172" width="119" height="70"/><text class="small mid" x="507" y="212">registradores</text>
     <rect class="device" x="600" y="128" width="145" height="135"/><text class="small mid" x="672" y="152">thread</text><rect class="gray" x="613" y="172" width="119" height="70"/><text class="small mid" x="672" y="212">registradores</text>
     <line class="line-muted" x1="127" y1="263" x2="127" y2="300"/><line class="line-muted" x1="292" y1="263" x2="292" y2="300"/><line class="line-muted" x1="507" y1="263" x2="507" y2="300"/><line class="line-muted" x1="672" y1="263" x2="672" y2="300"/>
-    <rect class="host" x="40" y="300" width="720" height="52"/><text class="mid" x="400" y="332">memória global: todos os threads, GBs</text>
-    <rect class="gray" x="40" y="364" width="720" height="50"/><text class="mid" x="400" y="395">memória constante: todos leem, ninguém escreve, 64 KB</text>
+    <rect class="host" x="40" y="300" width="720" height="52"/><text class="mid" x="400" y="324">memória global: todos os threads, GBs</text><text class="small mid muted" x="400" y="344">fora dos SMs: a memória da GPU (DRAM), passando pela cache L2</text>
+    <rect class="gray" x="40" y="364" width="720" height="50"/><text class="mid" x="400" y="386">memória constante: todos leem, ninguém escreve, 64 KB</text><text class="small mid muted" x="400" y="405">também na DRAM, com uma cache pequena em cada SM</text>
 
     <text class="bold" x="810" y="40">quem vê, quanto, quão rápido</text>
-    <text x="810" y="82">registradores</text><text class="small muted" x="810" y="104">um thread · 65 536 por SM · o mais rápido</text>
-    <text x="810" y="146">compartilhada</text><text class="small muted" x="810" y="168">um bloco · ~100 KB por SM · rápida</text>
-    <text x="810" y="210">constante</text><text class="small muted" x="810" y="232">todos · 64 KB · rápida se todos leem o mesmo</text>
-    <text x="810" y="274">global</text><text class="small muted" x="810" y="296">todos · GBs · centenas de ciclos</text>
+    <text x="810" y="82">registradores</text><text class="small muted" x="810" y="104">um thread · no SM · 65 536 por SM · o mais rápido</text>
+    <text x="810" y="146">compartilhada</text><text class="small muted" x="810" y="168">um bloco · no SM · ~100 KB por SM · rápida</text>
+    <text x="810" y="210">constante</text><text class="small muted" x="810" y="232">todos · DRAM + cache no SM · 64 KB</text>
+    <text x="810" y="274">global</text><text class="small muted" x="810" y="296">todos · DRAM, fora dos SMs · centenas de ciclos</text>
     <g class="fragment">
       <line class="line-thin" x1="810" y1="320" x2="1170" y2="320"/>
       <text class="bold" x="810" y="352">no EP4</text>
@@ -1438,8 +1478,8 @@ philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
   </svg>
   <p class="source">main.py measure → parts/kernel.json (resources: constant_bytes)</p>
   <aside class="notes">
-<div class="cues"><p>perto do thread: rápida e pequena</p><p>registradores (thread), compartilhada (bloco), global (todos), constante (todos, só leitura)</p><p>EP4: fóton, estrela, imagem</p></div>
-<div class="script"><p>A regra geral: quanto mais perto do thread, mais rápida e menor. Registradores são de um thread. A memória compartilhada é de um bloco. A global é de todos, tem gigabytes, e custa centenas de ciclos. A constante é de todos, só para leitura.</p></div>
+<div class="cues"><p>perto do thread: rápida e pequena</p><p>no SM: registradores, compartilhada · fora: global, constante (DRAM)</p><p>registradores (thread), compartilhada (bloco), global (todos), constante (todos, só leitura)</p><p>EP4: fóton, estrela, imagem</p></div>
+<div class="script"><p>A regra geral: quanto mais perto do thread, mais rápida e menor. E onde cada uma fica: os registradores e a memória compartilhada estão dentro do SM, no chip; cada bloco mora num SM e usa as desse SM. A global e a constante ficam fora dos SMs, na memória da GPU, a DRAM, os 8 GB do laptop, passando pela cache L2; a constante tem ainda uma cache pequena em cada SM. Registradores são de um thread. A memória compartilhada é de um bloco. A global é de todos, tem gigabytes, e custa centenas de ciclos. A constante é de todos, só para leitura.</p></div>
 <div class="actions"><p>Clique: o EP4. O fóton vive em registradores, a estrela em memória constante, a imagem em memória global.</p></div>
 </aside>
 </section>
@@ -1500,8 +1540,9 @@ philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
 
 <section data-chapter="a ocupação">
   <h2>Os registradores decidem quantos warps cabem</h2>
-  <p class="formula">\(\text{warps que cabem} = 4\times\left\lfloor\dfrac{16\,384}{\lceil r/8\rceil\cdot 8 \times 32}\right\rfloor\qquad\text{ocupação} = \dfrac{\text{warps residentes}}{\text{máximo}}\)</p>
-  <svg class="d" viewBox="0 0 1180 320" width="1180">
+  <p class="formula" style="font-size: 0.8em; margin: 0.2em 0">\(\text{warps que cabem} = \underbrace{4}_{\text{partições}}\times\left\lfloor\dfrac{\overbrace{16\,384}^{\text{registradores de uma partição}}}{\underbrace{\lceil r/8\rceil\cdot 8}_{\text{por thread, de 8 em 8}}\;\times\underbrace{32}_{\text{threads do warp}}}\right\rfloor\)</p>
+  <p class="note" style="margin: 0.2em 0">\(r\) = registradores que cada thread usa (o compilador decide) · ⌊ ⌋: um warp cabe inteiro ou não cabe · ocupação = warps residentes ÷ máximo (48 no laptop, 64 na A30)</p>
+  <svg class="d" viewBox="0 0 1180 320" width="1000">
     <text class="bold" x="10" y="30">laptop, FP64</text><text class="small muted" x="10" y="52">80 registradores</text>
     <g id="occupancy-fp64"></g>
     <text class="bold" x="10" y="130">laptop, FP32</text><text class="small muted" x="10" y="152">67 → 72 registradores</text>
@@ -1513,7 +1554,7 @@ philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
   <p class="source">main.py measure → parts/occupancy.json, figures/registers_and_occupancy.png; a linha de lançamento de todo produto de GPU</p>
   <aside class="notes">
 <div class="cues"><p>65 536 registradores = 4 quartos de 16 384, um por escalonador</p><p>por warp: ⌈r/8⌉ · 8 · 32; um warp mora num quarto só</p><p>laptop FP64: 80 → 6 por quarto → 24 → 0,50</p><p>laptop FP32: 67 → 72 → 7 por quarto → 28 → 0,58</p><p>A30 FP64: 102 → 104 → 4 por quarto → 16 de 64 → 0,25</p></div>
-<div class="script"><p>Quantos warps cabem num SM? Quem decide são os registradores. O SM tem 65 536, mas não é um bolo só: são quatro quartos de 16 384, um para cada escalonador, e cada warp mora inteiro num quarto. Os registradores são dados por warp, em passos de 8 por thread.</p><p>No nosso FP64, 80 registradores por thread: 2 560 por warp. Num quarto cabem 6, nos quatro, 24 warps. Ocupação: 24 de 48, 0,50.</p><p>Em FP32, 67 arredonda para 72: 7 por quarto, 28 warps, ocupação 0,58.</p><p>E na A30, o compilador de lá pede 102 registradores, que arredondam para 104: só 4 por quarto, 16 warps de 64. Ocupação 0,25.</p><p>Essa regra dos quatro quartos bate exatamente com o que a API de ocupação escolheu nos quatro casos, laptop e A30, FP64 e FP32. Eu descobri olhando o lançamento da A30, que não fechava com a conta de um bolo só.</p></div>
+<div class="script"><p>Quantos warps cabem num SM? Quem decide são os registradores. O SM tem 65 536, mas não é um bolo só: são quatro quartos de 16 384, um para cada escalonador, e cada warp mora inteiro num quarto. Os registradores são dados por warp, em passos de 8 por thread.</p><p>No EP4 em FP64, no laptop, 80 registradores por thread: 2 560 por warp. Num quarto cabem 6, nos quatro, 24 warps. Ocupação: 24 de 48, 0,50.</p><p>Em FP32, 67 arredonda para 72: 7 por quarto, 28 warps, ocupação 0,58.</p><p>E na A30, o compilador de lá pede 102 registradores, que arredondam para 104: só 4 por quarto, 16 warps de 64. Ocupação 0,25.</p><p>Essa regra dos quatro quartos bate exatamente com o que a API de ocupação escolheu nos quatro casos, laptop e A30, FP64 e FP32. Eu descobri olhando o lançamento da A30, que não fechava com a conta de um bolo só.</p></div>
 </aside>
 </section>
 
@@ -1553,12 +1594,41 @@ philox_init(seed, chunk, 0, &amp;rng);    // CPU: a nossa Philox (rng.cuh)
 <div class="script"><p>Amdahl vocês conhecem: S de n é 1 sobre s mais p sobre n, e o teto é 1 sobre s, quantos processadores houver. No desenho, com s igual a 0,1, o teto é 10.</p><p>A novidade aqui é que n são SMs, graças à máscara de SMs, que vamos ver no EP3. E a pergunta que importa: o que é a parte serial de um programa de GPU?</p></div>
 </aside>
 </section>
+
+<section data-chapter="a lei de Amdahl">
+  <h2>Escala forte e escala fraca: Amdahl e Gustafson</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>escala forte (Amdahl, 1967)</h3>
+      <ul>
+        <li>o <strong>mesmo</strong> \(N\), mais SMs</li>
+        <li>\(S(n) = \dfrac{1}{s + p/n}\): o teto é \(1/s\)</li>
+        <li>pergunta: quanto mais rápido fica <em>este</em> problema?</li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>escala fraca (Gustafson, 1988)</h3>
+      <ul>
+        <li>\(N\) <strong>cresce com</strong> \(n\): cada SM com o mesmo trabalho</li>
+        <li>\(S(n) = s + p\,n\): sem teto, se a parte serial não cresce</li>
+        <li>pergunta: quanto problema maior cabe no mesmo tempo?</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note fragment">Gustafson, em Sandia, com 1024 processadores: acelerações de ~1020× em problemas reais, porque eles cresciam com a máquina. Nos EPs medimos as duas: a parte serial fica fixa, e o trabalho cresce.</p>
+  <p class="source">Gustafson, "Reevaluating Amdahl's law", Commun. ACM 31(5), 1988; main.py measure → figures/strong_*.png, weak_*.png</p>
+  <aside class="notes">
+<div class="cues"><p>forte (Amdahl): o mesmo N, mais SMs → teto 1/s</p><p>fraca (Gustafson): N cresce com os SMs → s + p·n</p><p>duas perguntas diferentes: mais rápido × maior</p><p>os EPs medem as duas</p></div>
+<div class="script"><p>Há duas maneiras de perguntar quanto um programa escala.</p><p>A escala forte é a de Amdahl: o mesmo problema, o mesmo N, em mais SMs. Quanto mais rápido fica? Aí a parte serial impõe o teto, 1 sobre s.</p><p>A escala fraca é a de Gustafson, de 1988: o problema cresce junto com a máquina, cada SM com a mesma quantidade de trabalho. Aí a pergunta é outra: quanto problema maior eu resolvo no mesmo tempo? A aceleração é s mais p vezes n, e não tem teto, se a parte serial não crescer.</p><p>Gustafson mostrou isso em Sandia, com mil e vinte e quatro processadores: acelerações de umas mil vezes, em problemas reais, porque eles cresciam com a máquina.</p><p>No EP4 eu meço as duas. E vai aparecer a lição: quando a parte serial pesa, a cura não é mais SMs, é mais trabalho por execução.</p></div>
+<div class="actions"><p>Clique: Gustafson. Clique: a nota.</p></div>
+</aside>
+</section>
 <!-- ================================ 20_ep3 -->
 <section class="divider" data-part="3">
   <p class="promise">Como cada problema foi resolvido: as decisões que não são triviais, cada uma ligada ao seu fundamento.</p>
   <aside class="notes">
 <div class="cues"><p>Parte 3 de 4, ~45 min</p><p>EP3 e EP4: como foi resolvido</p><p>↩ marca o fundamento de cada decisão</p></div>
-<div class="script"><p>Parte 3: os projetos. O EP3, a agulha de Buffon, e o EP4, a estrela manchada. O trivial vocês já conhecem dos EPs anteriores; aqui eu mostro as decisões que não são triviais. Cada slide tem no canto uma setinha dizendo de qual fundamento ele vem.</p></div>
+<div class="script"><p>Parte 3: os projetos. O EP3, a agulha de Buffon, e o EP4, a estrela. O trivial vocês já conhecem dos EPs anteriores; aqui eu mostro as decisões que não são triviais. Cada slide tem no canto uma setinha dizendo de qual fundamento ele vem.</p></div>
 </aside>
 </section>
 
@@ -1667,25 +1737,66 @@ pi = 2 * L * n / (D * crossings);
 <section data-chapter="EP3: a agulha de Buffon">
   <h2>EP3: o mesmo laço na GPU</h2>
   <p class="hook">↩ cooperar: a redução e os atômicos</p>
-  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="|2|3-6|10-11">
-__device__ unsigned long long count_crossings_in_chunk(long long chunk, ...) {
-    curand_init(seed, chunk, 0, &amp;rng);            // um fluxo Philox por pedaço
-    for (long long i = first; i &lt; last; i++)
-        if (gpu_needle_crosses(precision, &amp;rng))
-            crossings++;                          // resultado parcial, em registrador
+  <pre style="font-size: 0.62em"><code class="language-cpp" data-trim data-noescape data-line-numbers="1-5|7-15|17-23">
+__global__ void throw_needles(...) {                     // ① o kernel: cada thread começa aqui
+    if (!is_allowed(sm_id(), ...)) return;               //    SM fora dos escolhidos? sai (a máscara)
+    unsigned long long minhas = take_chunks_until_none_left(...);
+    atomicAdd(counters.crossings, minhas);               //    1 atômico por thread, no fim
+}
+
+__device__ unsigned long long take_chunks_until_none_left(...) {   // ② a fila
+    unsigned long long crossings = 0;
+    long long chunk = atomicAdd(next_chunk, 1);          //    pega o próximo pedaço
+    while (chunk &lt; chunks) {                             //    até a fila acabar
+        crossings += count_crossings_in_chunk(chunk, ...);
+        chunk = atomicAdd(next_chunk, 1);
+    }
     return crossings;
 }
 
-__global__ void throw_needles(...) {
-    atomicAdd(counters.crossings,                 // combinação: um atômico por thread
-              take_chunks_until_none_left(...));  // pega pedaços da fila até acabar
+__device__ unsigned long long count_crossings_in_chunk(long long chunk, ...) {   // ③ um pedaço
+    curand_init(seed, chunk, 0, &amp;rng);                //    o fluxo Philox do pedaço
+    for (long long i = first; i &lt; last; i++)            //    as agulhas do pedaço
+        if (gpu_needle_crosses(precision, &amp;rng))
+            crossings++;                                 //    conta em registrador
+    return crossings;
 }
   </code></pre>
-  <p class="source">EP3/buffon.cu</p>
+  <p class="source">EP3/buffon.cu (simplificado: só os argumentos que importam)</p>
   <aside class="notes">
-<div class="cues"><p>fluxo Philox por pedaço (↩ números aleatórios)</p><p>parcial em registrador + 1 atômico (↩ cooperar)</p><p>a fila (↩ cooperar)</p></div>
-<div class="script"><p>O código real. Três ideias num kernel só: o fluxo Philox por pedaço, dos números aleatórios; a redução, com o resultado parcial em registrador e um atômico por thread, e a fila de pedaços, os dois de cooperar.</p></div>
-<div class="actions"><p>Cliques: o fluxo, o laço, o atômico.</p></div>
+<div class="cues"><p>① o kernel: máscara, trabalha, 1 atômico no fim</p><p>② a fila: pega pedaço, conta, pega o próximo</p><p>③ um pedaço: fluxo Philox, agulhas, conta em registrador</p></div>
+<div class="script"><p>O código real, em três camadas, na ordem em que um thread vive.</p><p>Um: o kernel, o __global__. Cada thread começa aqui. Se o SM dele está fora dos escolhidos, ele sai na hora: é a máscara, que vamos usar para medir Amdahl. Senão, ele trabalha, e no fim soma o que contou ao total com um atomicAdd. Um atômico por thread.</p><p>Dois: a fila. O thread pega o número do próximo pedaço com um atomicAdd num contador global. Conta as agulhas daquele pedaço e pega o próximo, até a fila acabar. Quem termina antes pega mais.</p><p>Três: um pedaço. O fluxo Philox do pedaço, com curand_init, e o laço das agulhas, o mesmo do código serial. A contagem fica num registrador.</p><p>Repare que só há atômicos em dois lugares: para pegar um pedaço, e uma vez no fim. Nunca por agulha.</p></div>
+<div class="actions"><p>Clique: ① o kernel. Clique: ② a fila. Clique: ③ um pedaço.</p></div>
+</aside>
+</section>
+
+<section data-chapter="EP3: a agulha de Buffon">
+  <h2>EP3: os números aleatórios, do jeito do Buffon</h2>
+  <p class="hook">↩ números aleatórios</p>
+  <div class="columns top">
+    <div class="half">
+      <h3>na GPU</h3>
+      <ul>
+        <li>cuRAND, o Philox da NVIDIA: <code>curand_init(seed, pedaço, 0)</code>, <strong>um fluxo por pedaço</strong></li>
+        <li class="fragment">o tamanho do pedaço <strong>muda com N</strong>: N / (4 × threads), entre 64 e 4 096 agulhas</li>
+        <li class="fragment">pode mudar, porque o resultado é <strong>uma contagem</strong>: só importa quantas cruzaram</li>
+      </ul>
+    </div>
+    <div class="half">
+      <h3>na CPU (<code>-c</code>, como no EP1)</h3>
+      <ul>
+        <li class="fragment"><code>drand48</code>: um gerador com estado, de 48 bits</li>
+        <li class="fragment">CPU e GPU sorteiam <strong>números diferentes</strong></li>
+        <li class="fragment">então comparamos <strong>estatisticamente</strong>: o mesmo π, dentro do erro, e o erro caindo como \(1/\sqrt{N}\)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="punch fragment">Na estrela vai ser diferente: lá, os mesmos bits.</p>
+  <p class="source">EP3/buffon.cu: choose_chunk_size, count_crossings_in_chunk, cpu_uniform (drand48)</p>
+  <aside class="notes">
+<div class="cues"><p>GPU: cuRAND, um fluxo por pedaço</p><p>pedaço = N / (4 × threads), 64 a 4 096: muda com N</p><p>pode mudar: o resultado é uma contagem</p><p>CPU: drand48 → números diferentes → comparação estatística</p></div>
+<div class="script"><p>Os números aleatórios do Buffon. Na GPU, uso o cuRAND, o Philox da biblioteca da NVIDIA. Cada pedaço de agulhas recebe o seu fluxo: curand_init com a semente e o número do pedaço.</p><p>O tamanho do pedaço muda com N: N dividido por quatro vezes o número de threads, entre 64 e 4 096 agulhas. Isso dá a cada thread uns quatro pedaços, para a fila equilibrar o trabalho.</p><p>E pode mudar, porque o resultado do Buffon é uma contagem: só importa quantas agulhas cruzaram, não quais.</p><p>Na CPU, a versão do EP1 usa o drand48, um gerador com estado. Então a CPU e a GPU sorteiam números diferentes, e a comparação entre as duas é estatística: o mesmo π dentro do erro, e o erro caindo como um sobre raiz de N.</p><p>Na estrela, vai ser diferente.</p></div>
+<div class="actions"><p>Um clique por item. Clique: a frase da estrela.</p></div>
 </aside>
 </section>
 
@@ -1696,17 +1807,17 @@ __global__ void throw_needles(...) {
     <div class="side"><svg id="sm-grid" class="d" viewBox="0 0 740 500" width="640"></svg></div>
     <div class="main">
       <ul>
-        <li>FP64: <strong>36 blocos × 768 threads</strong> = 27 648 threads, um bloco em cada SM</li>
+        <li>EP3, FP64: <strong>36 blocos × 1024 threads</strong> = 36 864 threads, um bloco em cada SM</li>
         <li class="fragment">lançamento cooperativo: os 36 entram juntos, ou o lançamento falha</li>
-        <li class="fragment">com <code>--sms 12</code>, os blocos dos outros 24 SMs leem <code>%smid</code> e <strong>voltam na hora</strong></li>
+        <li class="fragment">com <code>-m 12</code>, os blocos dos outros 24 SMs leem <code>%smid</code> e <strong>voltam na hora</strong></li>
         <li class="fragment">os 12 que ficam pegam todos os pedaços da fila: assim medimos Amdahl em 1, 2, …, 36 SMs</li>
       </ul>
     </div>
   </div>
-  <p class="source">engine --sms n (main.py measure, escala forte); EP4/engine/gpu/gpu.cu, gpu_sms.cuh</p>
+  <p class="source">EP3/buffon.cu (-m sms, %smid); runs/2026-11-08_20-36-22-gpu-fp64/results.csv (36 blocos de 1024); o EP4 faz o mesmo (--sms)</p>
   <aside class="notes">
-<div class="cues"><p>36 blocos × 768 threads, 1 por SM, todos juntos</p><p>--sms 12: os outros 24 leem %smid e voltam</p><p>os 12 pegam toda a fila → Amdahl em 1…36 SMs</p></div>
-<div class="script"><p>Agora o nosso kernel rodando. Em FP64: 36 blocos de 768 threads, um em cada SM, todos ao mesmo tempo.</p><p>E aqui está o truque que me deixa medir Amdahl. Com a opção --sms 12, cada bloco lê o número do seu SM, um registrador especial chamado %smid. Os blocos que estão fora dos 12 escolhidos voltam na hora. Os 12 que ficam pegam todos os pedaços da fila.</p><p>É o mesmo programa, só muda quantos SMs trabalham. É assim que medi 1, 2, 3, até 36 SMs.</p></div>
+<div class="cues"><p>EP3: 36 blocos × 1024 threads, 1 por SM, todos juntos</p><p>-m 12: os outros 24 leem %smid e voltam</p><p>os 12 pegam toda a fila → Amdahl em 1…36 SMs</p></div>
+<div class="script"><p>Agora o nosso kernel rodando. No EP3, em FP64: 36 blocos de 1024 threads, um em cada SM, todos ao mesmo tempo.</p><p>E aqui está o truque que me deixa medir Amdahl. Com a opção -m 12, cada bloco lê o número do seu SM, um registrador especial chamado %smid. Os blocos que estão fora dos 12 escolhidos voltam na hora. Os 12 que ficam pegam todos os pedaços da fila.</p><p>É o mesmo programa, só muda quantos SMs trabalham. É assim que medi 1, 2, 3, até 36 SMs.</p></div>
 <div class="actions"><p>Um clique por item.</p></div>
 </aside>
 </section>
@@ -1754,7 +1865,7 @@ __global__ void throw_needles(...) {
     <thead><tr><th></th><th>resultado</th><th>de onde</th></tr></thead>
     <tbody>
       <tr><td>todas as agulhas juntas</td><td>\(\pi = 3{,}1415942 \pm 0{,}0000024\) (o verdadeiro está a 0,6σ), \(9{,}7\times10^{11}\) agulhas</td><td>FP64</td></tr>
-      <tr><td>o erro</td><td>\(\propto N^{-0{,}499\pm0{,}009}\); \(k = 2{,}38 \pm 0{,}10\) (teoria 2,374)</td><td>294 execuções</td></tr>
+      <tr><td>o erro</td><td>\(\text{erro} = k/\sqrt{N}\): expoente medido \(-0{,}499\pm0{,}009\); \(k = 2{,}38 \pm 0{,}10\), teoria \(\pi\sqrt{\pi/2-1} = 2{,}374\)</td><td>294 execuções</td></tr>
       <tr><td>o tempo</td><td>\(T = 0{,}15\ \text{s} + 1{,}5\times10^{-10}\ \text{s}\times N\)</td><td>36 SMs</td></tr>
       <tr><td>velocidade</td><td>FP64 \(6{,}6\times10^{9}\)/s; FP32 \(1{,}07\times10^{11}\)/s</td><td>36 SMs</td></tr>
       <tr><td>14 casas de π</td><td>\(5{,}6\times10^{28}\) agulhas: \(2{,}7\times10^{11}\) anos nesta GPU</td><td>extrapolado</td></tr>
@@ -1763,9 +1874,9 @@ __global__ void throw_needles(...) {
   <p class="question fragment">e se dividirmos o trabalho entre 1, 2, … 36 SMs?</p>
   <p class="source">EP3/buffon.py → runs/2026-11-08_20-36-22-gpu-fp64/summary.txt</p>
   <aside class="notes">
-<div class="cues"><p>π = 3,1415942 ± 0,0000024 (0,6σ), 9,7·10¹¹ agulhas</p><p>k = 2,38 ± 0,10 (teoria 2,374)</p><p>FP64 6,6·10⁹/s; FP32 1,07·10¹¹/s</p><p>14 casas: 2,7·10¹¹ anos</p></div>
-<div class="script"><p>Os resultados em uma tabela. Juntando todas as agulhas, quase um trilhão: π igual a 3,1415942, mais ou menos 0,0000024. O valor verdadeiro está a 0,6 sigma.</p><p>O erro segue a teoria: o coeficiente medido é 2,38, a teoria diz 2,374.</p><p>A velocidade: 6,6 bilhões de agulhas por segundo em FP64, 107 bilhões em FP32.</p><p>E a pergunta do EP1, quanto tempo para 14 casas de π: 5,6 vezes 10 a 28 agulhas, 270 bilhões de anos nesta GPU. Esse número nem cabe num inteiro de 64 bits.</p></div>
-<div class="actions"><p>Clique: a pergunta. Passa para Amdahl.</p></div>
+<div class="cues"><p>π = 3,1415942 ± 0,0000024 (0,6σ), 9,7·10¹¹ agulhas</p><p>erro = k/√N; k = 2,38 ± 0,10 (teoria π√(π/2−1) = 2,374)</p><p>14 casas: N = (k/10⁻¹⁴)²</p><p>FP64 6,6·10⁹/s; FP32 1,07·10¹¹/s</p><p>14 casas: 2,7·10¹¹ anos</p></div>
+<div class="script"><p>Os resultados em uma tabela. Juntando todas as agulhas, quase um trilhão: π igual a 3,1415942, mais ou menos 0,0000024. O valor verdadeiro está a 0,6 sigma.</p><p>O erro segue a teoria: erro igual a k sobre raiz de N. O k diz o tamanho do erro; a teoria, com a agulha do mesmo tamanho que a distância entre as linhas, dá k igual a π vezes raiz de π sobre 2 menos 1, 2,374. Medimos 2,38, em 294 execuções. E com o k dá para prever quantas agulhas qualquer precisão custa: N igual a k sobre o erro, ao quadrado.</p><p>A conta do k, se perguntarem. Cada agulha cruza com probabilidade P igual a 2L sobre π D; com L igual a D, P é 2 sobre π, uns 0,637. O número de cruzamentos C, em N agulhas, é binomial: média N P, desvio-padrão raiz de N P vezes 1 menos P.</p><p>A estimativa é π chapéu igual a 2 L N sobre D C. Como π chapéu é proporcional a 1 sobre C, o erro relativo de π chapéu é o erro relativo de C: raiz de 1 menos P sobre N P.</p><p>Então o erro de π é π vezes raiz de 1 menos P sobre P, dividido por raiz de N. Isso é o k sobre raiz de N, com k igual a π vezes raiz de 1 menos P sobre P.</p><p>Com P igual a 2 sobre π: 1 menos P sobre P é π sobre 2 menos 1, que dá 0,571. A raiz é 0,756; vezes π, 2,374. Medimos 2,38 ± 0,10.</p><p>E para 14 casas: o erro é 10 a menos 14, então N é 2,374 sobre 10 a menos 14, ao quadrado: 5,6 vezes 10 a 28 agulhas. A 6,6 bilhões por segundo, 8,5 vezes 10 a 18 segundos: 270 bilhões de anos.</p><p>A velocidade: 6,6 bilhões de agulhas por segundo em FP64, 107 bilhões em FP32.</p><p>E a pergunta do EP1, quanto tempo para 14 casas de π: 5,6 vezes 10 a 28 agulhas, 270 bilhões de anos nesta GPU. Esse número nem cabe num inteiro de 64 bits.</p></div>
+<div class="actions"><p>Conta do k, para o quadro: P = 2L/(πD) = 2/π · C ~ Binomial(N, P) · σ_π/π = σ_C/C = √((1−P)/(NP)) · k = π√((1−P)/P) = π√(π/2 − 1) = 2,374.</p><p>Clique: a pergunta. Passa para Amdahl.</p></div>
 </aside>
 </section>
 
@@ -1783,8 +1894,8 @@ __global__ void throw_needles(...) {
 </aside>
 </section>
 <!-- ================================ 21_ep4 -->
-<section data-chapter="EP4: a estrela manchada">
-  <h2>EP4: a estrela manchada</h2>
+<section data-chapter="EP4: a estrela">
+  <h2>EP4: a estrela</h2>
   <div class="columns">
     <div class="side figure">
       <video data-autoplay muted loop playsinline width="470" src="videos/observers_grid.mp4"></video>
@@ -1805,7 +1916,7 @@ __global__ void throw_needles(...) {
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A vida de um fóton</h2>
   <svg class="d" viewBox="0 0 1180 470" width="1180">
     <circle class="star-fill" cx="260" cy="250" r="190"/>
@@ -1839,31 +1950,77 @@ __global__ void throw_needles(...) {
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Do serial ao paralelo: o esqueleto do Buffon</h2>
   <p class="hook">↩ cooperar: threads persistentes</p>
-  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="|2|3-6|5">
-__device__ void trace_chunk(long long chunk, ...) {
-    curand_init(work.seed, chunk, 0, &amp;rng);           // o mesmo fluxo do pedaço, na CPU e na GPU
-    for (long long photon = first; photon &lt; end; photon++) {
-        long long pixel = trace_photon(&amp;gpu_scene, &amp;rng);  // a física: a mesma função da CPU
-        tally_photon(pixel, image, &amp;tallies);         // atomicAdd num pixel da imagem
+  <pre style="font-size: 0.55em"><code class="language-cpp" data-trim data-noescape data-line-numbers="1-6|8-15|17-25">
+__global__ void trace_photons(...) {                          // ① o kernel: igual ao Buffon
+    if (!is_allowed(sm_id(), ...)) return;                    //    a máscara de SMs
+    ThreadWork done = take_chunks_until_none_left(work, image, ...);
+    add_tallies(counters, done.tallies);                      //    no fim: 4 atômicos (as contagens)
+    add_sm_work(...);                                          //    e quanto este SM fez
+}
+
+__device__ ThreadWork take_chunks_until_none_left(...) {      // ② a fila: igual ao Buffon
+    ThreadWork done = {};
+    long long chunk = atomicAdd(&amp;next_chunk, 1);
+    while (chunk &lt; work.last_chunk) {
+        trace_chunk(chunk, work, image, &amp;done);
+        chunk = atomicAdd(&amp;next_chunk, 1);
     }
+    return done;
+}
+
+__device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço: aqui muda
+    curand_init(work.seed, chunk, 0, &amp;rng);                 //    o fluxo do pedaço (1024 fótons)
+    for (long long photon = first; photon &lt; end; photon++) {
+        long long pixel = trace_photon(&amp;gpu_scene, &amp;rng);  //    a física, __host__ __device__
+        tally_photon(pixel, image, &amp;done-&gt;tallies);         //    +1 no pixel (atômico) e nas contagens
+    }
+    done-&gt;tallies.simulated += end - first;
 }
   </code></pre>
-  <ul>
-    <li>a física é compilada para os dois (<code>__host__ __device__</code>): uma só função, testada uma vez</li>
-    <li>a mesma fila de pedaços, os mesmos threads persistentes do EP3</li>
-    <li>a diferença: o resultado não é um número, é uma <strong>imagem de 5 GB</strong></li>
-  </ul>
+  <p class="note fragment">① e ② são o Buffon. Só ③ muda: o resultado não é um número, é <strong>uma imagem de 5 GB</strong>, e cada fóton vai para o seu pixel na hora.</p>
+  <p class="source">EP4/engine/gpu/gpu.cu (simplificado: só os argumentos que importam)</p>
   <aside class="notes">
-<div class="cues"><p>o esqueleto do Buffon, outro corpo</p><p>o mesmo fluxo por pedaço; a física __host__ __device__</p><p>o resultado: uma imagem de 5 GB</p></div>
-<div class="script"><p>O desenvolvimento. É o esqueleto do Buffon, com outro corpo. O mesmo fluxo por pedaço, a mesma fila. A física é compilada para os dois processadores, então é uma função só, testada uma vez.</p><p>A grande diferença está na última linha: o resultado não é mais um número. É uma imagem de 5 gigabytes, onde cada fóton soma 1 num pixel.</p></div>
-<div class="actions"><p>Cliques: o fluxo, o laço, o atômico na imagem.</p></div>
+<div class="cues"><p>① kernel e ② fila: iguais ao Buffon</p><p>③ um pedaço: o fluxo, o laço dos fótons, a física</p><p>tally_photon: por fóton, +1 no pixel (atômico)</p><p>add_tallies: no fim, 4 atômicos por thread</p></div>
+<div class="script"><p>O código do EP4, nas mesmas três camadas do Buffon, na ordem em que um thread vive.</p><p>Um: o kernel. Igual ao Buffon: a máscara de SMs, a fila, e no fim o add_tallies, que soma as contagens do thread aos totais, com quatro atômicos, uma vez só. E o add_sm_work, que registra quanto este SM trabalhou: é de onde vem o gráfico por SM.</p><p>Dois: a fila. Exatamente a do Buffon: pega um pedaço com um atomicAdd, traça, pega o próximo, até acabar.</p><p>Três: um pedaço. É só aqui que o EP4 é diferente. O fluxo do pedaço, com a semente da execução e o número do pedaço; e o laço dos 1024 fótons. Para cada fóton, a física, trace_photon, que é uma função __host__ __device__: a mesma na CPU e na GPU, compilada duas vezes. Ela devolve o pixel onde o fóton cai, ou um código dizendo que ele caiu numa mancha ou não chegou a nenhum observador.</p><p>E o tally_photon fica dentro do laço: cada fóton vai na hora para o seu pixel, com um atomicAdd, e soma 1 nas contagens do thread, em registrador. As contagens só vão para o total no fim, no add_tallies.</p><p>A diferença está toda aí: o resultado não é um número, é uma imagem de 5 gigabytes.</p></div>
+<div class="actions"><p>Clique: ① o kernel. Clique: ② a fila. Clique: ③ um pedaço. Clique: a conclusão.</p></div>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
+  <h2>EP4: os números aleatórios, do jeito da estrela</h2>
+  <p class="hook">↩ números aleatórios</p>
+  <div class="columns top">
+    <div class="half">
+      <h3>as decisões</h3>
+      <ul>
+        <li>o <strong>mesmo Philox</strong> na CPU e na GPU: escrevemos o da CPU, conferido contra as respostas conhecidas do Random123 e contra o cuRAND</li>
+        <li class="fragment">o pedaço é <strong>fixo: 1024 fótons</strong>. O pedaço <em>é</em> o fluxo: o fóton k do pedaço c usa sempre os mesmos números</li>
+        <li class="fragment">então não importa quem traça o pedaço, nem quando: qualquer divisão dá <strong>a mesma imagem</strong></li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>as provas (main.py test)</h3>
+      <ul>
+        <li>duas metades = a execução inteira, <strong>bit a bit</strong></li>
+        <li>1 passe = 4 passes, <strong>bit a bit</strong></li>
+        <li>GPU = CPU em FP64, <strong>bit a bit</strong></li>
+        <li>laptop = A30 em FP64, <strong>bit a bit</strong> (main.py compare)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="punch fragment">É isso que deixa medir Amdahl com 1 a 36 SMs: o trabalho muda de lugar, a imagem não muda.</p>
+  <p class="source">EP4/engine/random/rng.cuh, rng_test.cu; run/options.cu (DEFAULT_CHUNK_SIZE 1024); runs/checks: split, passes, gpu-vs-cpu-fp64; runs/compare</p>
+  <aside class="notes">
+<div class="cues"><p>o mesmo Philox na CPU e na GPU (o da CPU, escrito por nós)</p><p>pedaço fixo de 1024: o pedaço é o fluxo</p><p>qualquer divisão → a mesma imagem</p><p>provas: metades, passes, GPU = CPU, laptop = A30, bit a bit</p></div>
+<div class="script"><p>Na estrela, a decisão foi outra, e é a decisão mais importante do projeto.</p><p>Escrevi o Philox também para a CPU, e conferi contra as respostas conhecidas do Random123 e contra o cuRAND. Então a CPU e a GPU sorteiam exatamente os mesmos números.</p><p>E o pedaço é fixo: 1024 fótons. O pedaço é o fluxo: o fóton k do pedaço c usa sempre os mesmos números aleatórios, não importa qual thread, qual SM, qual passe ou qual GPU traça esse pedaço.</p><p>Por isso qualquer divisão do trabalho dá a mesma imagem, bit a bit. E o orquestrador prova isso a cada teste: duas metades somadas dão a execução inteira; um passe dá o mesmo que quatro; a GPU dá o mesmo que a CPU, em FP64; e o laptop dá o mesmo que a A30.</p><p>É isso que me deixa medir Amdahl com 1 a 36 SMs: o trabalho muda de lugar, e a imagem não muda. Se a imagem mudasse, eu não saberia se estava medindo velocidade ou um erro.</p></div>
+<div class="actions"><p>Um clique por item. Clique: as provas. Clique: a conclusão.</p></div>
+</aside>
+</section>
+
+<section data-chapter="EP4: a estrela">
   <h2>Onde mora cada coisa</h2>
   <p class="hook">↩ a memória</p>
   <svg class="d" viewBox="0 0 1180 390" width="1180">
@@ -1892,12 +2049,12 @@ __device__ void trace_chunk(long long chunk, ...) {
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A imagem é um histograma de fótons</h2>
-  <p class="hook">↩ cooperar: os atômicos · a memória</p>
+  <p class="hook">↩ atômicos · memória</p>
   <div class="columns top">
     <div class="half">
-      <h3>o jeito do guia (histogramas pequenos)</h3>
+      <h3>o jeito do guia: <span class="host-ink">não usamos</span></h3>
       <svg class="d" viewBox="0 0 540 250" width="540">
         <rect class="device" x="10" y="10" width="150" height="60"/><text class="small mid" x="85" y="45">bloco 0</text>
         <rect class="device" x="190" y="10" width="150" height="60"/><text class="small mid" x="265" y="45">bloco 1</text>
@@ -1906,33 +2063,33 @@ __device__ void trace_chunk(long long chunk, ...) {
         <line class="line-muted" x1="85" y1="70" x2="85" y2="96" marker-end="url(#arrow-muted)"/><line class="line-muted" x1="265" y1="70" x2="265" y2="96" marker-end="url(#arrow-muted)"/>
         <rect class="host" x="60" y="190" width="230" height="50"/><text class="small mid" x="175" y="220">histograma global</text>
         <path class="line" d="M85 150L150 186M265 150L210 186" marker-end="url(#arrow)"/>
-        <text class="small muted" x="360" y="130">atômicos no SM,</text><text class="small muted" x="360" y="150">poucos na global</text>
+        <text class="small muted" x="360" y="120">cada bloco conta</text><text class="small muted" x="360" y="140">numa cópia na</text><text class="small muted" x="360" y="160">compartilhada; no fim,</text><text class="small muted" x="360" y="180">soma na global</text>
       </svg>
     </div>
     <div class="half">
-      <h3>o nosso (1,26 bilhão de pixels)</h3>
-      <pre><code class="language-cpp" data-trim data-noescape>
+      <h3>o nosso: direto na imagem, na global</h3>
+      <pre style="font-size: 0.5em"><code class="language-cpp" data-trim data-noescape>
 __device__ void count_photon_atomic(
         PixelCount *counts, unsigned long long pixel) {
     atomicAdd(&amp;counts[pixel], 1u);   // direto na global
 }
       </code></pre>
       <ul class="note">
-        <li>1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens: 5 GB não cabem em 100 KB</li>
-        <li>com bilhões de endereços, dois fótons quase nunca disputam o mesmo pixel</li>
+        <li><strong>não cabe</strong>: 1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens (5 GB); a compartilhada tem ~100 KB</li>
+        <li><strong>nem precisa</strong>: o truque evita fila no mesmo endereço; com 1,26 bilhão de pixels, dois fótons quase nunca disputam o mesmo</li>
       </ul>
     </div>
   </div>
   <p class="concept fragment">E as contagens são <strong>inteiras</strong>: somadas em qualquer ordem, dão o mesmo número. Atômicos em ponto flutuante dependem da ordem (guia 5.6.8). É uma das razões de a imagem sair <strong>bit a bit</strong>.</p>
   <p class="source">EP4/engine/gpu/gpu_image.cuh; guia CUDA 2.3.3.8 (histogramas), 5.6.8 (ordem dos atômicos)</p>
   <aside class="notes">
-<div class="cues"><p>guia: histograma na compartilhada, depois atômicos na global</p><p>o nosso: 1,26·10⁹ contagens = 5 GB → direto na global</p><p>bilhões de endereços: quase nunca fila</p><p>contagens inteiras: mesma soma em qualquer ordem → bit a bit</p></div>
-<div class="script"><p>A imagem da estrela é um histograma de fótons: cada fóton soma 1 num pixel. O guia ensina como fazer histogramas: cada bloco conta na sua memória compartilhada, e no fim soma tudo na global com atômicos.</p><p>O nosso histograma tem 1024 ao quadrado pixels, vezes 300 quadros, vezes 4 observadores: 1,26 bilhão de contagens, 5 gigabytes. Não cabe em 100 KB. Então é um atomicAdd por fóton, direto na memória global. Com bilhões de endereços, dois fótons quase nunca disputam o mesmo pixel.</p><p>E o ponto mais bonito: as contagens são inteiras. Somar inteiros em qualquer ordem dá o mesmo número. Com ponto flutuante, o guia avisa, a ordem dos atômicos muda o resultado.</p></div>
-<div class="actions"><p>Clique: a conclusão. Dizer: é uma das razões de a imagem sair bit a bit.</p></div>
+<div class="cues"><p>à esquerda, o truque do guia: NÃO usamos</p><p>o guia: cópia por bloco na compartilhada, soma no fim</p><p>nós: atomicAdd direto no pixel, na global</p><p>não cabe (5 GB × 100 KB) e nem precisa (bilhões de pixels)</p><p>inteiros: qualquer ordem, mesmo número → bit a bit</p></div>
+<div class="script"><p>A imagem é um histograma: cada fóton soma 1 no seu pixel.</p><p>À esquerda, o jeito que o guia ensina para histogramas pequenos, e que nós não usamos. Cada bloco faz uma cópia privada do histograma na memória compartilhada, conta lá dentro, que é rápido, e no fim soma a sua cópia no histograma global, com poucos atômicos. O objetivo é evitar fila: milhares de threads batendo nos mesmos poucos endereços da global.</p><p>À direita, o nosso: um atomicAdd direto no pixel, na memória global. Por que não o truque do guia? Primeiro, não cabe: a imagem tem 1,26 bilhão de contagens, 5 gigabytes, e a memória compartilhada tem uns 100 KB. Segundo, nem precisa: o truque resolve a fila no mesmo endereço, e com mais de um bilhão de pixels, dois fótons quase nunca caem no mesmo pixel ao mesmo tempo.</p><p>E as contagens são inteiras: somadas em qualquer ordem, dão o mesmo número. Atômicos em ponto flutuante dependem da ordem. É uma das razões de a imagem sair bit a bit.</p></div>
+<div class="actions"><p>Apontar à esquerda: "o guia". À direita: "o nosso". Clique: os inteiros.</p></div>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Constante ou global? O guia sugere, nós medimos</h2>
   <p class="hook">↩ a memória</p>
   <svg class="d" viewBox="0 0 1180 230" width="1180">
@@ -1964,7 +2121,7 @@ __device__ void count_photon_atomic(
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Como validamos os geradores: seis níveis</h2>
   <p class="hook">↩ números aleatórios</p>
   <svg class="d" viewBox="0 0 1180 460" width="1180">
@@ -2001,7 +2158,7 @@ __device__ void count_photon_atomic(
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A saída real</h2>
   <pre class="terminal"><code class="nohighlight" data-trim data-noescape>
 <span class="dim">$ engine/build/star_gpu64 --test-rng</span>
@@ -2024,7 +2181,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>O nível 6: fótons diferentes, a mesma estrela</h2>
   <p class="hook">↩ números aleatórios</p>
   <div class="figure"><img src="figures/independent_comparison.png" alt="GPU contra CPU com fótons independentes: imagens, resíduos e histograma"></div>
@@ -2039,7 +2196,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A validação da estrela, de volta à pirâmide</h2>
   <table>
     <thead><tr><th>teste</th><th>resultado</th></tr></thead>
@@ -2061,7 +2218,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>O guia diz, nós medimos</h2>
   <p class="hook">↩ a ocupação</p>
   <div class="columns top">
@@ -2088,7 +2245,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Mais ocupação não é mais rápido (aqui)</h2>
   <p class="hook">↩ a ocupação · compilar</p>
   <div class="figure"><img src="figures/registers_and_occupancy.png" style="max-height: 500px" alt="Ocupação e velocidade em ciclos em função do limite de registradores"></div>
@@ -2099,7 +2256,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Por quê: tirar registradores custa instruções</h2>
   <table class="compact">
     <thead><tr><th>FP64, registradores</th><th>80</th><th>72</th><th>64</th><th>56</th><th>48</th><th>40</th></tr></thead>
@@ -2123,7 +2280,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>FP64 é 16× mais lento que FP32 aqui, não 64×</h2>
   <p class="hook">↩ o hardware · ponto flutuante</p>
   <ul>
@@ -2141,7 +2298,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Na A30, mais ocupação é mais rápido</h2>
   <p class="hook">↩ a ocupação · compilar</p>
   <div class="columns top">
@@ -2173,7 +2330,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Dois eixos de custo: resolução e tamanho</h2>
   <div class="columns top">
     <div class="half figure"><img src="figures/costs_compute.png" alt="Fótons e borrão em função dos quadros e do tamanho"></div>
@@ -2190,7 +2347,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>EP4: para onde vai o tempo</h2>
   <p class="hook">↩ o modelo: o fluxo de execução</p>
   <table>
@@ -2211,7 +2368,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>As fases da execução, em 1 SM e em 36 SMs</h2>
   <p class="hook">↩ o modelo: o fluxo de execução</p>
   <div class="figure"><img src="figures/phases_fp64.png" style="max-height: 410px" alt="Fases de uma execução do EP4, 1 SM e 36 SMs"></div>
@@ -2226,8 +2383,8 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
-  <h2>O teto de Amdahl</h2>
+<section data-chapter="EP4: a estrela">
+  <h2>O teste de Amdahl</h2>
   <p class="hook">↩ a lei de Amdahl</p>
   <div class="figure"><img src="figures/amdahl_ceiling_fp64.png" style="max-height: 500px" alt="O teto de Amdahl do EP4 em FP64"></div>
   <p class="caption">em verde, a mesma fase em ciclos: o <em>clock</em> sai da conta; à direita, o <em>clock</em> durante os fótons</p>
@@ -2238,17 +2395,30 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Quanto maior \(N\), mais perto do ideal</h2>
-  <div class="figure"><img src="figures/costs_large_n.png" style="max-height: 500px" alt="Aceleração da execução inteira em função de N"></div>
-  <p class="source">main.py measure → figures/costs_large_n.png, parts/costs.json (large_n)</p>
+  <p class="hook">↩ a lei de Amdahl</p>
+  <div class="trend">
+    <img src="figures/problem_size.png" alt="A fração paralela p de Amdahl em função de N, nos fótons e na execução inteira" style="width: 640px; max-width: 54%; height: auto">
+    <div style="font-size: 0.92em">
+      <p class="note" style="margin-top: 0">cada ponto: o mesmo \(N\) em <strong>1 SM</strong> e em <strong>36 SMs</strong>; \(S = T_1/T_{36}\) e, de Amdahl, \(p = \dfrac{1 - 1/S}{1 - 1/36}\)</p>
+      <ul>
+        <li><strong>fótons</strong> (azul): só o laço dos fótons; \(p \approx 0{,}999\) em qualquer \(N\)</li>
+        <li class="fragment"><strong>execução inteira</strong> (laranja): o tempo todo; \(p\) sobe de 0,921 a 0,980</li>
+        <li class="fragment">a parte serial (salvar a imagem) é fixa; a paralela cresce com \(N\)</li>
+      </ul>
+      <p class="punch fragment">O mesmo \(p(N)\) do Buffon.</p>
+    </div>
+  </div>
+  <p class="source">main.py measure → figures/problem_size.png (FP32, 1 e 36 SMs, só medidas)</p>
   <aside class="notes">
-<div class="cues"><p>T = N/velocidade + parte serial (ambos medidos)</p><p>medidos sobre a curva (FP32 10¹¹: 21,4× × 22,2×)</p><p>o p(N) do Buffon de novo</p></div>
-<div class="script"><p>E quanto maior N, mais perto do ideal. O modelo é simples: o tempo é N dividido pela velocidade, mais a parte serial, os dois medidos. Os pontos medidos caem na curva: em FP32 com 10 a 11 fótons, 21,4 vezes medido, 22,2 previsto.</p><p>É o mesmo p que cresce com N do Buffon: a parte serial é fixa, a paralela cresce.</p></div>
+<div class="cues"><p>cada ponto: 1 SM e 36 SMs, mesmo N → S → p</p><p>p dos fótons: ~0,999, sempre</p><p>p da execução inteira: 0,921 → 0,980 (2·10¹⁰ → 10¹¹)</p><p>serial fixa, paralela cresce: o p(N) do Buffon</p></div>
+<div class="script"><p>Quanto maior N, mais perto do ideal. Aqui estão só medidas. Cada ponto são duas execuções com o mesmo N, uma em um SM e outra em 36. A razão entre os tempos é a aceleração S, e da lei de Amdahl sai o p: p igual a 1 menos 1 sobre S, dividido por 1 menos 1 sobre 36. Nenhuma das linhas é um SM ou 36: as duas usam o par.</p><p>Em azul, o p calculado só com o tempo do laço dos fótons: 0,999, em qualquer N. Os fótons em si escalam quase perfeito.</p><p>Em laranja, o p com o tempo da execução inteira, que inclui salvar a imagem: o p sobe de 0,921 para 0,980. A parte serial, salvar a imagem, é a mesma; a paralela cresce com N. Então, quanto mais fótons, menor o peso da parte serial.</p><p>É exatamente o p que cresce com N do Buffon.</p></div>
+<div class="actions"><p>Apontar a linha azul, depois a laranja. Um clique por item.</p><p>Se perguntarem por que é o mesmo do Buffon: T(1) = S + N/v₁, com S fixo; então p(N) = 1/(1 + S·v₁/N) → 1. Na estrela S ≈ 5,4 s (salvar a imagem), v₁ ≈ 3,1·10⁸/s: prevê 0,922 e 0,983; medido 0,921 e 0,980.</p></div>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A mesma lei, outra parte serial</h2>
   <p class="hook">↩ a lei de Amdahl</p>
   <table>
@@ -2266,28 +2436,29 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A mesma estrela em 2048²</h2>
   <div class="columns">
     <div class="side figure"><img src="figures/star_2k_60deg.jpg" style="height: 560px" alt="A estrela em 2048², observador a 60°"></div>
-    <div class="main">
-      <ul>
-        <li>\(N = 1{,}56\times10^{13}\) fótons, observador a 60°</li>
-        <li>laptop: 93 min de fótons (\(1{,}1\times10^{10}\)/s), 1 h 43 min no total</li>
-        <li>4 passes: 20 GB de imagem não cabem em 8 GB</li>
-        <li>SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</li>
-        <li>A30: 24 GB, 1 passe, previsto ≈ 30 min (\(8{,}6\times10^{9}\)/s medidos) · <span class="a30">[A30: tempo medido]</span></li>
-      </ul>
+    <div class="main two-gpus">
+      <p class="hook-what">\(N = 1{,}56\times10^{13}\) fótons, <strong>FP32</strong>, 4 observadores · as imagens somam ~20 GB</p>
+      <div class="big-stat">
+        <div><b>1 h 43 min</b><span><strong>laptop</strong>, 8 GB → <strong>4 passes</strong><br>1,1 × 10¹⁰ fótons/s; 93 min de fótons</span></div>
+        <div class="a30-card"><b class="a30">[medido: —]</b><span><strong>A30</strong>, 24 GB → <strong>1 passe</strong><br>0,86 × 10¹⁰ fótons/s (medido na pituna)</span></div>
+      </div>
+      <p class="punch fragment">Em FP32, por fóton, o laptop é mais rápido. Mas a A30 traça os fótons uma vez só: a memória decide quantas vezes traçamos.</p>
+      <p class="hook-more">SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</p>
     </div>
   </div>
   <p class="source">main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0</p>
   <aside class="notes">
-<div class="cues"><p>1,56·10¹³ fótons; 1 h 43 min no laptop</p><p>4 passes (20 GB > 8 GB)</p><p>SNR medida = prevista: 14,0 / 11,7</p><p>A30: 24 GB, 1 passe, ≈ 30 min previstos</p></div>
-<div class="script"><p>A mesma estrela em 2048 por 2048. 15,6 trilhões de fótons: 93 minutos de fótons, uma hora e quarenta e três no total, no laptop.</p><p>Foram 4 passes: 20 GB de imagem não cabem em 8, e cada passe traça os fótons de novo, guardando só alguns observadores.</p><p>A relação sinal-ruído medida bate com a prevista: 14,0 no centro, 11,7 na borda.</p><p>A A30 tem 24 GB: um passe só. Com os 8,6 bilhões de fótons por segundo que medimos nela, a previsão é de meia hora. [A30: se a execução da noite terminou, o tempo medido.]</p></div>
+<div class="cues"><p>laptop: 1 h 43 min, 4 passes (8 GB)</p><p>A30: 1 passe (24 GB); tempo: [medido]</p><p>em FP32, por fóton, o laptop ganha; a A30 traça uma vez só</p><p>a memória decide quantas vezes traçamos</p></div>
+<div class="script"><p>A mesma estrela em 2048 por 2048. 15,6 trilhões de fótons: 93 minutos de fótons, uma hora e quarenta e três no total, no laptop.</p><p>Foram 4 passes: 20 GB de imagem não cabem em 8, e cada passe traça os fótons de novo, guardando só alguns observadores.</p><p>A relação sinal-ruído medida bate com a prevista: 14,0 no centro, 11,7 na borda.</p><p>A A30 tem 24 GB: um passe só. Esta imagem é em FP32, e em FP32, por fóton, ela é mais lenta que o meu laptop: 8,6 bilhões por segundo, contra 11. Mas faz um passe em vez de quatro. A memória decide quantas vezes temos de traçar os fótons.</p><p>[A30: se a execução da noite terminou, dizer o tempo medido; se não, só os passes.]</p></div>
+<div class="actions"><p>Se perguntarem "e em FP64?": a A30 ganharia duas vezes, 7,2× mais rápida por fóton (4,8·10⁹ contra 0,67·10⁹) e 1 passe em vez de 4.</p><p>Clique: a conclusão.</p></div>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Mais fótons, imagem mais limpa: SNR \(\propto \sqrt{N}\)</h2>
   <div class="figure"><video data-autoplay muted loop playsinline width="1100" src="videos/snr_ladder.mp4"></video></div>
   <p class="caption">1024², de \(10^9\) a \(10^{13}\) fótons · SNR na borda de 0,19 a 18,7, medida = prevista (dentro de 1%) · as manchas aparecem a partir de \(10^{10}\)</p>
@@ -2299,7 +2470,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>A A30: Amdahl em 56 SMs</h2>
   <p class="hook">↩ a lei de Amdahl · o hardware</p>
   <div class="columns top">
@@ -2324,7 +2495,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>O laptop e a A30</h2>
   <p class="hook">↩ o hardware</p>
   <table>
@@ -2347,7 +2518,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </aside>
 </section>
 
-<section data-chapter="EP4: a estrela manchada">
+<section data-chapter="EP4: a estrela">
   <h2>Uma comparação justa: a unidade é o SM</h2>
   <p class="hook">↩ o hardware: mais SMs, não SMs maiores</p>
   <ul>
@@ -2369,7 +2540,29 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <p class="promise">O fio de volta, três lições, e como reproduzir cada número desta aula.</p>
   <aside class="notes">
 <div class="cues"><p>Parte 4 de 4, ~5 min</p></div>
-<div class="script"><p>Parte 4: a conclusão. O fio de volta, três lições, e como reproduzir cada número.</p></div>
+<div class="script"><p>Parte 4: a conclusão. Os dois projetos lado a lado, o fio de volta, três lições, e como reproduzir cada número.</p></div>
+</aside>
+</section>
+
+<section>
+  <h2>EP3 e EP4, lado a lado</h2>
+  <table class="compact">
+    <thead><tr><th></th><th>EP3: a agulha de Buffon</th><th>EP4: a estrela</th></tr></thead>
+    <tbody>
+      <tr><td>o resultado</td><td>um número: π</td><td>uma imagem de 5 GB</td></tr>
+      <tr><td>o paralelismo</td><td>threads persistentes, fila de pedaços</td><td>a mesma estrutura</td></tr>
+      <tr><td>cooperar</td><td>soma em registrador, 1 atômico por thread</td><td>1 atômico inteiro por fóton, no pixel</td></tr>
+      <tr><td>os números aleatórios</td><td>cuRAND; pedaço que muda com N</td><td>o nosso Philox = cuRAND; pedaço fixo de 1024</td></tr>
+      <tr><td>a validação</td><td>estatística: π e o erro \(\propto 1/\sqrt{N}\)</td><td>bit a bit, mais \(\chi^2\) com fótons diferentes</td></tr>
+      <tr><td>a parte serial</td><td>criar o contexto CUDA: 0,15 s</td><td>salvar a imagem: ~4,5 s no laptop, 7–13 s na A30</td></tr>
+      <tr><td>todos os SMs vs um</td><td>34,3× (36 SMs)</td><td>36,3× nos fótons; 19,3× na execução inteira</td></tr>
+    </tbody>
+  </table>
+  <p class="source">EP3/buffon.py; EP4: main.py test, measure, compare</p>
+  <aside class="notes">
+<div class="cues"><p>a mesma estrutura, decisões diferentes</p><p>número × imagem → atômico por thread × por fóton</p><p>números aleatórios: estatístico × bit a bit</p><p>parte serial: o contexto × a imagem</p></div>
+<div class="script"><p>Os dois projetos lado a lado. A estrutura é a mesma: threads persistentes e uma fila de pedaços. Mas cada problema pediu decisões diferentes.</p><p>O Buffon produz um número, então cada thread soma em registrador e faz um atômico só. A estrela produz uma imagem, então cada fóton faz um atômico inteiro no seu pixel.</p><p>Os números aleatórios: no Buffon, só a contagem importa, e a validação é estatística. Na estrela, a imagem tem de ser a mesma em qualquer divisão, então o pedaço é fixo e a validação é bit a bit.</p><p>E a parte serial, que limita a aceleração: no Buffon, criar o contexto CUDA; na estrela, salvar a imagem.</p></div>
+<div class="actions"><p>Ler a tabela por linhas, não por colunas.</p></div>
 </aside>
 </section>
 
@@ -2377,7 +2570,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <h2>O fio, de volta</h2>
   <ul>
     <li>pixels independentes (1999) → o kernel → <strong>um fóton por iteração</strong></li>
-    <li>o SM (2006) → blocos inteiros por SM → <strong>a unidade de toda aceleração</strong></li>
+    <li>o SM (2006) → um bloco por SM, threads persistentes → <strong>a unidade de toda aceleração</strong></li>
     <li>FP64 (2008) → unidades separadas → <strong>16× aqui</strong>, <strong>1,8× na A30</strong></li>
     <li>a hierarquia de memória (2010) → <strong>o fóton, a estrela, a imagem</strong></li>
     <li>cooperar custa → atômicos → <strong>uma agulha não espera outra</strong></li>
@@ -2476,8 +2669,8 @@ python main.py compare A B               <span class="dim"># duas máquinas lado
 <script src="lib/reveal/plugin/notes/notes.js"></script>
 <script src="lib/reveal/plugin/highlight/highlight.js"></script>
 <script src="lib/reveal/plugin/math/math.js"></script>
-<script src="deck.js"></script>
-<script src="remote.js"></script>
+<script src="deck.js?v=1795495010"></script>
+<script src="remote.js?v=1795440285"></script>
 <script>
   Reveal.initialize({
     width: 1280,

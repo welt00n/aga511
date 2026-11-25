@@ -21,9 +21,8 @@ Medimos: compilando sem FMA, em FP64 a imagem da estrela é a mesma; em FP32, é
 ## Precisão também é escolher a conta
 • 1 − cos² perto do polo: cancelamento
 • (1 − cos)(1 + cos): mesma conta, até ~400× melhor
-• manchas: corda ao quadrado
 • Monte Carlo perdoa: contagem inteira; cuidado com viés
 E precisão não é só escolher o tipo. É também escolher a conta. Este é o nosso código: para tirar o seno a partir do cosseno, perto do polo o cosseno vai a 1, e 1 menos cosseno ao quadrado subtrai dois números quase iguais, perdendo justamente os bits que importam.
-Escrevendo um menos cosseno vezes um mais cosseno, é a mesma conta, com o mesmo custo, e a diferença pequena fica exata: até umas 400 vezes melhor no pior caso. Nas manchas fiz o mesmo: comparo a corda ao quadrado, em vez de dois cossenos perto de 1.
+Escrevendo um menos cosseno vezes um mais cosseno, é a mesma conta, com o mesmo custo, e a diferença pequena fica exata: até umas 400 vezes melhor no pior caso.
 E a boa notícia: Monte Carlo perdoa muito. Cada fóton é uma conta curta, e a imagem é uma contagem inteira. O que importa é não introduzir viés.
-▶ Clique: destaca a linha. Cliques: cancelamento, conta certa, manchas, conclusão.
+▶ Clique: destaca a linha. Cliques: cancelamento, conta certa, conclusão.

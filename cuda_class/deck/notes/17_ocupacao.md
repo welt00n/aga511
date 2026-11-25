@@ -15,7 +15,7 @@ Mas atenção: isso só ajuda se a espera for latência. Se a unidade já está 
 • laptop FP32: 67 → 72 → 7 por quarto → 28 → 0,58
 • A30 FP64: 102 → 104 → 4 por quarto → 16 de 64 → 0,25
 Quantos warps cabem num SM? Quem decide são os registradores. O SM tem 65 536, mas não é um bolo só: são quatro quartos de 16 384, um para cada escalonador, e cada warp mora inteiro num quarto. Os registradores são dados por warp, em passos de 8 por thread.
-No nosso FP64, 80 registradores por thread: 2 560 por warp. Num quarto cabem 6, nos quatro, 24 warps. Ocupação: 24 de 48, 0,50.
+No EP4 em FP64, no laptop, 80 registradores por thread: 2 560 por warp. Num quarto cabem 6, nos quatro, 24 warps. Ocupação: 24 de 48, 0,50.
 Em FP32, 67 arredonda para 72: 7 por quarto, 28 warps, ocupação 0,58.
 E na A30, o compilador de lá pede 102 registradores, que arredondam para 104: só 4 por quarto, 16 warps de 64. Ocupação 0,25.
 Essa regra dos quatro quartos bate exatamente com o que a API de ocupação escolheu nos quatro casos, laptop e A30, FP64 e FP32. Eu descobri olhando o lançamento da A30, que não fechava com a conta de um bolo só.

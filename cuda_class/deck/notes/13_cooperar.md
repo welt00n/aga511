@@ -36,6 +36,7 @@ E não tem um jeito só de fazer cada um: árvore, somas parciais em cada thread
 Na prática, existem bibliotecas prontas: o CUB tem esses padrões para um warp, um bloco ou a GPU inteira; o Thrust é o equivalente da biblioteca padrão do C++; e em Python tem o cuda.cooperative.
 Nos nossos EPs, usamos o cuRAND no device, o cuda_fp16 no EP3, e o runtime do CUDA. A redução e o histograma, nós escrevemos: cada thread soma em registrador, e um atômico junta. Daqui a pouco, nos projetos, vocês vão ver por quê.
 ▶ Um clique por item.
+
 ## E se houver mais elementos que threads?
 • grid-stride loop: passo = blockDim.x · gridDim.x
 • divisão fixa: o thread k faz k, k + passo, …
@@ -51,7 +52,7 @@ No EP3 e no EP4 a divisão é dinâmica: uma fila. Quem termina antes pega mais.
 • a API escolhe o bloco que cabe inteiro: 24 warps
 • pergunta: bloco 0 escreve uma flag, bloco 1 espera. Funciona?
 O guia é bem claro: todos os threads de um bloco rodam num único SM, os blocos rodam em qualquer ordem, e não há garantia de escalonamento entre eles.
-Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso a API de ocupação escolhe um bloco que caiba inteiro: com 80 registradores cabem 24 warps no SM, e o nosso bloco tem exatamente 24, um por SM. A conta vem na ocupação.
+Por que o bloco vai inteiro? Porque os threads dele podem chamar __syncthreads, e para isso precisam estar todos vivos ao mesmo tempo. Por isso a API de ocupação escolhe um bloco que caiba inteiro: no EP4 em FP64, no laptop, com 80 registradores cabem 24 warps no SM, e o bloco tem exatamente 24, um por SM. A conta vem na ocupação.
 Uma pergunta: o bloco 0 escreve uma flag, e o bloco 1 fica esperando por ela. Funciona?
 ▶ Cliques: inteiro, 24 warps, qualquer ordem. Clique: a pergunta.
 ▶ Resposta: depende da ordem; se o bloco 1 ocupar o lugar e ficar esperando, o 0 nunca entra e a GPU trava. Nos EPs, os blocos só se falam por atômicos que nunca esperam.

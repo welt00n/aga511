@@ -1,5 +1,5 @@
 <section>
-  <h2>EP4: a estrela manchada</h2>
+  <h2>EP4: a estrela</h2>
   <div class="columns">
     <div class="side figure">
       <video data-autoplay muted loop playsinline width="470" src="videos/observers_grid.mp4"></video>
@@ -51,21 +51,63 @@
 <section>
   <h2>Do serial ao paralelo: o esqueleto do Buffon</h2>
   <p class="hook">↩ cooperar: threads persistentes</p>
-  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="|2|3-6|5">
-__device__ void trace_chunk(long long chunk, ...) {
-    curand_init(work.seed, chunk, 0, &amp;rng);           // o mesmo fluxo do pedaço, na CPU e na GPU
-    for (long long photon = first; photon &lt; end; photon++) {
-        long long pixel = trace_photon(&amp;gpu_scene, &amp;rng);  // a física: a mesma função da CPU
-        tally_photon(pixel, image, &amp;tallies);         // atomicAdd num pixel da imagem
+  <pre style="font-size: 0.55em"><code class="language-cpp" data-trim data-noescape data-line-numbers="1-6|8-15|17-25">
+__global__ void trace_photons(...) {                          // ① o kernel: igual ao Buffon
+    if (!is_allowed(sm_id(), ...)) return;                    //    a máscara de SMs
+    ThreadWork done = take_chunks_until_none_left(work, image, ...);
+    add_tallies(counters, done.tallies);                      //    no fim: 4 atômicos (as contagens)
+    add_sm_work(...);                                          //    e quanto este SM fez
+}
+
+__device__ ThreadWork take_chunks_until_none_left(...) {      // ② a fila: igual ao Buffon
+    ThreadWork done = {};
+    long long chunk = atomicAdd(&amp;next_chunk, 1);
+    while (chunk &lt; work.last_chunk) {
+        trace_chunk(chunk, work, image, &amp;done);
+        chunk = atomicAdd(&amp;next_chunk, 1);
     }
+    return done;
+}
+
+__device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço: aqui muda
+    curand_init(work.seed, chunk, 0, &amp;rng);                 //    o fluxo do pedaço (1024 fótons)
+    for (long long photon = first; photon &lt; end; photon++) {
+        long long pixel = trace_photon(&amp;gpu_scene, &amp;rng);  //    a física, __host__ __device__
+        tally_photon(pixel, image, &amp;done-&gt;tallies);         //    +1 no pixel (atômico) e nas contagens
+    }
+    done-&gt;tallies.simulated += end - first;
 }
   </code></pre>
-  <ul>
-    <li>a física é compilada para os dois (<code>__host__ __device__</code>): uma só função, testada uma vez</li>
-    <li>a mesma fila de pedaços, os mesmos threads persistentes do EP3</li>
-    <li>a diferença: o resultado não é um número, é uma <strong>imagem de 5 GB</strong></li>
-  </ul>
-  <aside class="notes">Colocar lado a lado com o EP3: o mesmo esqueleto, só muda o corpo do laço. A diferença importante está na última linha: o "resultado parcial" agora é a imagem inteira, que não cabe em registradores.</aside>
+  <p class="note fragment">① e ② são o Buffon. Só ③ muda: o resultado não é um número, é <strong>uma imagem de 5 GB</strong>, e cada fóton vai para o seu pixel na hora.</p>
+  <p class="source">EP4/engine/gpu/gpu.cu (simplificado: só os argumentos que importam)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>EP4: os números aleatórios, do jeito da estrela</h2>
+  <p class="hook">↩ números aleatórios</p>
+  <div class="columns top">
+    <div class="half">
+      <h3>as decisões</h3>
+      <ul>
+        <li>o <strong>mesmo Philox</strong> na CPU e na GPU: escrevemos o da CPU, conferido contra as respostas conhecidas do Random123 e contra o cuRAND</li>
+        <li class="fragment">o pedaço é <strong>fixo: 1024 fótons</strong>. O pedaço <em>é</em> o fluxo: o fóton k do pedaço c usa sempre os mesmos números</li>
+        <li class="fragment">então não importa quem traça o pedaço, nem quando: qualquer divisão dá <strong>a mesma imagem</strong></li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>as provas (main.py test)</h3>
+      <ul>
+        <li>duas metades = a execução inteira, <strong>bit a bit</strong></li>
+        <li>1 passe = 4 passes, <strong>bit a bit</strong></li>
+        <li>GPU = CPU em FP64, <strong>bit a bit</strong></li>
+        <li>laptop = A30 em FP64, <strong>bit a bit</strong> (main.py compare)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="punch fragment">É isso que deixa medir Amdahl com 1 a 36 SMs: o trabalho muda de lugar, a imagem não muda.</p>
+  <p class="source">EP4/engine/random/rng.cuh, rng_test.cu; run/options.cu (DEFAULT_CHUNK_SIZE 1024); runs/checks: split, passes, gpu-vs-cpu-fp64; runs/compare</p>
+  <aside class="notes"></aside>
 </section>
 
 <section>
@@ -96,10 +138,10 @@ __device__ void trace_chunk(long long chunk, ...) {
 
 <section>
   <h2>A imagem é um histograma de fótons</h2>
-  <p class="hook">↩ cooperar: os atômicos · a memória</p>
+  <p class="hook">↩ atômicos · memória</p>
   <div class="columns top">
     <div class="half">
-      <h3>o jeito do guia (histogramas pequenos)</h3>
+      <h3>o jeito do guia: <span class="host-ink">não usamos</span></h3>
       <svg class="d" viewBox="0 0 540 250" width="540">
         <rect class="device" x="10" y="10" width="150" height="60"/><text class="small mid" x="85" y="45">bloco 0</text>
         <rect class="device" x="190" y="10" width="150" height="60"/><text class="small mid" x="265" y="45">bloco 1</text>
@@ -108,20 +150,20 @@ __device__ void trace_chunk(long long chunk, ...) {
         <line class="line-muted" x1="85" y1="70" x2="85" y2="96" marker-end="url(#arrow-muted)"/><line class="line-muted" x1="265" y1="70" x2="265" y2="96" marker-end="url(#arrow-muted)"/>
         <rect class="host" x="60" y="190" width="230" height="50"/><text class="small mid" x="175" y="220">histograma global</text>
         <path class="line" d="M85 150L150 186M265 150L210 186" marker-end="url(#arrow)"/>
-        <text class="small muted" x="360" y="130">atômicos no SM,</text><text class="small muted" x="360" y="150">poucos na global</text>
+        <text class="small muted" x="360" y="120">cada bloco conta</text><text class="small muted" x="360" y="140">numa cópia na</text><text class="small muted" x="360" y="160">compartilhada; no fim,</text><text class="small muted" x="360" y="180">soma na global</text>
       </svg>
     </div>
     <div class="half">
-      <h3>o nosso (1,26 bilhão de pixels)</h3>
-      <pre><code class="language-cpp" data-trim data-noescape>
+      <h3>o nosso: direto na imagem, na global</h3>
+      <pre style="font-size: 0.5em"><code class="language-cpp" data-trim data-noescape>
 __device__ void count_photon_atomic(
         PixelCount *counts, unsigned long long pixel) {
     atomicAdd(&amp;counts[pixel], 1u);   // direto na global
 }
       </code></pre>
       <ul class="note">
-        <li>1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens: 5 GB não cabem em 100 KB</li>
-        <li>com bilhões de endereços, dois fótons quase nunca disputam o mesmo pixel</li>
+        <li><strong>não cabe</strong>: 1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens (5 GB); a compartilhada tem ~100 KB</li>
+        <li><strong>nem precisa</strong>: o truque evita fila no mesmo endereço; com 1,26 bilhão de pixels, dois fótons quase nunca disputam o mesmo</li>
       </ul>
     </div>
   </div>
@@ -378,7 +420,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </section>
 
 <section>
-  <h2>O teto de Amdahl</h2>
+  <h2>O teste de Amdahl</h2>
   <p class="hook">↩ a lei de Amdahl</p>
   <div class="figure"><img src="figures/amdahl_ceiling_fp64.png" style="max-height: 500px" alt="O teto de Amdahl do EP4 em FP64"></div>
   <p class="caption">em verde, a mesma fase em ciclos: o <em>clock</em> sai da conta; à direita, o <em>clock</em> durante os fótons</p>
@@ -388,9 +430,21 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 
 <section>
   <h2>Quanto maior \(N\), mais perto do ideal</h2>
-  <div class="figure"><img src="figures/costs_large_n.png" style="max-height: 500px" alt="Aceleração da execução inteira em função de N"></div>
-  <p class="source">main.py measure → figures/costs_large_n.png, parts/costs.json (large_n)</p>
-  <aside class="notes">O modelo T(n) = N/velocidade(n) + parte serial, com velocidades e parte serial medidas, prevê a curva; os pontos medidos caem nela (FP32 em 10¹¹: 21,4× medido contra 22,2× previsto). É o p(N) do EP3, de novo: a parte serial é fixa e a paralela cresce.</aside>
+  <p class="hook">↩ a lei de Amdahl</p>
+  <div class="trend">
+    <img src="figures/problem_size.png" alt="A fração paralela p de Amdahl em função de N, nos fótons e na execução inteira" style="width: 640px; max-width: 54%; height: auto">
+    <div style="font-size: 0.92em">
+      <p class="note" style="margin-top: 0">cada ponto: o mesmo \(N\) em <strong>1 SM</strong> e em <strong>36 SMs</strong>; \(S = T_1/T_{36}\) e, de Amdahl, \(p = \dfrac{1 - 1/S}{1 - 1/36}\)</p>
+      <ul>
+        <li><strong>fótons</strong> (azul): só o laço dos fótons; \(p \approx 0{,}999\) em qualquer \(N\)</li>
+        <li class="fragment"><strong>execução inteira</strong> (laranja): o tempo todo; \(p\) sobe de 0,921 a 0,980</li>
+        <li class="fragment">a parte serial (salvar a imagem) é fixa; a paralela cresce com \(N\)</li>
+      </ul>
+      <p class="punch fragment">O mesmo \(p(N)\) do Buffon.</p>
+    </div>
+  </div>
+  <p class="source">main.py measure → figures/problem_size.png (FP32, 1 e 36 SMs, só medidas)</p>
+  <aside class="notes"></aside>
 </section>
 
 <section>
@@ -411,14 +465,14 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <h2>A mesma estrela em 2048²</h2>
   <div class="columns">
     <div class="side figure"><img src="figures/star_2k_60deg.jpg" style="height: 560px" alt="A estrela em 2048², observador a 60°"></div>
-    <div class="main">
-      <ul>
-        <li>\(N = 1{,}56\times10^{13}\) fótons, observador a 60°</li>
-        <li>laptop: 93 min de fótons (\(1{,}1\times10^{10}\)/s), 1 h 43 min no total</li>
-        <li>4 passes: 20 GB de imagem não cabem em 8 GB</li>
-        <li>SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</li>
-        <li>A30: 24 GB, 1 passe, previsto ≈ 30 min (\(8{,}6\times10^{9}\)/s medidos) · <span class="a30">[A30: tempo medido]</span></li>
-      </ul>
+    <div class="main two-gpus">
+      <p class="hook-what">\(N = 1{,}56\times10^{13}\) fótons, <strong>FP32</strong>, 4 observadores · as imagens somam ~20 GB</p>
+      <div class="big-stat">
+        <div><b>1 h 43 min</b><span><strong>laptop</strong>, 8 GB → <strong>4 passes</strong><br>1,1 × 10¹⁰ fótons/s; 93 min de fótons</span></div>
+        <div class="a30-card"><b class="a30">[medido: —]</b><span><strong>A30</strong>, 24 GB → <strong>1 passe</strong><br>0,86 × 10¹⁰ fótons/s (medido na pituna)</span></div>
+      </div>
+      <p class="punch fragment">Em FP32, por fóton, o laptop é mais rápido. Mas a A30 traça os fótons uma vez só: a memória decide quantas vezes traçamos.</p>
+      <p class="hook-more">SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</p>
     </div>
   </div>
   <p class="source">main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0</p>

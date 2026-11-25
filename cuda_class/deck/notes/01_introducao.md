@@ -40,13 +40,16 @@ E reparem no desenho: um computador comum faz o resto da física e manda as posi
 ## Por que tudo virou paralelo
 • Moore 1965: dobra a cada 2 anos
 • Dennard 1974: menor sem esquentar
-• ~2005: linha preta para, azul sobe
+• log: comparar inclinações, não alturas
+• ler de cima: transistores ↑, clock e potência param, núcleos ↑
+• ~2005: 3,7 GHz, e ~4 GHz até hoje; núcleos sobem
 • velocidade = trabalho ao mesmo tempo
 Por que, de repente, todo mundo precisou de paralelismo? Em 1965, Gordon Moore olhou para cinco pontos num gráfico e previu que o número de transistores num chip dobraria a cada ano. Em 1975 ele corrigiu para cada dois anos. E acertou por cinquenta anos. O nome "lei de Moore", aliás, foi dado por outro, o Carver Mead.
 Mas o que fazia os programas ficarem mais rápidos sozinhos era outra lei, a de Dennard, da IBM, de 1974: transistores menores gastam proporcionalmente menos energia. Dava para subir o clock sem o chip esquentar mais.
-Por volta de 2005 isso acabou: a corrente de fuga não encolhe junto, e os chips ficaram quentes demais. A Intel cancelou um processador inteiro em 2004 por isso. O clock parou de subir, e o que cresceu foi o número de núcleos.
+Por volta de 2005 isso acabou: a corrente de fuga não encolhe junto, e os chips ficaram quentes demais. A Intel cancelou um processador inteiro em 2004 por isso. O clock parou de subir: chegou a uns 3,7 GHz em 2005, e até hoje os processadores ficam perto de 4 GHz. O que cresceu foi o número de núcleos.
+Cada série tem a sua unidade, entre colchetes, e o eixo é logarítmico: não comparem alturas, comparem inclinações. Uma linha reta subindo é crescimento exponencial; uma linha deitada é estagnação. Leiam o gráfico de cima para baixo. Os transistores, em azul-escuro, continuam subindo: isso é Moore. O clock, em preto, sobe até uns 3,7 GHz em 2005 e para. Por quê? A potência, em laranja, parou junto, perto de 100 watts: mais rápido, o chip esquenta mais do que dá para resfriar. Sem clock mais rápido, um núcleo, em verde, quase para de melhorar. Então, o que fazer com os transistores que continuam chegando? Mais núcleos, em azul-claro, que sobem depois de 2005. E a GPU é esse caminho levado ao extremo: milhares de núcleos simples.
 Desde então, a única forma de ficar mais rápido é fazer mais trabalho ao mesmo tempo. E é aí que a GPU entra.
-▶ No gráfico: a linha preta é o clock, a azul é o número de núcleos. Apontar o joelho em 2005.
+▶ No gráfico: azul-escuro (transistores) sobe sempre; preto (clock) e laranja (potência) param na faixa azul; azul-claro (núcleos) sobe. Apontar a linha de 2005.
 ▶ Um clique por item.
 
 ## Ciência e indústria, juntas
@@ -92,10 +95,10 @@ Guardem o SM: ele é a unidade desta aula inteira. Nos dois projetos, comparo um
 
 ## 2008–2010
 • FP64 (2008), ECC e caches (Fermi, 2010)
-• FP32: 24 bits; FP64: 53 bits
+• mantissa = os dígitos: FP32 ≈ 7, FP64 ≈ 16
 • unidades FP64 separadas: 2 no laptop, 32 na A30
 A ciência pediu duas coisas: precisão dupla, o FP64, que chegou em 2008, e memória confiável e com cache, que veio com a arquitetura Fermi, em 2010.
-FP32 tem 24 bits de mantissa, FP64 tem 53. E as unidades de FP64 são separadas das de FP32: quantas cada chip tem depende de para quem ele é vendido. O nosso laptop tem 2 por SM. A A30 do IAG tem 32. Isso vai voltar no fim, na comparação entre as duas.
+A mantissa são os dígitos significativos do número, como o 6,674 em 6,674 × 10⁻¹¹. FP32 tem 24 bits de mantissa, uns 7 dígitos decimais; FP64 tem 53, uns 16. É por isso que o Buffon em FP32 trava na sexta casa do π. E as unidades de FP64 são separadas das de FP32: quantas cada chip tem depende de para quem ele é vendido. O nosso laptop tem 2 por SM. A A30 do IAG tem 32. Isso vai voltar no fim, na comparação entre as duas.
 ▶ Clique: o conceito. Quadro: precisão; hierarquia de memória.
 
 ## 2012–2017
@@ -135,10 +138,8 @@ O CUDA fez 20 anos semana passada, na conferência de supercomputação. O model
 ## De extensão do C a ecossistema
 • linguagens, bibliotecas, ferramentas, aplicações
 • nós usamos: cuRAND, Nsight Systems
-• OpenACC: outro grupo
 CUDA não é só uma extensão do C. É um ecossistema: linguagens, de C++ a Python; bibliotecas, como cuBLAS e cuFFT; ferramentas de perfil; e aplicações. É isso que faz uma plataforma durar vinte anos.
 Em negrito está o que eu usei: o cuRAND, o gerador de números aleatórios dos dois EPs, e o Nsight Systems, com que medi o EP3.
-E OpenACC, o jeito de chegar à GPU por diretivas, é o tema de outro grupo da turma.
 ▶ Clique: o conceito.
 
 ## A GPU mais nova tem nome de astrônoma
@@ -155,11 +156,15 @@ E hoje vocês vão ver como se programa uma dessas. Antes, vejam onde a gente va
 
 ## 3,9 trilhões de fótons em 6 minutos
 • deixar o vídeo rodar (10 s)
-• 3,9·10¹² fótons, 7 observadores, 1024²
-• 6 min em 36 SMs; 3,5 h em 1 SM
-• 2048²: 1 h 43 min no laptop; A30 ≈ 30 min previstos
+• 3,9·10¹² fótons: quanto tempo?
+• 1 SM 3,5 h → 36 SMs 6 min
+• EP2 na CPU: 10¹⁰ fótons, 26 min; GPU: 2,2·10¹⁰ em 2,5 s
+• 2048²: laptop 1 h 43 (4 passes); A30 1 passe
 Antes de continuar, quero mostrar onde a gente vai chegar.
-Isto é uma estrela com manchas, girando, vista por sete observadores, dos dois hemisférios. A imagem é 1024 por 1024, com 300 quadros por rotação.
-São 3,9 trilhões de fótons, o que dá uma relação sinal-ruído de 10. Nos 36 SMs do meu laptop: seis minutos. Num SM só: três horas e meia. E a mesma estrela em 2048 por 2048: uma hora e quarenta e três minutos no laptop. Na A30 do IAG, a previsão é de meia hora. [A30: se a execução da noite terminou, dizer o tempo medido.]
+Isto é uma estrela com manchas, girando, vista por sete observadores, dos dois hemisférios. A imagem é 1024 por 1024, com 300 quadros por rotação, e uma relação sinal-ruído de 10.
+São 3,9 trilhões de fótons. Quanto tempo isso leva? Num SM da GPU, três horas e meia. Nos 36 SMs do meu laptop, seis minutos.
+Para comparar com o que vocês fizeram: no EP2, na CPU, uma imagem de 200 por 200 com dez bilhões de fótons levou 26 minutos. Na GPU, uma imagem de 256 por 256 com vinte e dois bilhões de fótons levou dois segundos e meio.
+E a mesma estrela em 2048 por 2048, com quatro observadores: uma hora e quarenta e três minutos no laptop. As imagens somam uns 20 GB e a GPU tem 8, então o programa traça os fótons quatro vezes, guardando um observador por vez: são quatro passes. A A30, com 24 GB, faz um passe só. [A30: se a execução da noite terminou, dizer o tempo medido; se não, pular.]
 ▶ Deixar o vídeo rodar uma volta em silêncio antes de falar.
-▶ Clique: "Como?". Dizer: a resposta é a aula; voltamos aqui no EP4.
+▶ Ler as duas caixas: horas, minutos.
+▶ Fechar: "como isso é possível é o resto da aula; voltamos aqui no EP4."

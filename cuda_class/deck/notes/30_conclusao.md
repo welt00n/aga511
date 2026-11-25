@@ -1,6 +1,17 @@
 ## divisor
 • Parte 4 de 4, ~5 min
-Parte 4: a conclusão. O fio de volta, três lições, e como reproduzir cada número.
+Parte 4: a conclusão. Os dois projetos lado a lado, o fio de volta, três lições, e como reproduzir cada número.
+
+## EP3 e EP4, lado a lado
+• a mesma estrutura, decisões diferentes
+• número × imagem → atômico por thread × por fóton
+• números aleatórios: estatístico × bit a bit
+• parte serial: o contexto × a imagem
+Os dois projetos lado a lado. A estrutura é a mesma: threads persistentes e uma fila de pedaços. Mas cada problema pediu decisões diferentes.
+O Buffon produz um número, então cada thread soma em registrador e faz um atômico só. A estrela produz uma imagem, então cada fóton faz um atômico inteiro no seu pixel.
+Os números aleatórios: no Buffon, só a contagem importa, e a validação é estatística. Na estrela, a imagem tem de ser a mesma em qualquer divisão, então o pedaço é fixo e a validação é bit a bit.
+E a parte serial, que limita a aceleração: no Buffon, criar o contexto CUDA; na estrela, salvar a imagem.
+▶ Ler a tabela por linhas, não por colunas.
 
 ## O fio, de volta
 • a tabela do começo, atravessada
@@ -28,6 +39,7 @@ As bibliotecas: CUB, Thrust, cuBLAS, cuFFT. Nós escrevemos à mão, porque o ob
 E uma tendência: programar por blocos de dados, os tiles. O programa diz o que fazer com cada bloco de dados, e o compilador decide os threads. O Triton, da OpenAI, que é o padrão do PyTorch, e o cuTile, da NVIDIA, que está chegando.
 Mas por baixo de tudo isso continua o modelo de 2006: thread, warp, bloco, grid, SM. Que é o que vimos hoje.
 ▶ Um clique por item.
+
 ## Cada número desta aula sai de um comando
 • engine (C++/CUDA) = o projeto
 • orquestrador (Python) = como é apresentado e analisado

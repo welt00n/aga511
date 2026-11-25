@@ -92,7 +92,17 @@
 <p>Mas mais transistores não bastam: o que fazia os programas antigos ficarem mais rápidos sozinhos era a <strong>escala de Dennard</strong> (Robert Dennard, IBM, 1974): ao encolher o transistor, a tensão e a corrente caem junto, e a potência por área fica constante. Então dava para subir o clock a cada geração sem o chip esquentar mais.</p>
 <p>Por volta de 2005 isso quebrou: abaixo de certo tamanho a tensão não pode mais cair (a corrente de fuga cresce), e os chips passaram a esquentar demais. A Intel cancelou o processador Tejas em 2004. O clock parou na casa dos 3–4 GHz, e o que passou a crescer foi o número de núcleos. Desde então, ficar mais rápido significa fazer mais coisas ao mesmo tempo, e o software tem de ser escrito para isso.</p>
 <h3>Números para lembrar</h3>
-<ul class="numbers"><li>Moore 1965 (5 pontos; dobra por ano → a cada 2 anos em 1975)</li><li>Dennard 1974</li><li>~2005: o clock para</li></ul>
+<h3>Como ler o gráfico (de cima para baixo)</h3>
+<ul class="numbers">
+<li><strong>transistores</strong> (azul-escuro): quantas chavinhas cabem num chip. Sobe sempre: é a lei de Moore.</li>
+<li><strong>clock</strong> (preto): quantos passos por segundo cada núcleo dá. Sobe até ~3,7 GHz em 2005 e fica em ~4 GHz desde então.</li>
+<li><strong>potência</strong> (laranja): quantos watts o chip queima, ou seja, calor. Para perto de 100 W, o limite do que se resfria com ar. É <em>por isso</em> que o clock parou.</li>
+<li><strong>desempenho de um núcleo</strong> (verde): quão rápido um núcleo roda um programa comum. Sobe forte até 2005, depois devagar (só com projeto mais esperto).</li>
+<li><strong>núcleos</strong> (azul-claro): fica em 1 até 2005, depois 2, 4, 8… 64. Os transistores novos viram mais núcleos.</li>
+</ul>
+<p>Por que a potência limita o clock: cada passo do clock carrega e descarrega bilhões de transistores, e isso gasta energia; mais passos por segundo, mais watts. Até 2005, cada geração menor usava tensão menor e o calor não crescia. Depois, a tensão não pôde mais cair (a corrente vaza em transistores tão pequenos). Analogia: um cozinheiro não pica mais rápido sem se machucar, então você contrata mais cozinheiros.</p>
+<h3>Números para lembrar</h3>
+<ul class="numbers"><li>Moore 1965 (5 pontos; dobra por ano → a cada 2 anos em 1975)</li><li>Dennard 1974</li><li>~2005: o clock para em ~3,7 GHz (hoje ~4 GHz)</li></ul>
 <h3>Passagem</h3>
 <p class="bridge">"Mais velocidade só vem de mais trabalho ao mesmo tempo. Vamos juntar tudo num mapa: ciência e indústria."</p>
 <h3>Se perguntarem</h3>

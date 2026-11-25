@@ -9,14 +9,27 @@ E três marcas nas funções: __global__ é o kernel, roda na GPU e é chamado p
 
 ## Um kernel mínimo
 • soma de vetores: o exemplo do guia
-• i = blockIdx.x · blockDim.x + threadIdx.x
-• if (i < n): o último bloco passa do fim
+• i = blockIdx.x · blockDim.x + threadIdx.x: "quem sou eu"
+• if (i < n): threads além do fim não fazem nada
 • desenho: bloco 2, thread 5 → i = 21
-O primeiro exemplo de todo curso de CUDA, e do guia: somar dois vetores. Cada thread executa exatamente o mesmo código. A única coisa que muda é o índice: blockIdx vezes blockDim mais threadIdx, que é "quem sou eu". O guia chama essa conta de muito comum, e é verdade: está em quase todo kernel.
-O if existe porque o último bloco pode passar do fim do vetor.
-No desenho, com blocos de 8 threads: o thread pintado é o 5 do bloco 2, então ele calcula o elemento 2 vezes 8 mais 5, o 21.
-▶ Clique: destaca o índice. Clique: o lançamento.
-▶ Perguntar: "com n = 1000 e blocos de 256, quantos blocos?" (4)
+O primeiro exemplo de todo curso de CUDA, e do guia: somar dois vetores. Cada thread executa exatamente o mesmo código. A única coisa que muda é o índice.
+Como um thread sabe quem é? O CUDA dá a cada thread três números prontos: blockIdx, o número do seu bloco; blockDim, quantos threads tem um bloco; e threadIdx, a sua posição dentro do bloco. O índice global é blockIdx vezes blockDim mais threadIdx. O guia chama essa conta de muito comum, e está em quase todo kernel.
+No desenho, com blocos de 8 threads: o thread pintado é o 5 do bloco 2, então ele cuida do elemento 2 vezes 8 mais 5, o 21.
+E o if: como os blocos têm tamanho fixo, quase sempre sobram threads depois do último elemento. Eles calculam um i maior que n e não fazem nada.
+Embaixo, o lançamento: 256 threads por bloco, e o número de blocos arredondado para cima. Por que essa conta? Próximo slide.
+▶ Clique: o índice. Clique: o if. Clique: o lançamento.
+
+## Quantos blocos? Arredondar para cima
+• n = 1000, blocos de 256
+• 1000 / 256 = 3 (divisão inteira) → 768 threads: faltam 232
+• (1000 + 255) / 256 = 4 → 1024: sobram 24, param no if
+• pronto: cuda::ceil_div(n, threads)
+Um exemplo: mil elementos, blocos de 256 threads. Quantos blocos?
+Se eu fizer mil dividido por 256 em inteiros, dá 3: 3 blocos, 768 threads. Faltariam 232 elementos sem ninguém para calcular. Errado.
+O que eu quero é arredondar para cima: 4 blocos, 1024 threads. A conta que faz isso com inteiros é somar 255 antes de dividir: 1255 dividido por 256 dá 4. Sobram 24 threads, do 1000 ao 1023, e é para eles que existe o if do kernel.
+E não precisa lembrar o truque: a biblioteca do CUDA tem isso pronto, cuda::ceil_div, do cabeçalho cuda/cmath. O guia usa as duas formas.
+▶ Apontar: a barra laranja (os 1000 elementos), os 4 blocos azuis, a sobra cinza depois da linha.
+▶ Clique: cuda::ceil_div.
 
 ## O programa inteiro: o lado do host
 • 5 passos: reservar, copiar, lançar, copiar de volta, liberar
@@ -29,10 +42,10 @@ O EP4 tem exatamente esse esqueleto, com uma verificação de erro em volta de c
 
 ## Thread, warp, bloco, grid, e os SMs
 • thread → warp (32) → bloco (≤ 1024) → grid → SMs
-• o nosso FP64: blocos de 768 threads, 36 blocos, 1 por SM
+• o EP4 em FP64, no laptop: blocos de 768 threads, 36 blocos, 1 por SM
 • pergunta: 768 threads = quantos warps? (24)
 A hierarquia, de baixo para cima. O thread executa o kernel uma vez. O warp são 32 threads que andam juntos, executando a mesma instrução. O bloco é um grupo de até 1024 threads que podem cooperar, e vai inteiro para um SM. E o grid são todos os blocos de um lançamento, que se distribuem pelos SMs.
-O nosso caso em FP64: blocos de 768 threads, 36 blocos, um em cada SM.
+O caso do EP4, em FP64, no laptop: blocos de 768 threads, 36 blocos, um em cada SM.
 Pergunta: um bloco de 768 threads tem quantos warps?
 ▶ Um clique por nível: warp, bloco, grid, SMs.
 ▶ Clique: a pergunta. Resposta: 24.
@@ -53,8 +66,8 @@ Pergunta: onde vocês esperariam que a parte serial de um programa de GPU se esc
 • o mesmo estilo do MPI: lá processos, aqui threads
 • SPMD = como escrevemos
 Antes de falar de como a GPU executa, quero separar duas ideias que costumam se misturar.
-A primeira é SPMD: Single Program, Multiple Data, um programa, muitos dados. O nosso kernel, trace_photons, está escrito para um thread só: pega um pedaço da fila, traça os fótons dele, soma os resultados. E ele é lançado como 27 648 instâncias, cada uma com os seus pedaços e o seu caminho pelo código.
-É o mesmo estilo de um programa MPI, que é o tema de outro grupo: lá, o mesmo programa roda em vários processos, cada um com o seu rank; aqui, em vários threads, cada um com o seu índice. O termo é dos anos 80, da IBM.
+A primeira é SPMD: Single Program, Multiple Data, um programa, muitos dados. O nosso kernel, trace_photons, está escrito para um thread só: pega um pedaço da fila, traça os fótons dele, e no fim soma as suas contagens, as tallies: quantos fótons simulou, quantos caíram numa mancha, quantos não chegaram a nenhum observador, quantos viraram pixel. Uma vez só, com um atômico cada. E ele é lançado como 27 648 instâncias, cada uma com os seus pedaços e o seu caminho pelo código.
+É o mesmo estilo de um programa MPI: lá, o mesmo programa roda em vários processos, cada um com o seu rank; aqui, em vários threads, cada um com o seu índice. O termo é dos anos 80, da IBM.
 SPMD é o modelo de programação: diz como pensamos e escrevemos. Não diz nada sobre como o hardware executa.
 ▶ Clique: a conclusão. Dizer: e agora, como a GPU executa isso?
 

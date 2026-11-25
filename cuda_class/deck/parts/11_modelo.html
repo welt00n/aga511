@@ -21,13 +21,15 @@
 
 <section>
   <h2>Um kernel mínimo, e o índice de cada thread</h2>
-  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="1-4|2|6">
+  <pre><code class="language-cpp" data-trim data-noescape data-line-numbers="1-4|2|3|6-8">
 __global__ void soma(const float *a, const float *b, float *c, int n) {
-    int i = blockIdx.x * blockDim.x + threadIdx.x;   // quem sou eu?
-    if (i &lt; n) c[i] = a[i] + b[i];
+    int i = blockIdx.x * blockDim.x + threadIdx.x;   // quem sou eu? (o meu elemento)
+    if (i &lt; n) c[i] = a[i] + b[i];                   // os threads além de n não fazem nada
 }
 
-soma&lt;&lt;&lt;(n + 255) / 256, 256&gt;&gt;&gt;(a, b, c, n);           // blocos de 256 threads
+int threads = 256;                                   // threads por bloco
+int blocks  = (n + threads - 1) / threads;           // blocos: arredondar para cima
+soma&lt;&lt;&lt;blocks, threads&gt;&gt;&gt;(a, b, c, n);
   </code></pre>
   <svg class="d" viewBox="0 0 1180 190" width="1100">
     <text class="small muted" x="40" y="22">blockIdx.x = 0</text><text class="small muted" x="400" y="22">blockIdx.x = 1</text><text class="small muted" x="760" y="22">blockIdx.x = 2</text>
@@ -45,6 +47,38 @@ soma&lt;&lt;&lt;(n + 255) / 256, 256&gt;&gt;&gt;(a, b, c, n);           // bloco
     <text class="mid" x="590" y="150">no desenho blockDim.x = 8: o thread pintado calcula i = 2 · 8 + 5 = <tspan class="bold">21</tspan></text>
   </svg>
   <aside class="notes">Cada thread executa o MESMO código; só o índice muda. O if (i &lt; n) existe porque o último bloco pode passar do fim. Esta é a forma de todo kernel: "quem sou eu, qual é o meu pedaço".</aside>
+</section>
+
+<section>
+  <h2>Quantos blocos? Arredondar para cima</h2>
+  <svg class="d" viewBox="0 0 1180 200" width="1180">
+    <text class="small bold" x="40" y="24">os dados: n = 1000 elementos</text>
+    <rect class="host" x="40" y="34" width="977" height="36" rx="3"/>
+    <rect class="device" x="40" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="162" y="124">bloco 0: 256 threads</text>
+    <rect class="device" x="290" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="412" y="124">bloco 1: 256 threads</text>
+    <rect class="device" x="540" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="662" y="124">bloco 2: 256 threads</text>
+    <rect class="device" x="790" y="96" width="244" height="44" rx="3"/>
+    <text class="small mid" x="912" y="124">bloco 3: 256 threads</text>
+    <rect class="gray-solid" x="1017" y="96" width="23" height="44"/>
+    <line class="line" x1="1017" y1="28" x2="1017" y2="150"/>
+    <text class="small end" x="1040" y="172">fim dos dados (i = 999) · os 24 threads cinza (i = 1000…1023) param no if</text>
+    </svg>
+  <div class="columns top">
+    <div class="half">
+      <p class="formula" style="font-size: 0.8em">\(\lfloor 1000 / 256 \rfloor = 3\) blocos: <strong>falta</strong><br>\(\lfloor (1000 + 255) / 256 \rfloor = 4\) blocos: <strong>sobra 24</strong></p>
+    </div>
+    <div class="half fragment">
+      <pre><code class="language-cpp" data-trim data-noescape>
+#include &lt;cuda/cmath&gt;
+int blocks = cuda::ceil_div(n, threads);
+      </code></pre>
+    </div>
+  </div>
+  <p class="source">guia CUDA, o exemplo da soma de vetores: (n + threads − 1) / threads ou cuda::ceil_div (libcu++, &lt;cuda/cmath&gt;)</p>
+  <aside class="notes"></aside>
 </section>
 
 <section>
@@ -156,7 +190,7 @@ cudaFree(a); cudaFree(b); cudaFree(c);                   // liberar
     <text class="bold" x="760" y="60">Single Program, Multiple Data</text>
     <text class="small" x="760" y="94">cada instância tem os seus dados</text>
     <text class="small" x="760" y="120">e o seu caminho pelo código</text>
-    <text class="small" x="760" y="160">o mesmo estilo do MPI (outro grupo):</text>
+    <text class="small" x="760" y="160">o mesmo estilo do MPI:</text>
     <text class="small" x="760" y="186">lá, processos; aqui, threads</text>
     <text class="small muted" x="760" y="226">o termo é de F. Darema (IBM, 1984)</text>
   </svg>

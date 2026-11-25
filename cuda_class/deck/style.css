@@ -283,3 +283,37 @@
 .reveal section.on-photo h2, .reveal section.on-photo p, .reveal section.on-photo li { text-shadow: 0 0 12px #fff, 0 0 4px #fff; }
 .photo-side.right > figure { order: 2; flex-basis: 40%; }
 .photo-side.right > figure img { max-height: 400px; }
+.trend { display: flex; gap: 26px; align-items: center; }
+.trend img { flex: 0 0 66%; width: 66%; border-radius: 8px; }
+.trend > div { flex: 1; font-size: 0.78em; }
+.trend > div p { margin: 0 0 0.6em; }
+
+/* the title slide */
+.reveal section.title-hero h1 { color: #fff; font-size: 2.6em; margin-top: 2.2em; text-shadow: 0 2px 18px rgba(0,0,0,0.6); }
+.reveal section.title-hero .subtitle { color: #e3eefb; font-size: 1.15em; text-shadow: 0 1px 10px rgba(0,0,0,0.7); }
+.reveal section.title-hero .byline { color: #d6d6d6; font-size: 0.7em; margin-top: 2.5em; text-shadow: 0 1px 8px rgba(0,0,0,0.8); }
+.reveal section.title-hero .byline b { color: #fff; font-size: 1.25em; }
+.reveal section.title-hero h1, .reveal section.title-hero p { max-width: 58%; }
+.reveal section.title-hero h1 { max-width: 75%; font-size: 2.3em; }
+.hook-facts .hook-what { font-size: 0.9em; margin-bottom: 0.5em; }
+.hook-facts .hook-what span { font-size: 0.7em; color: var(--muted); }
+.hook-facts .big-stat b { font-size: 2em; }
+.hook-facts .big-stat .win { background: var(--device-fill); }
+.hook-facts .big-stat .win b { color: var(--device); }
+.hook-facts .hook-more { font-size: 0.65em; color: var(--muted); margin-top: 0.6em; }
+.hook-facts .big-stat span { font-size: 0.85em; }
+.hook-facts .hook-what span { font-size: 0.85em; }
+.hook-facts .hook-more { font-size: 0.8em; }
+.big-stat .a30-card { background: var(--host-fill); border: 2px dashed var(--a30); }
+.big-stat .a30-card b { color: var(--a30); }
+.two-gpus .hook-what { font-size: 0.8em; }
+.two-gpus .big-stat b { font-size: 1.9em; }
+.two-gpus .big-stat span { font-size: 0.72em; line-height: 1.35; display: block; margin-top: 0.3em; }
+.two-gpus .hook-more { font-size: 0.65em; color: var(--muted); margin-top: 0.6em; }
+.hook-facts .hook-n { font-size: 0.95em; margin: 0.3em 0; }
+.hook-facts .hook-n b { font-size: 1.6em; color: var(--accent); }
+.hook-facts .ladder { gap: 12px; }
+.hook-facts .ladder > div { padding: 10px 12px; }
+.hook-facts .ladder b { font-size: 1.35em; white-space: nowrap; }
+.hook-facts .ladder span { font-size: 0.7em; }
+.two-gpus .big-stat b { font-size: 1.55em; white-space: nowrap; }

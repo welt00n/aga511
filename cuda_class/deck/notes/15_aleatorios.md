@@ -33,14 +33,15 @@ Uma rodada do Philox, para quem gosta de ver por dentro. As palavras x e z são 
 São dez rodadas, e entre elas a chave soma constantes fixas. É tudo aritmética inteira exata. Por isso a CPU e a GPU dão exatamente os mesmos bits.
 
 ## Um fluxo por pedaço de 1024 fótons
-• chave = semente; contador = (pedaço, posição)
+• chave = semente; contador = (pedaço, posição), 128 bits
 • ~6 000 números por pedaço, cabem 2⁶⁶
 • curand_init(seed, chunk, 0) = philox_init(seed, chunk, 0)
 • o pedaço escolhe os números, não o thread
-Como uso isso. A chave é a semente. O contador tem duas metades: o número do pedaço, 64 bits, e a posição dentro do pedaço, outros 64. Um pedaço de 1024 fótons usa uns 6 mil números, e cabem 2 a 66: os fluxos de dois pedaços nunca se encontram.
-Na GPU, curand_init com a semente e o pedaço; na CPU, a nossa philox_init com os mesmos argumentos. É a mesma coisa.
+Como uso isso. A chave é a semente. O contador tem 128 bits, em duas metades: o número do pedaço, 64 bits, e a posição dentro do pedaço, outros 64. Cada valor do contador dá quatro números de uma vez. Um pedaço de 1024 fótons usa uns 6 mil números, e cabem 2 a 66: os fluxos de dois pedaços nunca se encontram.
+Na GPU, curand_init com a semente, o pedaço e a posição inicial, zero: cada pedaço começa no início do seu fluxo. Depois, cada número sorteado avança a posição sozinho. Na CPU, a nossa philox_init com os mesmos argumentos. É a mesma coisa.
 E esta é a decisão central do EP4: quem escolhe os números é o pedaço, não o thread. Então quem traça um pedaço, que SM, que thread, CPU ou GPU, não muda a imagem.
 ▶ Clique: a conclusão. Dizer: guardem isso; é o que torna a estrela bit a bit.
+▶ Se perguntarem como o cuRAND guarda: o contador são 4 palavras de 32 bits (x, y, z, w); o pedaço vai em z e w, a posição em x e y.
 
 ## Os números viram uniformes
 • u = x · 2⁻³² + meio passo: nunca 0, pode ser 1

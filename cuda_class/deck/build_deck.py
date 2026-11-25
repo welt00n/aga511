@@ -24,7 +24,7 @@ CHAPTERS = {
     "14_ponto_flutuante": ("2. Fundamentos", "ponto flutuante"),
     "15_aleatorios": ("2. Fundamentos", "números aleatórios"), "16_memoria": ("2. Fundamentos", "a memória"),
     "17_ocupacao": ("2. Fundamentos", "a ocupação"), "18_amdahl": ("2. Fundamentos", "a lei de Amdahl"),
-    "20_ep3": ("3. Projetos", "EP3: a agulha de Buffon"), "21_ep4": ("3. Projetos", "EP4: a estrela manchada"),
+    "20_ep3": ("3. Projetos", "EP3: a agulha de Buffon"), "21_ep4": ("3. Projetos", "EP4: a estrela"),
     "30_conclusao": ("4. Conclusão", ""),
 }
 
@@ -56,7 +56,8 @@ def slide_title(section):
     for pattern in (r"<h2>(.*?)</h2>", r"<h1>(.*?)</h1>", r'class="statement"[^>]*>(.*?)<small'):
         found = re.search(pattern, section, re.S)
         if found:
-            return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", found.group(1))).strip()
+            text = re.sub(r"<br\s*/?>", " ", found.group(1))
+            return re.sub(r"\s+", " ", re.sub(r"<[^>]+>", "", text)).strip()
     return ""
 
 
@@ -160,6 +161,16 @@ def write_roteiro(parts_with_slides):
         file.write(html)
 
 
+VERSIONED = ("style.css", "deck.js", "remote.js", "figures/intro/trend.png")
+
+
+def with_versions(html):
+    for name in VERSIONED:
+        version = int(os.path.getmtime(os.path.join(DECK, name)))
+        html = html.replace(f'"{name}"', f'"{name}?v={version}"')
+    return html
+
+
 def build():
     parts = sorted(glob.glob(os.path.join(PARTS, "[0-9]*.html")))
     missing, body, parts_with_slides = [], [], []
@@ -170,6 +181,7 @@ def build():
         body.append(f"<!-- ================================ {name} -->\n"
                     + "\n\n".join(with_chapter(with_notes(section, kinds), name) for section, kinds in slides))
     html = read(os.path.join(PARTS, "_top.html")) + "\n".join(body) + read(os.path.join(PARTS, "_bottom.html"))
+    html = with_versions(html)
     with open(os.path.join(DECK, "aula.html"), "w", encoding="utf-8") as file:
         file.write(html)
     write_roteiro(parts_with_slides)

@@ -14,7 +14,7 @@ EP3=$ROOT/EP3/runs/2026-11-08_20-36-22-gpu-fp64
 FFMPEG=${FFMPEG:-$HOME/miniconda3/envs/aga511/bin/ffmpeg}
 ONE_ROTATION=300
 mkdir -p figures videos
-for name in amdahl_ceiling_fp64 costs_large_n registers_and_occupancy phases_fp64 costs_compute costs_memory; do
+for name in amdahl_ceiling_fp64 costs_large_n registers_and_occupancy phases_fp64 costs_compute costs_memory problem_size; do
     cp $MEASURE/figures/$name.png figures/
 done
 for name in amdahl_ceiling_fp64 registers_and_occupancy phases_fp64; do

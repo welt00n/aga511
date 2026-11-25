@@ -10,3 +10,28 @@
   <p class="formula">\(S(n) = \dfrac{T(1)}{T(n)} = \dfrac{1}{s + p/n}\qquad\text{teto: } \dfrac{1}{s}\)</p>
   <aside class="notes">A turma já conhece Amdahl. O que muda aqui: n são SMs (o EP3 e o EP4 conseguem rodar em 1, 2, … 36 SMs), e a pergunta é: o que é a parte serial de um programa de GPU?</aside>
 </section>
+
+<section>
+  <h2>Escala forte e escala fraca: Amdahl e Gustafson</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>escala forte (Amdahl, 1967)</h3>
+      <ul>
+        <li>o <strong>mesmo</strong> \(N\), mais SMs</li>
+        <li>\(S(n) = \dfrac{1}{s + p/n}\): o teto é \(1/s\)</li>
+        <li>pergunta: quanto mais rápido fica <em>este</em> problema?</li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>escala fraca (Gustafson, 1988)</h3>
+      <ul>
+        <li>\(N\) <strong>cresce com</strong> \(n\): cada SM com o mesmo trabalho</li>
+        <li>\(S(n) = s + p\,n\): sem teto, se a parte serial não cresce</li>
+        <li>pergunta: quanto problema maior cabe no mesmo tempo?</li>
+      </ul>
+    </div>
+  </div>
+  <p class="note fragment">Gustafson, em Sandia, com 1024 processadores: acelerações de ~1020× em problemas reais, porque eles cresciam com a máquina. Nos EPs medimos as duas: a parte serial fica fixa, e o trabalho cresce.</p>
+  <p class="source">Gustafson, "Reevaluating Amdahl's law", Commun. ACM 31(5), 1988; main.py measure → figures/strong_*.png, weak_*.png</p>
+  <aside class="notes"></aside>
+</section>

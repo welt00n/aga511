@@ -1,4 +1,5 @@
 import json
+import math
 import os
 import statistics
 from collections import defaultdict
@@ -121,9 +122,14 @@ def plot_series(ax, x, y, color, label, fit_x=None, fit_y=None):
         ax.plot(fit_x, fit_y, color=color, linewidth=1.5, linestyle="--", alpha=0.8)
 
 
+CLOCK_STEP_MHZ = 500
+
+
 def plot_photon_clock(ax, sms, clock, xlim=None):
-    ax.plot(sms, [at(clock, n) for n in sms], color=PHOTON_PHASE, linewidth=2, marker="o", markersize=6)
-    ax.set_ylim(0, 1.15 * max(at(clock, n) for n in sms))
+    values = [at(clock, n) for n in sms]
+    ax.plot(sms, values, color=PHOTON_PHASE, linewidth=2, marker="o", markersize=6)
+    low = math.floor(min(values) / CLOCK_STEP_MHZ) * CLOCK_STEP_MHZ
+    ax.set_ylim(low, max(low + CLOCK_STEP_MHZ, math.ceil(max(values) / CLOCK_STEP_MHZ) * CLOCK_STEP_MHZ))
     if xlim:
         ax.set_xlim(0, xlim)
     styled_axes(ax, "SM clock during the photons (cycles ÷ time)", "SMs (n)", "MHz")
@@ -269,7 +275,7 @@ def plot_strong_vs_weak(strong, weak, precision, folder):
                                                                "weak": weak["scaled_speedup_whole_run"]})
 
 
-CEILING_REACH = 3
+CEILING_MARGIN = 1.1
 
 
 def photon_fit_line(fit, curve):
@@ -282,7 +288,7 @@ def plot_amdahl_ceiling(strong, precision, folder):
     fig, (ax, ax_clock) = plt.subplots(1, 2, figsize=(12, 5.2), gridspec_kw={"width_ratios": [2, 1]})
     sms = strong["sms"]
     photon_fit, whole_fit = strong["amdahl_photon_phase"], strong["amdahl_whole_run"]
-    reach = CEILING_REACH * max(sms)
+    reach = math.ceil(CEILING_MARGIN * max(sms) / 10) * 10
     curve = np.linspace(1, reach, 300)
     ax.plot(curve, curve, color=IDEAL, linewidth=1, linestyle=":", label="ideal: S = n")
     plot_series(ax, sms, [at(strong["speedup_photon_phase"], n) for n in sms], PHOTON_PHASE,
@@ -298,7 +304,7 @@ def plot_amdahl_ceiling(strong, precision, folder):
     ax.set_ylim(0, reach)
     styled_axes(ax, f"Amdahl's ceiling, FP{precision}, N = {strong['photons']:.1e}: measured up to {max(sms)} SMs, "
                     f"the fits beyond", "SMs (n)", "speedup S(n) = T(1) / T(n)")
-    ax.legend(frameon=False, fontsize=9, labelcolor=TEXT, loc="upper left")
+    ax.legend(frameon=False, fontsize=9, labelcolor=TEXT, loc="best")
     plot_photon_clock(ax_clock, sms, strong["sm_clock_during_photons_mhz"], xlim=max(sms) * 1.05)
     save_figure(fig, folder, f"amdahl_ceiling_fp{precision}",
                 {"photon_phase": strong["speedup_photon_phase"], "cycles": strong["speedup_cycles"],
