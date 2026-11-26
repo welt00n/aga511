@@ -18,15 +18,7 @@ typedef struct {
     Observer observers[MAX_OBSERVERS];
 } ObserverList;
 
-typedef struct {
-    unsigned int number;
-    unsigned int first_observer;
-    unsigned int observer_count;
-} Pass;
-
 int locate_observers(const StarConfig *config, ObserverList *list);
-Pass make_pass(unsigned int index, unsigned int observers_per_pass, unsigned int observer_count);
-void assign_pass_observers(Scene *scene, const ObserverList *list, const Pass *pass);
 void observer_path(const char *folder, const Observer *observer, const char *extension, char *path);
 
 #endif

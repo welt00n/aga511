@@ -1,7 +1,7 @@
 import math
 
 import common
-from lab import budget
+from lab import blur, budget
 
 CASES = [(1024, 300), (2048, 300), (2048, 600), (1024, 1000)]
 INCLINATIONS = (0, 30, 60, 90)
@@ -9,14 +9,14 @@ SNR = 10
 
 
 def describe(size, frames):
-    nmu = budget.nmu_for(frames)
-    print(f"== {size}², {frames} frames, nμ {nmu}: rotation blur {budget.rotation_blur(size, frames):.1f} px; "
+    nmu = blur.nmu_for(frames)
+    print(f"== {size}², {frames} frames, nμ {nmu}: rotation blur {blur.rotation_blur(size, frames):.1f} px; "
           f"N for SNR {SNR} at the limb {budget.photons(size, frames, nmu, SNR):.2e}; "
           f"{budget.image_bytes(size, frames, 1) / 1e9:.2f} GB per observer")
     for degrees in INCLINATIONS:
-        center, low, high = (math.degrees(angle) for angle in budget.inclination_bin(math.radians(degrees), nmu))
+        center, low, high = (math.degrees(angle) for angle in blur.inclination_bin(math.radians(degrees), nmu))
         print(f"   asked {degrees:3d}° → bin center {center:5.1f}°, spans {low:5.1f}–{high:5.1f}°: up to "
-              f"{budget.tilt_blur(size, math.radians(degrees), nmu):5.1f} px of tilt blur")
+              f"{blur.tilt_blur(size, math.radians(degrees), nmu):5.1f} px of tilt blur")
 
 
 with common.recorded(__file__):

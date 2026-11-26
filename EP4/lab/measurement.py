@@ -1,25 +1,26 @@
 import os
 import socket
 
-from lab import device, engine, environment, explainer, gpu_monitor, parts, plan, points, report, runs
+from lab import (build, device, environment, explainer, files, gpu_monitor, launch_lines, minimum_n, part_plans, parts,
+                 plan_display, points, report, runs)
 
-ON_ONE_AND_ALL_SMS = [("gpu", precision, sms) for precision in engine.PRECISIONS for sms in (None, 1)]
+ON_ONE_AND_ALL_SMS = [("gpu", precision, sms) for precision in build.PRECISIONS for sms in (None, 1)]
 
 
 def new_settings(chosen, seconds, repeats, targets, allow_invalid, size, frames):
     return {"parts": list(chosen), "seconds": seconds, "repeats": repeats, "targets": list(targets),
-            "allow_invalid": allow_invalid, "photons": parts.reference_photons(seconds),
+            "allow_invalid": allow_invalid, "photons": part_plans.reference_photons(seconds),
             "star": {"size": size, "frames": frames}}
 
 
 def minimum_row(processor, precision, sms):
-    return dict(plan.minimum_photons(processor, precision, sms), binary=f"{processor}{precision}",
-                sms=sms or parts.all_sms())
+    return dict(minimum_n.minimum_photons(processor, precision, sms), binary=f"{processor}{precision}",
+                sms=sms or part_plans.all_sms())
 
 
 def machine_record(found):
     driver = gpu_monitor.query_now(["driver_version"])
-    return {"gpu": device.limits(), "nvcc": engine.nvcc_version().strip().splitlines()[-1],
+    return {"gpu": device.limits(), "nvcc": build.nvcc_version().strip().splitlines()[-1],
             "driver": driver[0] if driver else None, "environment": found,
             "minimums": [minimum_row(*each) for each in ON_ONE_AND_ALL_SMS]}
 
@@ -35,11 +36,11 @@ def analysed(folder, settings, results):
     for name in settings["parts"]:
         path = os.path.join(folder, "parts", name + ".json")
         if name == "validation" and os.path.exists(path):
-            found[name] = runs.read_json(path)
+            found[name] = files.read_json(path)
             continue
         print(f"analysing {name}", flush=True)
         found[name] = parts.ANALYSE[name](folder, settings, results)
-        runs.save_json(found[name], path)
+        files.save_json(found[name], path)
     return found
 
 
@@ -93,7 +94,7 @@ def run_measurement(run, settings, the_plan, found_environment, valid):
     for result in results[:1] + [result for result in results if result["processor"] == "cpu"][:1]:
         run.add_machine(result["SUMMARY"])
     add_cpu_name(machine, results)
-    runs.save_json(machine, run.path("machine.json"))
+    files.save_json(machine, run.path("machine.json"))
     found = analysed(run.folder, settings, results)
     print("writing the report", flush=True)
     cells = explainer.measurement_cells(run.folder, run.record, machine, valid)
@@ -107,18 +108,18 @@ def measure(chosen, seconds=5.0, repeats=3, targets=("80",), yes=False, plan_onl
     found_environment = environment.checks_for(needs_report=True)
     if not environment.show(found_environment):
         return False
-    environment.show_launch()
-    record = runs.read_json(os.path.join(continue_folder, "run.json")) if continue_folder else None
+    launch_lines.show_launch()
+    record = files.read_json(os.path.join(continue_folder, "run.json")) if continue_folder else None
     settings = record["asked"] if record else new_settings(chosen, seconds, repeats, targets, allow_invalid, size,
                                                            frames)
-    the_plan = parts.measurement_plan(settings)
-    plan.show("The measurement", the_plan, ON_ONE_AND_ALL_SMS)
+    the_plan = part_plans.measurement_plan(settings)
+    plan_display.show("The measurement", the_plan, ON_ONE_AND_ALL_SMS)
     valid = not the_plan.invalid()
     if not valid and not settings["allow_invalid"]:
         print("\nNot run: a measurement with runs below the minimum N would give no conclusions. Use `test` to try "
               "things out, raise --seconds, or pass --allow-invalid to make an explicitly invalid report.")
         return False
-    if plan_only or not plan.confirmed(yes):
+    if plan_only or not plan_display.confirmed(yes):
         return True
     with (runs.Run.reopen(continue_folder) if continue_folder else
           runs.Run("measure", label_of(settings), settings)) as run:

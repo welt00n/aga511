@@ -1,8 +1,7 @@
 import argparse
-import shlex
 import sys
 
-from lab import comparison, engine, make, measurement, parts, prompts, runs, testing
+from lab import build, comparison, engine, ladder, make, measurement, menu, parts, run_index, runs, testing
 
 
 # ============================================================ option types
@@ -73,10 +72,10 @@ STAR = [
 MAKE = [
     option("--snr", type=float, default=10.0, help="the signal-to-noise ratio wanted at the limb (sets N)"),
     option("-n", "--photons", type=photons, default=None, advanced=True, help="N directly, instead of --snr"),
-    option("--processor", choices=engine.PROCESSORS, default="gpu", help="where it runs"),
-    option("--precision", type=int, choices=engine.PRECISIONS, default=32, help="bits of the floating point"),
+    option("--processor", choices=build.PROCESSORS, default="gpu", help="where it runs"),
+    option("--precision", type=int, choices=build.PRECISIONS, default=32, help="bits of the floating point"),
     option("--loops", type=positive, default=5, help="times each video repeats the rotation"),
-    option("--ladder", type=make.ladder_photons, default=None,
+    option("--ladder", type=ladder.ladder_photons, default=None,
            help="an SNR ladder instead: N from:to one decade at a time (e.g. 1e9:1e12), or a list (1e9,1e10)"),
     *STAR, PLAN, YES,
 ]
@@ -114,8 +113,8 @@ def run_test(args):
 
 def run_make(args):
     if args.ladder:
-        return make.ladder(star_config(args), args.processor, args.precision, args.ladder, args.loops, args.yes,
-                           args.plan)
+        return ladder.ladder(star_config(args), args.processor, args.precision, args.ladder, args.loops, args.yes,
+                             args.plan)
     wanted_snr = None if args.photons else args.snr
     return make.make(star_config(args), args.processor, args.precision, wanted_snr, args.loops, args.yes, args.plan)
 
@@ -130,11 +129,11 @@ def run_compare(args):
 
 
 def list_runs(args):
-    print("\n".join(runs.write_index()))
+    print("\n".join(run_index.write_index()))
 
 
-def build(args):
-    for binary in engine.build_all(args.arch):
+def build_engines(args):
+    for binary in build.build_all(args.arch):
         print(binary)
 
 
@@ -150,15 +149,15 @@ COMMANDS = {
                        run_measure),
     "compare": command("two or more measurements side by side (e.g. the laptop and the A30)", COMPARE, run_compare),
     "runs": command("every run so far, newest first", [], list_runs),
-    "build": command("build every engine", [ARCH], build),
+    "build": command("build every engine", [ARCH], build_engines),
 }
 
 
-# ============================================================ the command line and the menu
+# ============================================================ the command line
 
 def build_parser():
     parser = argparse.ArgumentParser(prog="main.py", description="EP4: the spotted star on the CPU and the GPU. "
-                                                                 "Without a command, a menu asks.")
+                                     "Without a command, a menu asks.")
     commands = parser.add_subparsers(dest="command", metavar="command")
     for name, details in COMMANDS.items():
         sub = commands.add_parser(name, help=details["description"], description=details["description"])
@@ -168,47 +167,10 @@ def build_parser():
     return parser
 
 
-def shown(value):
-    if value is None:
-        return ""
-    if isinstance(value, list):
-        return ",".join(f"{item:g}" if isinstance(item, float) else str(item) for item in value)
-    return str(value)
-
-
-def answer_option(each):
-    flags, settings = each["flags"], each["settings"]
-    question = flags[-1].lstrip("-") + (f": {settings['help']}" if "help" in settings else "")
-    default = shown(settings.get("default"))
-    if settings.get("action") == "store_true":
-        return [flags[-1]] if prompts.ask_yes(question) else []
-    if "choices" in settings:
-        answer = prompts.ask_choice(question, [(str(choice), "") for choice in settings["choices"]], default)
-    else:
-        answer = prompts.ask_value(question, default, settings.get("type", str))
-    if answer == default:
-        return []
-    values = answer.split() if settings.get("nargs") == "+" else [answer]
-    return values if not flags[0].startswith("-") else [flags[-1], *values]
-
-
-def menu():
-    name = prompts.ask_choice("What do you want to do?",
-                              [(name, details["description"]) for name, details in COMMANDS.items()], "test")
-    options = COMMANDS[name]["options"]
-    advanced = any(each["advanced"] for each in options) and prompts.ask_yes("Change the advanced options too?")
-    argv = [name]
-    for each in options:
-        if advanced or not each["advanced"]:
-            argv += answer_option(each)
-    print(f"\n→ python main.py {shlex.join(argv)}\n")
-    return argv
-
-
 def main():
     parser = build_parser()
     try:
-        argv = sys.argv[1:] or menu()
+        argv = sys.argv[1:] or menu.menu(COMMANDS)
         runs.remember_command(argv)
         args = parser.parse_args(argv)
         if not getattr(args, "handler", None):

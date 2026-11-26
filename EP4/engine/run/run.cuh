@@ -2,14 +2,11 @@
 #define RUN_CUH
 
 #include <stddef.h>
-#include <stdio.h>
-#include <time.h>
-#include <unistd.h>
 
 #include "run/options.cuh"
+#include "run/host.cuh"
 #include "physics/observers.cuh"
 
-#define HOST_NAME_LENGTH 256
 #define PROCESSOR_NAME_LENGTH 256
 #define COMPUTE_CAPABILITY_LENGTH 16
 
@@ -96,26 +93,5 @@ typedef struct {
     double pass_started_at;
     double last_printed_at;
 } Progress;
-
-static inline double now_in_seconds(void) {
-    struct timespec t;
-    clock_gettime(CLOCK_MONOTONIC, &t);
-    return t.tv_sec + t.tv_nsec / 1e9;
-}
-
-static inline void replace_spaces_with_underscores(char *text) {
-    for (char *c = text; *c; c++) {
-        if (*c == ' ') {
-            *c = '_';
-        }
-    }
-}
-
-static inline void read_host_name(char *host) {
-    if (gethostname(host, HOST_NAME_LENGTH) != 0) {
-        snprintf(host, HOST_NAME_LENGTH, "unknown");
-    }
-    host[HOST_NAME_LENGTH - 1] = '\0';
-}
 
 #endif

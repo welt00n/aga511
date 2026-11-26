@@ -6,14 +6,12 @@
 #include <getopt.h>
 
 #include "run/options.cuh"
-#include "run/image.cuh"
+#include "run/work.cuh"
 
 #define DEFAULT_CHUNK_SIZE 1024
 #define DEFAULT_OBSERVERS "1.5708,1.0472,0.5236,0"
 #define ALL_CHUNKS (-1)
 #define DERIVED_FROM_FRAMES 0
-#define ALL_OBSERVERS 0
-#define NO_BUDGET 0
 #define TYPED_PI 3.1416
 
 enum {
@@ -210,43 +208,6 @@ static unsigned int nmu_from_frames(unsigned int frames) {
     return nmu < MAX_NMU ? nmu : MAX_NMU - 1;
 }
 
-static unsigned int observers_within_budget(const Options *options) {
-    double footprint = (double) pixels_per_observer(&options->star) * sizeof(PixelCount);
-    unsigned int fitting = (unsigned int) fmin(options->star.observer_count, floor(options->memory_budget / footprint));
-    if (fitting == 0) {
-        fprintf(stderr, "One observer needs %.3g GB, more than the memory budget of %.3g GB.\n",
-                footprint / 1e9, options->memory_budget / 1e9);
-        exit(1);
-    }
-    return fitting;
-}
-
-static unsigned int balanced(unsigned int observers_per_pass, unsigned int observers) {
-    unsigned int passes = (observers + observers_per_pass - 1) / observers_per_pass;
-    return (observers + passes - 1) / passes;
-}
-
-static unsigned int largest_observers_per_pass(const Options *options) {
-    unsigned int all = options->star.observer_count;
-    if (options->observers_per_pass != ALL_OBSERVERS && options->memory_budget != NO_BUDGET) {
-        stop("Use --observers-per-pass or --memory-budget, not both.");
-    }
-    if (!options->record) {
-        return all;
-    }
-    if (options->memory_budget != NO_BUDGET) {
-        return observers_within_budget(options);
-    }
-    if (options->observers_per_pass == ALL_OBSERVERS || options->observers_per_pass > all) {
-        return all;
-    }
-    return options->observers_per_pass;
-}
-
-static unsigned int choose_observers_per_pass(const Options *options) {
-    return balanced(largest_observers_per_pass(options), options->star.observer_count);
-}
-
 static void validate_options(Options *options, int argc, char *argv[]) {
     if (optind < argc) {
         fprintf(stderr, "Unexpected argument: %s\n", argv[optind]);
@@ -270,28 +231,11 @@ static void validate_options(Options *options, int argc, char *argv[]) {
         fprintf(stderr, "The chunk range must be inside [0, %lld].\n", chunks);
         exit(1);
     }
+    if (options->observers_per_pass != ALL_OBSERVERS && options->memory_budget != NO_BUDGET) {
+        stop("Use --observers-per-pass or --memory-budget, not both.");
+    }
     options->passes_chosen = options->observers_per_pass != ALL_OBSERVERS || options->memory_budget != NO_BUDGET;
     options->observers_per_pass = choose_observers_per_pass(options);
-}
-
-void fit_observers_per_pass(Options *options, size_t available_bytes) {
-    if (!options->record || options->passes_chosen || available_bytes == 0) {
-        return;
-    }
-    options->memory_budget = (double) available_bytes;
-    options->observers_per_pass = balanced(observers_within_budget(options), options->star.observer_count);
-}
-
-long long chunk_count(const Options *options) {
-    return (options->star.photons + options->chunk_size - 1) / options->chunk_size;
-}
-
-unsigned int pass_count(const Options *options) {
-    return (options->star.observer_count + options->observers_per_pass - 1) / options->observers_per_pass;
-}
-
-size_t pixels_per_observer(const StarConfig *star) {
-    return (size_t) star->size * star->size * star->nphi;
 }
 
 Options load_options(int argc, char *argv[]) {

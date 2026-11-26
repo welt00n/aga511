@@ -10,20 +10,20 @@ import matplotlib.pyplot as plt  # noqa: E402
 import numpy as np  # noqa: E402
 
 import common  # noqa: E402
-from lab import engine, scaling  # noqa: E402
+from lab import build, engine, figure_style, files, key_values, observer_files  # noqa: E402
 from lab.gpu_monitor import GpuMonitor  # noqa: E402
 
 PHOTONS = {64: 10 ** 9, 32: 10 ** 10}
 CAPS = {64: [None, 72, 64, 56, 48, 40, 32], 32: [None, 64, 56, 48, 40, 32]}
 REPEATS = 3
-COLORS = {64: scaling.PHOTON_PHASE, 32: scaling.WHOLE_RUN}
+COLORS = {64: figure_style.PHOTON_PHASE, 32: figure_style.WHOLE_RUN}
 FOLDER = os.path.join(common.RESULTS_FOLDER, "register_sweep")
 
 
 def variant(cap):
     if cap is None:
         return None
-    engine.GPU_VARIANTS[f"registers_{cap}"] = [f"-maxrregcount={cap}"]
+    build.GPU_VARIANTS[f"registers_{cap}"] = [f"-maxrregcount={cap}"]
     return f"registers_{cap}"
 
 
@@ -32,16 +32,16 @@ def run_once(precision, cap):
     folder = common.scratch_folder("register_sweep")
     with GpuMonitor() as monitor:
         output = engine.engine_output(engine.engine_command(config, folder, "gpu", precision, None))
-    image = engine.load_and_delete_observers(folder)[1]
-    measured = engine.lines_of_kind(output, "SUMMARY")[0]
-    measured.update(engine.lines_of_kind(output, "KERNEL")[0])
-    measured["CYCLES"] = engine.lines_of_kind(output, "SMS")[0]["CYCLES"]
+    image = observer_files.load_and_delete_observers(folder)[1]
+    measured = key_values.lines_of_kind(output, "SUMMARY")[0]
+    measured.update(key_values.lines_of_kind(output, "KERNEL")[0])
+    measured["CYCLES"] = key_values.lines_of_kind(output, "SMS")[0]["CYCLES"]
     measured.update(monitor.summary())
     return measured, image
 
 
 def compiled_spills(precision, cap):
-    report = engine.read_text(engine.binary_path("gpu", precision, variant(cap)) + ".report") or ""
+    report = files.read_text(build.binary_path("gpu", precision, variant(cap)) + ".report") or ""
     return common.kernel_resources(report)[1]
 
 
@@ -98,20 +98,20 @@ def figure(results, limits, path):
     fig, axes = plt.subplots(2, 1, figsize=(8, 7.5), sharex=True)
     registers = np.arange(24, 97)
     axes[0].step(registers, [common.occupancy_allowed_by_registers(r, limits) for r in registers], where="post",
-                 color=scaling.IDEAL, linewidth=1.2, label="what the registers allow")
+                 color=figure_style.IDEAL, linewidth=1.2, label="what the registers allow")
     for precision, rows in results.items():
         x = [item["registers"] for item in rows]
         axes[0].plot(x, [item["occupancy"] for item in rows], "o", color=COLORS[precision], markersize=8,
                      label=f"FP{precision}: the launch")
         relative = [rows[0]["cycles_median"] / item["cycles_median"] for item in rows]
         axes[1].plot(x, relative, "o-", color=COLORS[precision], linewidth=2, markersize=7, label=f"FP{precision}")
-    axes[1].axhline(1, color=scaling.IDEAL, linewidth=1, linestyle=":")
-    scaling.styled_axes(axes[0], "Occupancy: the registers per thread decide how many warps fit", "",
-                        f"occupancy (warps resident / {common.max_warps(limits)})")
-    scaling.styled_axes(axes[1], "Speed in cycles (clock-independent): uncapped cycles / capped cycles",
-                        "registers per thread (after the cap)", "speed vs uncapped")
+    axes[1].axhline(1, color=figure_style.IDEAL, linewidth=1, linestyle=":")
+    figure_style.styled_axes(axes[0], "Occupancy: the registers per thread decide how many warps fit", "",
+                             f"occupancy (warps resident / {common.max_warps(limits)})")
+    figure_style.styled_axes(axes[1], "Speed in cycles (clock-independent): uncapped cycles / capped cycles",
+                             "registers per thread (after the cap)", "speed vs uncapped")
     for ax in axes:
-        ax.legend(frameon=False, fontsize=8, labelcolor=scaling.TEXT)
+        ax.legend(frameon=False, fontsize=8, labelcolor=figure_style.TEXT)
     fig.tight_layout()
     fig.savefig(path, dpi=150)
     plt.close(fig)

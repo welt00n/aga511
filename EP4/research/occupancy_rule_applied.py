@@ -3,23 +3,24 @@ import os
 import sys
 
 import common
-from lab import device
+from lab import occupancy
 
 MEASUREMENTS = os.path.join(common.EP4_FOLDER, "runs", "measure")
 FOLDERS = ["2026-11-22_20-25-24-Welton-all", "2026-11-23_16-18-11-pituna-all"]
 DERIVED = ("warps_allowed_by_registers", "threads_per_sm", "occupancy_at_most")
 
 
-def with_the_rule_of_today(occupancy):
-    fixed = json.loads(json.dumps(occupancy))
+def with_the_rule_of_today(recorded):
+    fixed = json.loads(json.dumps(recorded))
     for row in fixed["rows"].values():
         for each in row:
-            each["warps_allowed_by_registers"] = device.warps_allowed_by_registers(each["registers"], fixed["device"])
+            each["warps_allowed_by_registers"] = occupancy.warps_allowed_by_registers(each["registers"],
+                                                                                      fixed["device"])
     for name, row in fixed["this_gpu"].items():
-        fixed["this_gpu"][name] = device.occupancy_row(row["registers"], row["spill_bytes"], fixed["device"])
+        fixed["this_gpu"][name] = occupancy.occupancy_row(row["registers"], row["spill_bytes"], fixed["device"])
     for target in fixed["targets"]:
         for name, row in target["precisions"].items():
-            target["precisions"][name] = device.occupancy_row(row["registers"], row["spill_bytes"], target["device"])
+            target["precisions"][name] = occupancy.occupancy_row(row["registers"], row["spill_bytes"], target["device"])
     return fixed
 
 

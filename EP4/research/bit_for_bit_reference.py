@@ -4,7 +4,7 @@ import os
 import sys
 
 import common
-from lab import engine
+from lab import build, engine, files, key_values, observer_files
 
 PHOTONS = 10 ** 7
 REFERENCE = os.path.join(common.RESULTS_FOLDER, "bit_for_bit_reference.json")
@@ -16,10 +16,10 @@ def image_digest(image):
 
 def fingerprint(processor, precision):
     folder = common.scratch_folder("reference")
-    summary = engine.lines_of_kind(engine.engine_output(engine.engine_command(
+    summary = key_values.lines_of_kind(engine.engine_output(engine.engine_command(
         engine.default_star_config(PHOTONS), folder, processor, precision, None)), "SUMMARY")[0]
-    image = engine.load_and_delete_observers(folder)[1]
-    resources = (list(common.kernel_resources(engine.read_text(engine.binary_path(processor, precision) + ".report")))
+    image = observer_files.load_and_delete_observers(folder)[1]
+    resources = (list(common.kernel_resources(files.read_text(build.binary_path(processor, precision) + ".report")))
                  if processor == "gpu" else None)
     return {"image": image_digest(image), "recorded": summary["RECORDED"], "blocked": summary["BLOCKED"],
             "registers_and_spills": resources}
@@ -27,7 +27,7 @@ def fingerprint(processor, precision):
 
 def fingerprints():
     return {f"{processor}{precision}": fingerprint(processor, precision)
-            for processor in engine.PROCESSORS for precision in engine.PRECISIONS}
+            for processor in build.PROCESSORS for precision in build.PRECISIONS}
 
 
 def compare(saved, now):
@@ -46,10 +46,10 @@ if __name__ == "__main__":
     now = fingerprints()
     if mode == "save" or not os.path.exists(REFERENCE):
         os.makedirs(common.RESULTS_FOLDER, exist_ok=True)
-        engine.write_text(REFERENCE, json.dumps(now, indent=1))
+        files.write_text(REFERENCE, json.dumps(now, indent=1))
         for name, values in now.items():
             print(f"  {name}: {values}")
         print(f"\nsaved as the reference in {os.path.relpath(REFERENCE, common.EP4_FOLDER)}")
     else:
-        saved = json.loads(engine.read_text(REFERENCE))
+        saved = json.loads(files.read_text(REFERENCE))
         sys.exit(0 if compare(saved, now) else 1)

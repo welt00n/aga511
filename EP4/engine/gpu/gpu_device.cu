@@ -5,13 +5,6 @@
 
 #define MEMORY_HEADROOM_BYTES (256ULL << 20)
 
-void check(cudaError_t error, const char *what) {
-    if (error != cudaSuccess) {
-        fprintf(stderr, "CUDA error while %s: %s\n", what, cudaGetErrorString(error));
-        exit(1);
-    }
-}
-
 cudaDeviceProp gpu_properties(void) {
     cudaDeviceProp gpu;
     check(cudaGetDeviceProperties(&gpu, 0), "reading the GPU properties");

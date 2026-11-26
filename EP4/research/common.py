@@ -15,9 +15,9 @@ EP4_FOLDER = os.path.dirname(RESEARCH_FOLDER)
 RESULTS_FOLDER = os.path.join(RESEARCH_FOLDER, "results")
 sys.path.insert(0, EP4_FOLDER)
 
-from lab import engine  # noqa: E402
+from lab import build, engine, key_values, paths  # noqa: E402
 
-CUDA_BIN = os.path.dirname(engine.NVCC)
+CUDA_BIN = os.path.dirname(build.NVCC)
 KERNEL = "trace_photons"
 SM_LIMITS_SOURCE = r"""
 #include <cstdio>
@@ -61,13 +61,13 @@ def precision_flags(precision):
 
 
 def compile_kernel(precision, output, flags):
-    command = [engine.NVCC, *engine.FLAGS, *precision_flags(precision), *flags, "gpu/gpu.cu", "-o", output]
-    return run(command, cwd=engine.ENGINE_FOLDER)
+    command = [build.NVCC, *build.FLAGS, *precision_flags(precision), *flags, "gpu/gpu.cu", "-o", output]
+    return run(command, cwd=paths.ENGINE_FOLDER)
 
 
 def kernel_cubin(precision, folder, architecture="native", flags=()):
-    if architecture == "native" and engine.nvcc_release() < engine.NATIVE_SINCE and engine.gpu_compute_capability():
-        architecture = engine.gpu_compute_capability()
+    if architecture == "native" and build.nvcc_release() < build.NATIVE_SINCE and build.gpu_compute_capability():
+        architecture = build.gpu_compute_capability()
     output = os.path.join(folder, f"gpu{precision}_{architecture}.cubin")
     arch = ["-arch=native"] if architecture == "native" else [f"-arch=sm_{architecture}"]
     compile_kernel(precision, output, [*arch, "-lineinfo", "-cubin", *flags])
@@ -121,7 +121,7 @@ def engine_output(config, processor, precision, prefix=()):
 
 
 def engine_summary(config, processor, precision, prefix=()):
-    return engine.lines_of_kind(engine_output(config, processor, precision, prefix), "SUMMARY")[0]
+    return key_values.lines_of_kind(engine_output(config, processor, precision, prefix), "SUMMARY")[0]
 
 
 @functools.cache
@@ -130,7 +130,7 @@ def sm_limits():
     source, binary = os.path.join(folder, "sm_limits.cu"), os.path.join(folder, "sm_limits")
     with open(source, "w") as file:
         file.write(SM_LIMITS_SOURCE)
-    run([engine.NVCC, source, "-o", binary])
+    run([build.NVCC, source, "-o", binary])
     output = run([binary])
     shutil.rmtree(folder)
     pairs = (line.split("=", 1) for line in output.splitlines() if "=" in line)
@@ -174,10 +174,10 @@ class Tee:
 
 
 def header(script):
-    nvcc = run([engine.NVCC, "--version"]).strip().splitlines()[-1]
+    nvcc = run([build.NVCC, "--version"]).strip().splitlines()[-1]
     return (f"# {os.path.basename(script)}\n"
             f"# {datetime.datetime.now():%Y-%m-%d %H:%M} on {socket.gethostname()}, "
-            f"engine code {engine.code_hash()}, {nvcc}\n")
+            f"engine code {build.code_hash()}, {nvcc}\n")
 
 
 @contextlib.contextmanager

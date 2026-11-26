@@ -3,9 +3,9 @@ import os
 import re
 import subprocess
 
-from lab import engine
+from lab import build
 
-CUOBJDUMP = engine.cuda_tool("cuobjdump")
+CUOBJDUMP = build.cuda_tool("cuobjdump")
 KERNEL = "trace_photons"
 INSTRUCTION = re.compile(r"^\s*/\*[0-9a-f]{4,}\*/\s+(?:@!?U?P[0-9T]\s+)?([A-Z][A-Z0-9_]*)")
 USER_CONSTANT_BANK = "c[0x3]"
@@ -64,9 +64,9 @@ def instruction_count(binary):
 
 def mixes_of_the_kernel(variants=()):
     mixes = {}
-    for precision in engine.PRECISIONS:
+    for precision in build.PRECISIONS:
         for variant in [None, *variants]:
-            binary = engine.build_engine("gpu", precision, variant=variant)
+            binary = build.build_engine("gpu", precision, variant=variant)
             mixes[os.path.basename(binary)] = instruction_mix(binary)
     return mixes
 

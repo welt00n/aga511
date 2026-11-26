@@ -1,5 +1,5 @@
 import common
-from lab import engine
+from lab import engine, key_values
 
 EQUATOR_SIDE = [1.5708, 1.4, 1.2, 1.0]
 POLE_SIDE = [0.8, 0.6, 0.4, 0.0]
@@ -11,8 +11,8 @@ REPEATS = 3
 def pass_kernels(observers, photons):
     config = engine.default_star_config(photons, observers=observers, observers_per_pass=4)
     output = common.engine_output(config, "gpu", 64)
-    kernels = engine.lines_of_kind(output, "KERNEL")
-    cycles = engine.lines_of_kind(output, "SMS")
+    kernels = key_values.lines_of_kind(output, "KERNEL")
+    cycles = key_values.lines_of_kind(output, "SMS")
     return [(kernel["KERNEL_TIME"], sms["CYCLES"]) for kernel, sms in zip(kernels, cycles)]
 
 

@@ -48,23 +48,6 @@ int locate_observers(const StarConfig *config, ObserverList *list) {
     return 0;
 }
 
-Pass make_pass(unsigned int index, unsigned int observers_per_pass, unsigned int observer_count) {
-    Pass pass;
-    pass.number = index + 1;
-    pass.first_observer = index * observers_per_pass;
-    unsigned int remaining = observer_count - pass.first_observer;
-    pass.observer_count = remaining < observers_per_pass ? remaining : observers_per_pass;
-    return pass;
-}
-
-void assign_pass_observers(Scene *scene, const ObserverList *list, const Pass *pass) {
-    clear_observer_slots(scene);
-    for (unsigned int slot = 0; slot < pass->observer_count; slot++) {
-        const Observer *observer = &list->observers[pass->first_observer + slot];
-        scene->slot_of_imu[observer->mu_bin] = (int) slot;
-    }
-}
-
 void observer_path(const char *folder, const Observer *observer, const char *extension, char *path) {
     snprintf(path, PATH_LENGTH, "%s/%s%s", folder, observer->file_stem, extension);
 }

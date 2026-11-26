@@ -6,6 +6,8 @@
 #include "physics/scene.cuh"
 
 #define ALL_SMS 0
+#define ALL_OBSERVERS 0
+#define NO_BUDGET 0
 
 typedef struct {
     StarConfig star;
@@ -25,9 +27,5 @@ typedef struct {
 } Options;
 
 Options load_options(int argc, char *argv[]);
-long long chunk_count(const Options *options);
-unsigned int pass_count(const Options *options);
-void fit_observers_per_pass(Options *options, size_t available_bytes);
-size_t pixels_per_observer(const StarConfig *star);
 
 #endif

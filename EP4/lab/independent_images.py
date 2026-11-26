@@ -1,24 +1,7 @@
 import numpy as np
 import matplotlib
-
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
-from matplotlib import colormaps
-from PIL import Image as PilImage
-
-
-def load_observer_image(path, frames, size):
-    counts = np.fromfile(path, dtype=np.uint32)
-    expected = frames * size * size
-    if counts.size != expected:
-        raise ValueError(f"{path}: expected {expected} counts, found {counts.size}")
-    return counts.reshape(frames, size, size)
-
-
-def frame_to_picture(frame, brightest):
-    normalized = np.clip(frame / brightest, 0, 1) if brightest > 0 else np.zeros_like(frame)
-    rgb = (colormaps["hot"](normalized)[:, :, :3] * 255).astype(np.uint8)
-    return PilImage.fromarray(np.flipud(rgb).copy(), mode="RGB")
 
 
 COMPARED_SIDE = 128

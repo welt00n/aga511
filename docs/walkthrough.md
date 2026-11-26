@@ -2,6 +2,8 @@
 
 A guided tour of the EP4 sequential engine, one piece at a time, with the questions that came up on the way. Code: [`../EP4/engine/`](../EP4/engine/).
 
+> **The files have been split since (2026-11-25).** This walkthrough follows the code as it was built, with the file names of the time. For the code as it is now, one explanation per file, read [code_guide.md](code_guide.md); its last section maps each old file to the new ones. The kernel's machine code did not change.
+
 - **Pieces 1–9** describe the engine of phase B (commit `d945e97`).
 - **Pieces 10–15** describe what phase C added or changed: passes, observers in radians, one file per observer ([roadmap.md](roadmap.md)). Where they change pieces 7–9, they say so.
 

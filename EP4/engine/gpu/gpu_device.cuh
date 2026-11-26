@@ -3,9 +3,9 @@
 
 #include <cuda_runtime.h>
 
+#include "gpu/gpu_check.cuh"
 #include "run/run.cuh"
 
-void check(cudaError_t error, const char *what);
 cudaDeviceProp gpu_properties(void);
 int gpu_attribute(cudaDeviceAttr attribute);
 void describe_gpu(ProcessorInfo *info);

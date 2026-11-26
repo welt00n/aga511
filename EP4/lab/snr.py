@@ -2,7 +2,7 @@ import math
 
 import numpy as np
 
-from lab.videos import observer_frames
+from lab.frames import observer_frames
 
 CENTER_RADIUS = 0.2
 LIMB_RING = (0.90, 0.95)

@@ -4,7 +4,7 @@ from decimal import Decimal, getcontext
 from fractions import Fraction
 
 import common
-from lab import engine
+from lab import build, key_values
 
 getcontext().prec = 40
 TRUE_PI = Decimal("3.14159265358979323846264338327950288")
@@ -154,8 +154,8 @@ def enumerate_on_gpu():
     source, binary = os.path.join(folder, "enumerate.cu"), os.path.join(folder, "enumerate")
     with open(source, "w") as file:
         file.write(ENUMERATION)
-    common.run([engine.NVCC, source, "-o", binary, "-O2", "-arch=native"])
-    lines = [engine.parse_key_values(line) for line in common.run([binary]).splitlines()]
+    common.run([build.NVCC, source, "-o", binary, "-O2", "-arch=native"])
+    lines = [key_values.parse_key_values(line) for line in common.run([binary]).splitlines()]
     return lines[0], {line["PRECISION"]: line for line in lines[1:]}
 
 

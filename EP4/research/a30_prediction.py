@@ -3,7 +3,7 @@ import math
 import os
 
 import common
-from lab import budget, device
+from lab import blur, budget, compiled_kernel, occupancy
 
 MEASUREMENT = os.path.join(common.EP4_FOLDER, "runs", "measure", "2026-11-22_20-25-24-Welton-all", "parts")
 LAPTOP = {"sms": 36, "fp32_lanes": 128, "int32_lanes": 128, "fp64_units": 2, "memory": 7.07e9}
@@ -36,15 +36,15 @@ def duration(seconds):
 
 
 def resident_threads(registers):
-    limits = device.KNOWN_TARGETS["80"]
-    warps = min(device.warps_allowed_by_registers(registers, limits), device.max_warps(limits))
+    limits = compiled_kernel.KNOWN_TARGETS["80"]
+    warps = min(occupancy.warps_allowed_by_registers(registers, limits), occupancy.max_warps(limits))
     return warps * limits["WARP_SIZE"] * A30["sms"]
 
 
 with common.recorded(__file__):
     laptop = laptop_speeds()
     predicted = a30_range(laptop)
-    target = device.target_occupancy("80")
+    target = compiled_kernel.target_occupancy("80")
     print("The A30, predicted from the laptop's 1k measurement and the two chips' units per SM (datasheet).")
     print(f"  laptop SM: {LAPTOP['fp32_lanes']} FP32/INT32 lanes, {LAPTOP['fp64_units']} FP64 units; "
           f"A30 SM: {A30['fp32_lanes']} FP32 + {A30['int32_lanes']} INT32 lanes, {A30['fp64_units']} FP64 units, "
@@ -68,7 +68,7 @@ with common.recorded(__file__):
                                                    ("the 2k showcase, SNR 10", 2048, 4, 32, 10),
                                                    ("2k, 7 observers, SNR 10", 2048, 7, 32, 10),
                                                    ("1k at N = 1e14", 1024, 4, 32, None)):
-        n = budget.photons(size, 300, budget.nmu_for(300), snr) if snr else 1e14
+        n = budget.photons(size, 300, blur.nmu_for(300), snr) if snr else 1e14
         passes = budget.passes(size, 300, observers, A30["memory"])
         serial = SERIAL_SETUP_SECONDS + budget.image_bytes(size, 300, observers) / DISK_BYTES_PER_SECOND
         low, high = predicted[precision]

@@ -4,7 +4,7 @@ import re
 import statistics
 
 import common
-from lab import engine
+from lab import build
 
 EP3_FOLDER = os.path.join(common.EP4_FOLDER, "..", "EP3")
 EP3_RUNS = {64: "2026-11-08_20-36-22-gpu-fp64", 32: "2026-11-08_21-28-23-gpu-fp32"}
@@ -25,7 +25,7 @@ def ep3_model(precision):
 def build_ep3():
     folder = common.scratch_folder("buffon_six_decimals")
     binary = os.path.join(folder, "buffon")
-    common.run([engine.NVCC, os.path.join(EP3_FOLDER, "buffon.cu"), "-o", binary, "-O2", "-arch=native"])
+    common.run([build.NVCC, os.path.join(EP3_FOLDER, "buffon.cu"), "-o", binary, "-O2", "-arch=native"])
     return binary
 
 

@@ -3,7 +3,7 @@ import os
 import re
 
 import common
-from lab import engine
+from lab import build
 
 COMPUTES = (75, 80, 86, 89, 90, 100, 103, 110, 120)
 COMPARED = (90, 120)
@@ -74,7 +74,7 @@ def nvvm_latest_is_accepted(folder):
 with common.recorded(__file__):
     print("Why does sm_80 need more registers than sm_120? Separate the front end (C++ -> PTX, NVVM) from the")
     print("back end (PTX -> SASS, ptxas): compile the PTX for each compute_XX and assemble it for each SM.\n")
-    print(common.run([engine.NVCC, "--version"]).strip().splitlines()[-1] + "\n")
+    print(common.run([build.NVCC, "--version"]).strip().splitlines()[-1] + "\n")
     folder = common.scratch_folder("front_end")
     for precision in (64, 32):
         registers_by_front_end(precision, folder)

@@ -4,6 +4,7 @@ Newest first. Each run's page is its `summary.md`.
 
 | started | kind | run | result | headline |
 |---|---|---|---|---|
+| 2026-11-25 23:55:45 | test | [Welton](test/2026-11-25_23-55-45-Welton/summary.md) | passed | all 12 tests passed |
 | 2026-11-23 21:28:27 | test | [Welton](test/2026-11-23_21-28-27-Welton/summary.md) | passed | all 12 tests passed |
 | 2026-11-23 21:25:43 | compare | [Welton-vs-pituna](compare/2026-11-23_21-25-43-Welton-vs-pituna/summary.md) | done | NVIDIA GeForce RTX 5070 Laptop GPU vs NVIDIA A30: see the report |
 | 2026-11-23 16:18:11 | measure | [pituna-all](measure/2026-11-23_16-18-11-pituna-all/summary.md) | passed | GPU 4.8e+09/s FP64 (48.7× one SM), 8.6e+09/s FP32 (54.9× one SM); strong FP64 48.7× on 56 SMs; FP64 fastest at 72 registers (occupancy 0.44); validation passed |

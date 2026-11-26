@@ -3,7 +3,7 @@ import os
 import numpy as np
 
 import common
-from lab import engine
+from lab import build, key_values, paths
 
 SEED = 42
 PHOTONS_PER_CHUNK = 1024
@@ -45,6 +45,7 @@ STREAM_PROBE = r"""
 #include "run/options.cuh"
 #include "physics/scene.cuh"
 #include "physics/observers.cuh"
+#include "run/work.cuh"
 #include "physics/photon.cuh"
 #include "random/rng.cuh"
 
@@ -148,13 +149,14 @@ def check_against_references():
 
 
 def probe_binary(folder):
-    source = os.path.join(engine.ENGINE_FOLDER, "stream_probe_research.cu")
+    source = os.path.join(paths.ENGINE_FOLDER, "stream_probe_research.cu")
     binary = os.path.join(folder, "stream_probe")
     with open(source, "w") as file:
         file.write(STREAM_PROBE)
     try:
-        common.run([engine.NVCC, *engine.FLAGS, "stream_probe_research.cu", "run/options.cu", "run/image.cu",
-                    "physics/scene.cu", "physics/observers.cu", "-o", binary], cwd=engine.ENGINE_FOLDER)
+        common.run([build.NVCC, *build.FLAGS, "stream_probe_research.cu", "run/options.cu", "run/work.cu",
+                    "run/image.cu",
+                    "physics/scene.cu", "physics/observers.cu", "-o", binary], cwd=paths.ENGINE_FOLDER)
     finally:
         os.remove(source)
     return binary
@@ -165,7 +167,7 @@ def probe_chunks(binary, first, last):
                          "--first-chunk", str(first), "--last-chunk", str(last)])
     chunks, draws = [], {}
     for line in output.splitlines():
-        values = engine.parse_key_values(line)
+        values = key_values.parse_key_values(line)
         if "CHUNK" in values:
             chunks.append(values)
         elif "PHOTONS_DRAWING" in values:

@@ -3,7 +3,7 @@ import os
 import re
 
 import common
-from lab import engine
+from lab import build, files
 
 CAPS = {64: [None, 72, 64, 56, 48, 40, 32], 32: [None, 64, 56, 48, 40, 32]}
 OPCODE = re.compile(r"^(?:@!?U?P[0-9T]\s+)?([A-Z][A-Z0-9_]*)")
@@ -21,8 +21,8 @@ def counts_of(binary):
 def built(precision, cap):
     variant = f"registers_{cap}" if cap else None
     if variant:
-        engine.GPU_VARIANTS[variant] = [f"-maxrregcount={cap}"]
-    return engine.build_engine("gpu", precision, variant=variant)
+        build.GPU_VARIANTS[variant] = [f"-maxrregcount={cap}"]
+    return build.build_engine("gpu", precision, variant=variant)
 
 
 with common.recorded(__file__):
@@ -37,7 +37,7 @@ with common.recorded(__file__):
             counts = counts_of(binary)
             real = sum(count for opcode, count in counts.items() if opcode != "NOP")
             base = base or real
-            registers, spills = common.kernel_resources(engine.read_text(binary + ".report"))
+            registers, spills = common.kernel_resources(files.read_text(binary + ".report"))
             print(f"  cap {str(cap or 'none'):>4}: {registers:3d} registers, {spills:3d} B spilled, {real:5d} instructions "
                   f"({real / base:.3f}×), STL {counts['STL']:3d}, LDL {counts['LDL']:3d}")
     print("\nFound on 2026-11-22: fewer registers mean more instructions even before anything spills (FP32 at 55")

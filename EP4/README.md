@@ -67,52 +67,57 @@ $B/star_cpu64 -h                 # all options
 
 ## How the code is organized
 
+**One file, one job.** Every file is explained, in the order a run uses it, in [`../docs/code_guide.md`](../docs/code_guide.md). The files were split to one responsibility each on 2026-11-25; the kernel's machine code did not change.
+
 **The engine** (`engine/`, C++/CUDA; includes carry their folder, `nvcc` runs in `engine/` with `-I.`):
 
 | File | What it holds |
 |---|---|
-| `main.cu` | the pass loop and its phase timings |
-| `processor.cuh` | what the pass loop asks of a processor (open, load a pass, zero, trace, hand an observer to the host, close) |
-| `physics/real.cuh` | the `real` type (FP64, or FP32 with `-DSTAR_FP32`), math functions for both, the `HD` qualifier (`__host__ __device__` under nvcc) |
-| `physics/geometry.cuh` | 3D vectors |
-| `physics/photon.cuh` | the physics of one photon, from random numbers to a pixel index. Pure: it records nothing |
-| `physics/scene.cuh`, `scene.cu` | the `Scene`: flat and read-only (spots, limb darkening, which μ bins this pass records), ready for `__constant__` memory |
-| `physics/observers.cuh`, `observers.cu` | observers: inclination → μ bin, bin center, file name; passes |
-| `random/rng.cuh` | a copy of cuRAND's Philox4_32_10 for the CPU: same init, counter layout and conversions, so the CPU draws the numbers cuRAND draws on the GPU |
-| `random/gpu_rng.cuh` | cuRAND's Philox as the physics' generator on the GPU |
-| `random/rng_test.cuh`, `rng_test.cu`, `gpu_rng_test.cu` | `--test-rng`: Random123's known answers, and on the GPU cuRAND vs our copy, bit for bit |
-| `run/options.cuh`, `options.cu` | the command line, observers per pass from a memory budget |
-| `run/run.cuh` | the types of a run's results (counts, times, progress, the processor's description) and the clock |
-| `run/image.cuh`, `image.cu` | the image in host memory: allocate, zero, `count_photon`; saving a block of counts |
+| `main.cu` | one run: options → scene → passes → summary |
+| `processor.cuh` | what a run asks of a processor (open, load a pass, zero, trace, hand an observer to the host, close) |
+| `run/pass.cu` | one pass, its four phases timed (zero, photons, copy, save) |
+| `run/work.cu` | the work divided: chunks, observers per pass (from a memory budget), which observers a pass records |
+| `run/options.cu` | the command line |
+| `run/run.cuh` | the types of a run (counts, times, progress, the processor's description) |
+| `run/clock.cuh`, `run/host.cuh` | the monotonic clock; the host's name |
+| `run/image.cu` | the image in host memory: allocate, zero, `count_photon` |
+| `run/observer_files.cu` | an observer's two files: the image (`.bin`) and its record (`.record`) |
 | `run/files.cuh` | write to `.partial`, `fsync`, then rename: a file that exists is always whole |
-| `run/report.cuh`, `report.cu` | the output lines and the observer records |
-| `cpu/cpu.cu` | the CPU as a processor: the chunk loop with our Philox copy |
-| `gpu/gpu.cu` | the GPU as a processor: the Scene in constant memory, the kernel `trace_photons` (EP3's persistent threads and queue around the shared physics), the launch, the pinned host buffer |
-| `gpu/gpu_image.cuh`, `gpu_image.cu` | the image in device memory: allocate, zero, copy one observer back; `count_photon_atomic` |
-| `gpu/gpu_sms.cuh`, `gpu_sms.cu` | the SMs: `%smid`, the mask (`--sms N`), the work per SM (`SM`, `SMS` lines) |
-| `gpu/gpu_device.cuh`, `gpu_device.cu` | the GPU itself: CUDA errors, properties, name, compute capability, SMs |
+| `run/report.cu` | the `KEY=VALUE` lines on stdout (`PROGRESS`, `PASS`, `CONFIG`, `OBSERVER`, `SUMMARY`) |
+| `physics/real.cuh` | the `real` type (FP64, or FP32 with `-DSTAR_FP32`), math functions for both, the `HD` qualifier |
+| `physics/geometry.cuh` | 3D vectors |
+| `physics/scene.cu` | the `Scene`: flat and read-only (spots, limb darkening, which μ bins this pass records), ready for `__constant__` memory |
+| `physics/photon.cuh` | the physics of one photon, from random numbers to a pixel index. Pure: it records nothing |
+| `physics/observers.cu` | observers: inclination → μ bin, bin center, file name |
+| `random/rng.cuh` | a copy of cuRAND's Philox4_32_10 for the CPU: same init, counter layout and conversions |
+| `random/gpu_rng.cuh` | cuRAND's Philox as the physics' generator on the GPU |
+| `random/rng_test.cu`, `gpu_rng_test.cu` | `--test-rng`: Random123's known answers; on the GPU, cuRAND vs our copy, bit for bit |
+| `cpu/cpu.cu`, `cpu_device.cu` | the CPU as a processor (the chunk loop with our Philox copy); what the CPU is |
+| `gpu/gpu.cu` | the GPU as a processor: the image, the pinned host buffer, the Scene into constant memory, the kernel launched per pass |
+| `gpu/gpu_kernel.cuh` | the kernel `trace_photons`: EP3's persistent threads and queue around the shared physics |
+| `gpu/gpu_launch.cuh` | the launch: the occupancy API, the cooperative launch, the kernel's resources |
+| `gpu/gpu_image.cu` | the image in device memory: allocate, zero, copy one observer back; `count_photon_atomic` |
+| `gpu/gpu_sms.cu` | the SMs: `%smid`, the mask (`--sms N`), the work per SM |
+| `gpu/gpu_device.cu`, `gpu_check.cuh` | the GPU itself (properties, memory, name); CUDA errors |
 | `gpu/gpu_sections.cuh` | the section timers (laps with `clock64()`), only in the `sections` build variant |
 
 **The products** (`main.py` and `lab/`, Python; `argparse` only in `main.py`):
 
 | File | What it holds |
 |---|---|
-| `main.py` | the only entrypoint: the commands, their options, the menu |
-| `lab/testing.py`, `make.py`, `measurement.py`, `comparison.py` | the four products |
-| `lab/environment.py` | the checks before anything runs |
-| `lab/plan.py` | a run's prediction (time, memory, passes, disk), the minimum N and why, the confirmation |
-| `lab/points.py` | running one engine process and keeping its result (`points/<run>.json`), skipping what is done |
-| `lab/parts.py` | what each part of a measurement runs, and its analysis (`parts/<part>.json`, `figures/`) |
-| `lab/explainer.py`, `report.py` | the measurement's report: its sections (question, method, raw table, figure, meaning, caveats), the notebook, the PDF |
-| `lab/engine.py` | building the engines and talking to them: run, `--describe`, records |
-| `lab/runs.py`, `speeds.py` | the run folders and the index; the speeds measured on each host (for the predictions) |
-| `lab/checks.py`, `analysis.py` | the correctness checks (split, passes, precision, GPU = CPU bit for bit, GPU vs CPU with independent photons); images and comparisons |
-| `lab/scaling.py` | Amdahl and Gustafson: the fits and figures |
-| `lab/device.py` | the GPU's limits, registers → warps → occupancy, compile-only targets (the A30) |
-| `lab/instruction_mix.py` | the kernel's machine instructions counted by hardware unit |
-| `lab/gpu_monitor.py` | `nvidia-smi` sampled during a run: clocks, power, temperature, the clock-limit reasons |
-| `lab/videos.py` | the videos: one per observer, the grid, the views around the star; one rotation encoded once, then repeated |
-| `lab/snr.py`, `star.py` | N from the SNR, the SNR measured vs predicted; describing a star and its phases |
+| `main.py`, `lab/menu.py` | the only entrypoint: the commands and their options; the menu |
+| `lab/testing.py`, `make.py`, `ladder.py`, `measurement.py`, `comparison.py` | the products: test, make (and its SNR ladder), measure, compare |
+| `lab/paths.py`, `build.py`, `engine.py`, `key_values.py`, `observer_files.py`, `files.py` | where things are; building the engines (and the code hash); running them; their output lines; their files; files written whole |
+| `lab/plan.py`, `minimum_n.py`, `prediction.py`, `plan_display.py`, `speeds.py` | a plan of runs; the minimum N and why; a run's prediction; showing it and asking; the speeds measured here |
+| `lab/part_plans.py`, `parts.py`, `part_results.py`, `analysis_*.py` | what each part of a measurement runs; the six parts; the runs read back; one analysis per part (`parts/<part>.json`, `figures/`) |
+| `lab/points.py`, `runs.py`, `run_page.py`, `run_index.py` | running one engine process and keeping its result; the run folders, their pages and the index |
+| `lab/environment.py`, `launch_lines.py`, `gpu_monitor.py`, `prompts.py` | the checks before anything runs; the GPU and the launch; `nvidia-smi` during a run; the questions |
+| `lab/checks.py`, `check_images.py`, `independent_images.py` | the correctness checks; running and comparing their images; χ² between independent images |
+| `lab/scaling.py`, `scaling_points.py`, `scaling_laws.py`, `scaling_figures.py`, `figure_style.py` | Amdahl, Gustafson and p(N): what a run measured, the laws, the figures, their style |
+| `lab/device.py`, `occupancy.py`, `compiled_kernel.py`, `instruction_mix.py` | the GPU's limits; registers → warps → occupancy; what the compiler reports (and the A30, compile only); the machine instructions by unit |
+| `lab/report.py`, `explainer.py`, `explain_*.py`, `comparison_data.py`, `comparison_figures.py` | the notebook and PDF; the measurement's report, one file per section; the comparison's data and figures |
+| `lab/frames.py`, `mp4.py`, `videos.py`, `video_around.py` | an observer's frames as pictures; mp4 with `ffmpeg`; the videos; the views around the star |
+| `lab/budget.py`, `blur.py`, `snr.py`, `star.py` | what an image costs; how the bins blur it; the SNR, predicted and measured; a star and its phases as text |
 | `research/` | one standalone script per investigation, and their shared `common.py` ([`../docs/research.md`](../docs/research.md)) |
 
 ## What changed from EP2, and why
