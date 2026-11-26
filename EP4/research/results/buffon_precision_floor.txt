@@ -1,0 +1,25 @@
+# buffon_precision_floor.py
+# 2026-11-25 17:49 on Welton, engine code 72b86b63cbf7, Build cuda_13.3.r13.3/compiler.38244171_0
+
+What is the best π each precision of EP3 can ever give? The needle uses two uniforms from cuRAND;
+with infinitely many needles, the estimate converges to 2/P, where P is the exact fraction of all
+possible (centre, angle) draws that cross. We count P exactly, assuming an ideal generator.
+
+1. How EP3 turns cuRAND's bits into a uniform (checked on the GPU, 64 draws of a Philox state):
+   curand_uniform        = one 32-bit draw × 2^-32 + 2^-33: YES
+   curand_uniform_double = one 32-bit draw × 2^-32 + 2^-32: YES
+   So every uniform, even in FP64, takes one of 2^32 values: a needle is one of 2^64 (centre, angle) pairs.
+
+2. Every pair counted (2^32 angles × a binary search over the 2^32 centres), EP3's own arithmetic:
+   FP64: 11,743,562,013,127,994,270 of 2^64 pairs cross (4.9 s on the GPU)
+      with infinitely many needles, π → 3.141592653589796; bias +2.845e-15 → at most 14 correct decimals
+      the bias shows at 2σ after ~2.8e+30 needles (error = 2.374/√N)
+      EP3 measured (9.71e11 needles, 2026-11-08_20-36-22-gpu-fp64): π = 3.1415942 ± 0.0000024, +0.6σ from this limit
+   FP32: 11,743,562,753,682,184,622 of 2^64 pairs cross (0.2 s on the GPU)
+      with infinitely many needles, π → 3.141592455479593; bias -1.981e-07 → at most 6 correct decimals
+      the bias shows at 2σ after ~5.7e+14 needles (error = 2.374/√N)
+      EP3 measured (3.07e12 needles, 2026-11-08_21-28-23-gpu-fp32): π = 3.1415926 ± 0.0000014, +0.1σ from this limit
+   FP16: 11,744,976,819,544,092,145 of 2^64 pairs cross (0.3 s on the GPU)
+      with infinitely many needles, π → 3.141214215597848; bias -3.784e-04 → at most 3 correct decimals
+      the bias shows at 2σ after ~1.6e+08 needles (error = 2.374/√N)
+      EP3 measured (3.07e12 needles, 2026-11-08_21-42-03-gpu-fp16): π = 3.1412144 ± 0.0000014, +0.1σ from this limit

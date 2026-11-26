@@ -11,6 +11,7 @@ Status tags: **[decided]** a choice made for EP4 · **[measured]** checked on th
 | Topic | Where |
 |---|---|
 | **The plan: phases A–I, how we got here, the log of decisions and findings** | [roadmap.md](roadmap.md) |
+| **Start here to present:** the code as it runs today, one run from the command line to a pixel, EP3 then EP4, with exact lines and slides | [code_guide.md](code_guide.md) |
 | The EP4 engine, piece by piece, with the questions asked | [walkthrough.md](walkthrough.md) |
 | Piece 1: one run, the phases, the cost of counters and logging | [walkthrough.md](walkthrough.md#piece-1-one-run-from-start-to-finish) |
 | Piece 2: `real.cuh`, `HD`, overloading, `sine_from_cosine` | [walkthrough.md](walkthrough.md#piece-2-realcuh-the-precision-switch), [precision.md §8](precision.md#8-deep-dive-sine_from_cosine-and-the-fp32-correction) |

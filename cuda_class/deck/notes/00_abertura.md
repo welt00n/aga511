@@ -1,24 +1,33 @@
-## CUDA: programando a GPU
-• CUDA + os dois EPs dentro da aula
-• cada conceito chega quando um projeto precisa dele
-Boa tarde. Hoje a aula é de CUDA, a plataforma da NVIDIA para programar a GPU. E os dois projetos que fiz com ela, o EP3, a agulha de Buffon, e o EP4, a estrela, não vêm no fim: eles estão dentro da aula.
-A ideia é simples: cada conceito de CUDA aparece no momento em que um dos projetos precisa dele. Então, quando eu falar de blocos, de memória ou de ponto flutuante, vocês vão ver isso funcionando num código de verdade, com números medidos.
+## CUDA: os projetos
+• a segunda parte: os dois EPs
+• semana passada: história e fundamentos · hoje: as decisões e as medidas
+Boa tarde. Semana passada a gente viu de onde vem a GPU e os fundamentos de CUDA. Não deu tempo dos projetos, então hoje é a vez deles: o EP3, a agulha de Buffon, e o EP4, a estrela.
 ▶ Ligar o relógio do tablet com o primeiro ▶.
 
 ## Roteiro
-• 10 partes, 3 blocos
-• fundamentos → guia da NVIDIA com o nosso código → projetos
-• 2 capítulos do guia antes do Buffon, 2 antes da estrela
-A aula tem dez partes, em três blocos. Primeiro os fundamentos: um pouco de história e a arquitetura da GPU.
-Depois, o guia oficial da NVIDIA, o CUDA Programming Guide. Vou passar por quatro capítulos dele, mas sempre usando o nosso código como exemplo. Dois capítulos vêm antes do Buffon: o modelo de execução, com SPMD e SIMT, e o ponto flutuante. Os outros dois vêm antes da estrela: a memória e a ocupação.
-E o fio de tudo está escrito embaixo: um conceito nasce de um problema, é explicado, e depois é medido num projeto.
-▶ Não ler a lista. Apontar os três blocos.
+• 4 partes: recapitulação, EP3, EP4, conclusão
+• o que não é trivial, ligado ao fundamento
+Hoje são quatro partes. Uma recapitulação rápida dos fundamentos, o EP3, o EP4, e a conclusão.
+Em cada projeto eu não vou mostrar o trivial: vou mostrar as decisões que não são óbvias, cada uma ligada a um fundamento da semana passada, e o que eu medi.
+▶ Não ler a lista. Apontar as quatro partes.
 
-## O fio da aula
-• cada linha: uma ponte
-• exemplo: o SM nasce em 2006 → por dentro → unidade de toda aceleração
-• voltamos aqui no fim
-Esta tabela é o mapa das pontes que vamos atravessar. Cada linha é um conceito: onde ele nasceu na história, onde vou explicá-lo, e onde ele aparece medido num dos projetos.
-Um exemplo: o SM, o multiprocessador. Ele nasce em 2006, com a G80. Nos fundamentos vamos ver o que há dentro dele. E no fim ele vira a unidade de toda aceleração que eu meço: um SM contra trinta e seis SMs.
-Não vou ler a tabela agora. Vamos voltar a ela no fechamento, e aí cada linha vai fazer sentido.
-▶ Escolher uma linha (o SM) e contar a ponte inteira, como exemplo.
+## divisor
+• Parte 1 de 4, ~3 min
+• recapitular, não reensinar
+Parte 1: uma recapitulação rápida. Só os fundamentos da semana passada que os projetos usam.
+
+## Onde paramos
+• SM, warp · kernel, índice, threads persistentes
+• redução, atômicos, a fila
+• Philox, um fluxo por pedaço
+• memória, ocupação · Amdahl, Gustafson
+Onde paramos. Seis ideias da semana passada, que hoje vão aparecer o tempo todo.
+O SM: a unidade da GPU, 36 no meu laptop, 56 na A30, cada um com 4 partições de 32 faixas; e o warp, 32 threads que andam juntos.
+O kernel: um programa escrito para um thread e lançado em milhares; o índice de cada thread, os blocos, e os threads persistentes.
+Cooperar: a redução, os atômicos, e a fila de pedaços, onde quem termina antes pega mais.
+Números aleatórios: o Philox, um contador em vez de um estado, e um fluxo por pedaço.
+Memória e ocupação: onde cada dado mora, e os registradores decidindo quantos warps cabem.
+E Amdahl: a parte serial é o teto, e com N maior o p cresce.
+Nos projetos, cada slide tem no canto uma setinha dizendo de qual dessas ideias ele vem.
+▶ Ler os cartões rápido; é recapitulação, não aula nova.
+

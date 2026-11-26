@@ -26,7 +26,7 @@
   <ul>
     <li>pixels independentes (1999) → o kernel → <strong>um fóton por iteração</strong></li>
     <li>o SM (2006) → um bloco por SM, threads persistentes → <strong>a unidade de toda aceleração</strong></li>
-    <li>FP64 (2008) → unidades separadas → <strong>16× aqui</strong>, <strong>1,8× na A30</strong></li>
+    <li>FP64 (2008) → unidades separadas → <strong>16,6× aqui</strong>, <strong>1,8× na A30</strong></li>
     <li>a hierarquia de memória (2010) → <strong>o fóton, a estrela, a imagem</strong></li>
     <li>cooperar custa → atômicos → <strong>uma agulha não espera outra</strong></li>
     <li>números aleatórios em paralelo → um fluxo por pedaço → <strong>a mesma imagem na CPU e na GPU</strong></li>
@@ -72,24 +72,6 @@ python main.py compare A B               <span class="dim"># duas máquinas lado
   </ul>
   <aside class="notes">O engine é o projeto; o orquestrador é como ele é apresentado e analisado. Todos os gráficos desta aula foram feitos por estes comandos, no laptop e na A30.</aside>
 </section>
-
-<section>
-  <h2>Para levar: o guia, com o nosso código</h2>
-  <div class="columns top">
-    <div class="main">
-      <ul>
-        <li><strong>I. o modelo de execução</strong>: o nosso lançamento, linha por linha</li>
-        <li><strong>II. ponto flutuante</strong>: o Buffon em três precisões, a estrela bit a bit</li>
-        <li><strong>III. a memória</strong>: a tabela do guia com a coluna do EP4; a imagem como histograma</li>
-        <li><strong>IV. a ocupação</strong>: o que o guia recomenda e o que medimos</li>
-      </ul>
-      <p class="concept">Cada seção: a ideia do guia (com a seção para citar), o nosso código, o nosso número, e o comando que o reproduz.</p>
-    </div>
-  </div>
-  <p class="source">cuda_class/deck/guia.html · github.com/welt00n/aga511</p>
-  <aside class="notes"></aside>
-</section>
-
 <section>
   <p class="statement">Obrigado!<small>Perguntas?</small></p>
   <aside class="notes"></aside>

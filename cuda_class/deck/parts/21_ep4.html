@@ -1,3 +1,8 @@
+<section class="divider" data-part="3">
+  <p class="promise">A mesma estrutura do Buffon, mas o resultado é uma imagem: o mesmo Philox na CPU e na GPU, a imagem como histograma, a ocupação nas duas GPUs, e a parte serial que é a imagem.</p>
+  <aside class="notes"></aside>
+</section>
+
 <section>
   <h2>EP4: a estrela</h2>
   <div class="columns">
@@ -111,31 +116,39 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
 </section>
 
 <section>
-  <h2>Onde mora cada coisa</h2>
-  <p class="hook">↩ a memória</p>
-  <svg class="d" viewBox="0 0 1180 390" width="1180">
-    <rect class="gray" x="40" y="20" width="520" height="70"/><text class="mid bold" x="300" y="50">memória constante: a estrela</text><text class="small mid" x="300" y="74">manchas, limbo, bins · 18 048 bytes · todos leem o mesmo</text>
-    <g>
-      <rect class="device" x="40" y="150" width="120" height="80"/><text class="small mid" x="100" y="185">fóton</text><text class="tiny mid" x="100" y="205">registradores</text>
-      <rect class="device" x="173" y="150" width="120" height="80"/><text class="small mid" x="233" y="185">fóton</text><text class="tiny mid" x="233" y="205">registradores</text>
-      <rect class="device" x="306" y="150" width="120" height="80"/><text class="small mid" x="366" y="185">fóton</text><text class="tiny mid" x="366" y="205">registradores</text>
-      <rect class="device" x="440" y="150" width="120" height="80"/><text class="small mid" x="500" y="185">fóton</text><text class="tiny mid" x="500" y="205">registradores</text>
-    </g>
-    <path class="line-muted" d="M100 90V146M233 90V146M366 90V146M500 90V146" marker-end="url(#arrow-muted)"/>
-    <rect class="gray" x="40" y="300" width="520" height="60"/><text class="mid" x="300" y="328">fila de pedaços</text><text class="small mid mono" x="300" y="350">atomicAdd(&amp;próximo, 1)</text>
-    <path class="line-muted" d="M100 300V234M233 300V234M366 300V234M500 300V234" marker-end="url(#arrow-muted)"/>
-    <rect class="host" x="660" y="20" width="490" height="340"/>
-    <text class="mid bold" x="905" y="52">memória global: a imagem</text>
-    <text class="small mid" x="905" y="76">observadores × quadros × 1024² contagens · 5 GB</text>
-    <path class="line-muted" d="M700 100H1110M700 140H1110M700 180H1110M700 220H1110M700 260H1110M700 300H1110M700 100V340M760 100V340M820 100V340M880 100V340M940 100V340M1000 100V340M1060 100V340M1110 100V340M700 340H1110"/>
-    <path class="line-host" d="M560 190C610 190 620 160 760 160M560 200C620 210 700 260 880 240" marker-end="url(#arrow-host)"/>
-    <text class="small host-ink" x="590" y="290">atomicAdd(pixel, 1)</text>
+  <h2>Os pedaços nunca repetem números: por construção, e medido</h2>
+  <p class="hook">↩ números aleatórios</p>
+  <svg class="d" viewBox="0 0 1180 170" width="1180">
+    <text class="small muted" x="40" y="22">o contador do Philox: 128 bits</text>
+    <rect class="device" x="40" y="34" width="380" height="64"/><text class="mid bold" x="230" y="62">pedaço c</text><text class="small mid" x="230" y="86">64 bits de cima (a subsequência)</text>
+    <rect class="gray" x="420" y="34" width="380" height="64"/><text class="mid bold" x="610" y="62">sorteio i do pedaço</text><text class="small mid" x="610" y="86">64 bits de baixo: 2⁶⁶ números</text>
+    <line class="line" x1="800" y1="66" x2="866" y2="66" marker-end="url(#arrow)"/>
+    <rect class="good" x="870" y="34" width="280" height="64"/><text class="mid bold" x="1010" y="62">Philox-4×32-10</text><text class="small mid" x="1010" y="86">chave = a semente</text>
+    <text class="small mono" x="40" y="130">curand_init(semente, c, 0)</text>
+    <text class="small" x="870" y="130">contadores diferentes → saídas diferentes</text>
+    <text class="small muted" x="870" y="152">(com a chave fixa, é uma bijeção)</text>
   </svg>
-  <p class="note">Constante em vez de global para a estrela: medido pela variante <code>scene_in_global</code>. Os atômicos em bilhões de pixels diferentes raramente fazem fila.</p>
-  <p class="source">main.py measure → parts/kernel.json (resources, variants)</p>
-  <aside class="notes">O fóton vive inteiro em registradores (80 em FP64). A estrela é lida por todos os threads: memória constante, com broadcast. A imagem é grande demais para qualquer outra coisa: memória global, com um atômico por fóton.</aside>
+  <div class="columns top">
+    <div class="half fragment">
+      <h3>por construção</h3>
+      <ul>
+        <li>para invadir o vizinho, um pedaço teria de sortear <strong>2⁶⁶ ≈ 7·10¹⁹</strong> números</li>
+        <li>um pedaço do EP4 sorteia <strong>no máximo 5&nbsp;138</strong> (5 por fóton, 6 na penumbra); o do EP3, 8&nbsp;192</li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>medido</h3>
+      <ul>
+        <li>10⁸ fótons em 102&nbsp;000 pedaços, até o pedaço 1,5·10¹⁰: <strong>nenhum sai da sua subsequência</strong></li>
+        <li>pedaços vizinhos (distâncias 1 a 4096): correlação <strong>&lt; 5·10⁻⁵</strong>, em 5,4·10⁸ números</li>
+        <li>fótons por pedaço variam como fótons independentes: dispersão 1,004 ± 0,005</li>
+        <li>nenhum bloco de 128 bits se repete</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">pesquisa: EP4/research/chunk_streams.py → research/results/chunk_streams.txt (o contador, lido pelo próprio motor)</p>
+  <aside class="notes"></aside>
 </section>
-
 <section>
   <h2>A imagem é um histograma de fótons</h2>
   <p class="hook">↩ atômicos · memória</p>
@@ -335,16 +348,16 @@ PHILOX_TESTS=<span class="pass">PASS</span>
 </section>
 
 <section>
-  <h2>FP64 é 16× mais lento que FP32 aqui, não 64×</h2>
+  <h2>FP64 é 16,6× mais lento que FP32 aqui, não 64×</h2>
   <p class="hook">↩ o hardware · ponto flutuante</p>
   <ul>
     <li>o laptop tem 2 unidades FP64 por SM contra 128 faixas FP32: a razão de pico é 1:64</li>
-    <li class="fragment">medido: <strong>16,2×</strong>, porque o kernel não é só FP64: o Philox, os índices, os bins são inteiros; senos e cossenos usam outra unidade</li>
+    <li class="fragment">medido: <strong>16,6×</strong>, porque o kernel não é só FP64: o Philox, os índices, os bins são inteiros; senos e cossenos usam outra unidade</li>
     <li class="fragment">o código FP64 tem 1 063 <code>NOP</code>s em 2 744 instruções: o compilador faz o warp <strong>esperar</strong> o resultado das poucas unidades FP64</li>
     <li class="fragment">por isso a ocupação não ajuda em FP64: a fila é na unidade, não na memória</li>
   </ul>
   <p class="question fragment">na A30 (32 FP64 por SM), FP64 deve custar quanto em relação a FP32?</p>
-  <p class="source">main.py measure → parts/validation.json (speed_ratio), parts/kernel.json (instruction_mix); a leitura dos NOPs: research/nop_runs.py</p>
+  <p class="source">main.py measure → parts/speed.json (fótons/s), parts/kernel.json (instruction_mix); a leitura dos NOPs: research/nop_runs.py</p>
   <aside class="notes">A contagem de instruções é estática (o que está no código, não o que executa). Que os NOPs são esperas antes de DFMA/DMUL/DADD veio de uma investigação (research/nop_runs.py), não do orquestrador: dizer isso.</aside>
 </section>
 
@@ -398,13 +411,13 @@ PHILOX_TESTS=<span class="pass">PASS</span>
     <tbody>
       <tr><td>fótons</td><td class="number">216,9 s</td><td class="number">6,0 s</td><td>36,3×</td></tr>
       <tr class="fragment"><td>preparar + copiar + <strong>salvar 5 GB</strong> + resto</td><td class="number">6,6 s</td><td class="number">5,6 s</td><td>~1×</td></tr>
-      <tr class="fragment total"><td>execução inteira</td><td class="number">223,5 s</td><td class="number">11,6 s</td><td><strong>19,3×</strong></td></tr>
+      <tr class="fragment total"><td>execução inteira</td><td class="number">223,5 s</td><td class="number">11,5 s</td><td><strong>19,3×</strong></td></tr>
     </tbody>
   </table>
   <p class="question fragment">antes da última linha: quanto deve dar a execução inteira?</p>
   <p class="concept fragment"><strong>A parte serial de uma imagem de alta resolução é a própria imagem.</strong></p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64: phases, speedup_photon_phase, speedup_whole_run)</p>
-  <aside class="notes">O EP3 tinha 0,15 s de parte serial (o contexto). O EP4 tem 5,6 s: salvar 5 GB (~4,3 s), preparar (~0,7 s), copiar de volta (~0,4 s).</aside>
+  <aside class="notes">O EP3 tinha 0,15 s de parte serial (o contexto). O EP4 tem 5,6 s em 36 SMs: salvar 5 GB (4,3 s), preparar (0,7 s), copiar de volta (0,4 s).</aside>
 </section>
 
 <section>
@@ -413,10 +426,10 @@ PHILOX_TESTS=<span class="pass">PASS</span>
   <div class="figure"><img src="figures/phases_fp64.png" style="max-height: 410px" alt="Fases de uma execução do EP4, 1 SM e 36 SMs"></div>
   <ul>
     <li class="fragment">em 1 SM, os fótons são 97% do tempo; em 36 SMs, só <strong>52%</strong></li>
-    <li class="fragment">salvar 5 GB leva ~4,3 s, com 1 SM ou com 36: <strong>calcular é barato; mover dados não é</strong></li>
+    <li class="fragment">salvar 5 GB leva 4,3 a 4,9 s, com 1 SM ou com 36: <strong>calcular é barato; mover dados não é</strong></li>
   </ul>
   <p class="source">main.py measure → figures/phases_fp64.png, parts/scaling.json (phases)</p>
-  <aside class="notes">FP64, N = 4·10⁹. 1 SM: 216,9 s de fótons em 223,5 s. 36 SMs: preparar 0,7 s, fótons 6,0 s, copiar de volta 0,4 s, salvar 4,3 s; total 11,5 s. O que não encolhe com os SMs é a parte serial: guardar esta figura para Amdahl.</aside>
+  <aside class="notes">FP64, N = 4·10⁹. 1 SM: 216,9 s de fótons em 223,5 s, salvar 4,9 s. 36 SMs: preparar 0,7 s, fótons 6,0 s, copiar de volta 0,4 s, salvar 4,3 s; total 11,5 s. O que não encolhe com os SMs é a parte serial: guardar esta figura para Amdahl.</aside>
 </section>
 
 <section>
@@ -469,7 +482,7 @@ PHILOX_TESTS=<span class="pass">PASS</span>
       <p class="hook-what">\(N = 1{,}56\times10^{13}\) fótons, <strong>FP32</strong>, 4 observadores · as imagens somam ~20 GB</p>
       <div class="big-stat">
         <div><b>1 h 43 min</b><span><strong>laptop</strong>, 8 GB → <strong>4 passes</strong><br>1,1 × 10¹⁰ fótons/s; 93 min de fótons</span></div>
-        <div class="a30-card"><b class="a30">[medido: —]</b><span><strong>A30</strong>, 24 GB → <strong>1 passe</strong><br>0,86 × 10¹⁰ fótons/s (medido na pituna)</span></div>
+        <div class="a30-card"><!-- [sexta] trocar pelo tempo medido em runs/make/…-2048-… da A30 --><b class="a30">~30 min</b><span><strong>A30</strong>, 24 GB → <strong>1 passe</strong><br><em>previsto</em> com 0,86 × 10¹⁰ fótons/s (medido na pituna)</span></div>
       </div>
       <p class="punch fragment">Em FP32, por fóton, o laptop é mais rápido. Mas a A30 traça os fótons uma vez só: a memória decide quantas vezes traçamos.</p>
       <p class="hook-more">SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</p>
@@ -498,13 +511,14 @@ PHILOX_TESTS=<span class="pass">PASS</span>
       <ul>
         <li>fótons, 56 SMs contra 1: <strong>48,7×</strong> (\(p = 0{,}9969\)); em ciclos, 55,7×</li>
         <li class="fragment"><em>clock</em> durante os fótons: 1 440 MHz num SM, 1 255 MHz em todos</li>
+        <!-- [sexta] trocar pelos números da medida com o disco local -->
         <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); teto \(1/s \approx 4\)</li>
-        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar a imagem no disco do IAG <strong>13 s</strong> (laptop: 4,5 s)</li>
+        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar 5 GB <strong>13 s</strong>: o disco do IAG é compartilhado, e salvar levou de 6 a 35 s conforme a hora (laptop: 4,3 a 4,9 s)</li>
         <li class="fragment">o N foi medido para o laptop; na A30 ele é pequeno demais: Gustafson pede N maior (fraca: eficiência 1,0)</li>
       </ul>
     </div>
   </div>
-  <p class="source">main.py measure, na A30 → figures/amdahl_ceiling_fp64.png, figures/phases_fp64.json, parts/scaling.json</p>
+  <p class="source">main.py measure, na A30 → figures/amdahl_ceiling_fp64.png, figures/phases_fp64.json, parts/scaling.json; o disco: research/a30_save_noise.py</p>
   <aside class="notes">Amdahl ao vivo. O trabalho escala quase perfeito (ciclos 55,7× em 56 SMs); o tempo dos fótons perde um pouco porque o clock cai quando todos os SMs trabalham. Mas a execução inteira é dominada por salvar a imagem: 0,6 s de fótons contra 13 s de disco. A cura não é mais SMs, é mais trabalho por execução (Gustafson): na escala fraca a eficiência fica em 1,0.</aside>
 </section>
 

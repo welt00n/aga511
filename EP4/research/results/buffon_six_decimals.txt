@@ -1,0 +1,19 @@
+# buffon_six_decimals.py
+# 2026-11-25 21:47 on Welton, engine code 72b86b63cbf7, Build cuda_13.3.r13.3/compiler.38244171_0
+
+EP3's slide says 6 decimals of π take 14 min in FP64 and 51 s in FP32 on the laptop's GPU. Those are
+predictions of EP3's measured model (error = k/√N, T = a + bN), whose largest runs had 3.2e10 (FP64) and
+1e11 (FP32) needles. Here EP3's engine (EP3/buffon.cu as committed, built as buffon.py builds it) runs
+that N directly, on all SMs, after a warm-up.
+
+FP32: EP3's fit (run 2026-11-08_21-28-23-gpu-fp32): error = 2.33/√N, T = 0.1531 s + 9.315e-12 s × N
+   6 decimals (error 1e-6) need N = (2.33/1e-6)² = 5.429e+12 needles: predicted 50.7 s
+   seed 42: π = 3.141592824 ± 1.02e-06, off by +1.70e-07 (+0.2σ); 58.1 s on 36 SMs at 2025 MHz
+   seed 43: π = 3.141590830 ± 1.02e-06, off by -1.82e-06 (-1.8σ); 52.0 s on 36 SMs at 2025 MHz
+   seed 44: π = 3.141592263 ± 1.02e-06, off by -3.91e-07 (-0.4σ); 53.1 s on 36 SMs at 2025 MHz
+   measured 53.1 s (median of 3) vs predicted 50.7 s: ratio 1.046
+
+FP64: EP3's fit (run 2026-11-08_20-36-22-gpu-fp64): error = 2.38/√N, T = 0.1515 s + 1.511e-10 s × N
+   6 decimals (error 1e-6) need N = (2.38/1e-6)² = 5.664e+12 needles: predicted 856.0 s
+   seed 42: π = 3.141593319 ± 9.97e-07, off by +6.65e-07 (+0.7σ); 830.2 s on 36 SMs at 2025 MHz
+   measured 830.2 s (median of 1) vs predicted 856.0 s: ratio 0.970

@@ -14,10 +14,10 @@
       "registers": 80,
       "spill_bytes": 0,
       "registers_per_warp": 2560,
-      "warps_allowed_by_registers": 25,
+      "warps_allowed_by_registers": 24,
       "max_warps": 48,
-      "threads_per_sm": 800,
-      "occupancy_at_most": 0.5208333333333334
+      "threads_per_sm": 768,
+      "occupancy_at_most": 0.5
     },
     "fp32": {
       "registers": 67,
@@ -57,7 +57,7 @@
         "image_equals_baseline": true,
         "cap": "none",
         "spill_bytes": 0,
-        "warps_allowed_by_registers": 25,
+        "warps_allowed_by_registers": 24,
         "instructions": 2744,
         "local_stores": 2,
         "local_loads": 3,
@@ -185,7 +185,7 @@
         "image_equals_baseline": true,
         "cap": 48,
         "spill_bytes": 164,
-        "warps_allowed_by_registers": 42,
+        "warps_allowed_by_registers": 40,
         "instructions": 2992,
         "local_stores": 25,
         "local_loads": 20,
@@ -217,7 +217,7 @@
         "image_equals_baseline": true,
         "cap": 40,
         "spill_bytes": 344,
-        "warps_allowed_by_registers": 51,
+        "warps_allowed_by_registers": 48,
         "instructions": 3104,
         "local_stores": 68,
         "local_loads": 48,
@@ -379,7 +379,7 @@
         "image_equals_baseline": true,
         "cap": 48,
         "spill_bytes": 24,
-        "warps_allowed_by_registers": 42,
+        "warps_allowed_by_registers": 40,
         "instructions": 1640,
         "local_stores": 11,
         "local_loads": 14,
@@ -411,7 +411,7 @@
         "image_equals_baseline": true,
         "cap": 40,
         "spill_bytes": 80,
-        "warps_allowed_by_registers": 51,
+        "warps_allowed_by_registers": 48,
         "instructions": 1664,
         "local_stores": 18,
         "local_loads": 20,
@@ -468,19 +468,19 @@
           "registers": 96,
           "spill_bytes": 0,
           "registers_per_warp": 3072,
-          "warps_allowed_by_registers": 21,
+          "warps_allowed_by_registers": 20,
           "max_warps": 64,
-          "threads_per_sm": 672,
-          "occupancy_at_most": 0.328125
+          "threads_per_sm": 640,
+          "occupancy_at_most": 0.3125
         },
         "fp32": {
           "registers": 76,
           "spill_bytes": 0,
           "registers_per_warp": 2560,
-          "warps_allowed_by_registers": 25,
+          "warps_allowed_by_registers": 24,
           "max_warps": 64,
-          "threads_per_sm": 800,
-          "occupancy_at_most": 0.390625
+          "threads_per_sm": 768,
+          "occupancy_at_most": 0.375
         }
       }
     }

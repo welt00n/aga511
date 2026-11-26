@@ -1,0 +1,87 @@
+# a30_save_noise.py
+# 2026-11-25 21:48 on Welton, engine code 72b86b63cbf7, Build cuda_13.3.r13.3/compiler.38244171_0
+
+On the A30 the whole run scaled only 2.9× (FP64, 56 SMs vs 1): the save took ~13 s at 1 and 56 SMs,
+~7 s in between. Is that the SM count, or the moment? Every run's save time, in the order they ran.
+
+A30, pituna (2026-11-23_16-18-11-pituna-all): saving the 5.03 GB image, in the order the runs were made
+   every run                           202 runs: median  7.94 s, from  6.26 to 34.82 s
+   runs 1–40 (16:18–16:52)              40 runs: median 12.12 s, from  7.71 to 34.82 s
+   runs 41–80 (16:52–17:06)             40 runs: median  7.97 s, from  6.90 to 16.60 s
+   runs 81–120 (17:06–17:41)            40 runs: median  8.27 s, from  6.26 to 12.58 s
+   runs 121–160 (17:41–18:15)           40 runs: median  7.27 s, from  6.51 to 12.23 s
+   runs 161–200 (18:16–18:39)           40 runs: median  7.07 s, from  6.36 to 11.90 s
+   runs 201–202 (18:50–18:50)            2 runs: median  7.03 s, from  6.83 to  7.23 s
+   per SM count:
+   on 1 SMs                             18 runs: median  7.69 s, from  6.57 to 13.77 s
+   on 2 SMs                             12 runs: median  7.19 s, from  6.68 to  7.96 s
+   on 3 SMs                             12 runs: median  6.95 s, from  6.43 to  7.53 s
+   on 4 SMs                             12 runs: median  7.36 s, from  6.75 to 10.19 s
+   on 6 SMs                             12 runs: median  7.94 s, from  6.92 to 10.80 s
+   on 9 SMs                             12 runs: median  8.01 s, from  6.65 to 12.41 s
+   on 12 SMs                            12 runs: median  8.14 s, from  6.79 to 15.12 s
+   on 18 SMs                            12 runs: median  8.13 s, from  6.36 to 11.58 s
+   on 24 SMs                            12 runs: median  7.57 s, from  6.53 to 11.13 s
+   on 36 SMs                            12 runs: median  7.06 s, from  6.51 to  9.92 s
+   on 48 SMs                            12 runs: median  8.61 s, from  6.72 to 12.23 s
+   on 56 SMs                            64 runs: median 10.11 s, from  6.26 to 34.82 s
+
+   the strong sweeps' runs on 1 and 56 SMs (the two ends of the whole-run speedup):
+     16:19:17 run   3 gpu64-n3.00e09-r1-frames300-size1024       save   8.01 s
+     16:20:05 run   4 gpu64-sms01-n3.00e09-r1-frames300-size1024 save   8.65 s
+     16:20:27 run   5 gpu32-n5.00e10-r1-frames300-size1024       save   7.71 s
+     16:26:08 run   6 gpu32-sms01-n5.00e10-r1-frames300-size1024 save  13.62 s
+     16:26:30 run   7 gpu64-n3.00e09-r2-frames300-size1024       save  12.92 s
+     16:27:23 run   8 gpu64-sms01-n3.00e09-r2-frames300-size1024 save  13.77 s
+     16:27:56 run   9 gpu32-n5.00e10-r2-frames300-size1024       save  19.08 s
+     16:33:38 run  10 gpu32-sms01-n5.00e10-r2-frames300-size1024 save  13.33 s
+     16:34:04 run  11 gpu64-n3.00e09-r3-frames300-size1024       save  15.42 s
+     16:34:56 run  12 gpu64-sms01-n3.00e09-r3-frames300-size1024 save  13.14 s
+     16:35:26 run  13 gpu32-n5.00e10-r3-frames300-size1024       save  15.11 s
+     16:41:08 run  14 gpu32-sms01-n5.00e10-r3-frames300-size1024 save  13.71 s
+
+   free on pituna's /dados: 1918 GB when the measurement started (16:18), 1587 GB at 18:59; our runs kept at most 5 GB at a time
+
+   FP64 strong sweep, medians of 3 (parts/scaling.json): 1 SM vs 56 SMs
+     photons    30.35 s →   0.62 s:  48.7×
+     save       13.14 s →  12.92 s:   1.0×
+     whole      46.17 s →  16.00 s:   2.9×
+
+Laptop (2026-11-22_20-25-24-Welton-all): saving the 5.03 GB image, in the order the runs were made
+   every run                           240 runs: median  4.22 s, from  3.02 to  6.99 s
+   runs 1–40 (20:25–20:52)              40 runs: median  4.37 s, from  3.72 to  5.73 s
+   runs 41–80 (20:52–21:06)             40 runs: median  4.37 s, from  3.88 to  5.13 s
+   runs 81–120 (21:07–21:17)            40 runs: median  3.95 s, from  3.02 to  6.99 s
+   runs 121–160 (21:19–21:33)           40 runs: median  4.28 s, from  3.52 to  5.03 s
+   runs 161–200 (21:33–21:49)           40 runs: median  4.14 s, from  3.05 to  5.41 s
+   runs 201–240 (21:50–22:48)           40 runs: median  3.98 s, from  3.10 to  5.54 s
+   per SM count:
+   on 1 SMs                             37 runs: median  4.23 s, from  3.05 to  5.68 s
+   on 2 SMs                             15 runs: median  4.25 s, from  3.43 to  4.85 s
+   on 3 SMs                             15 runs: median  4.30 s, from  3.65 to  5.03 s
+   on 4 SMs                             15 runs: median  4.36 s, from  3.53 to  5.02 s
+   on 6 SMs                             15 runs: median  4.38 s, from  3.53 to  4.75 s
+   on 9 SMs                             15 runs: median  4.33 s, from  3.59 to  5.41 s
+   on 12 SMs                            15 runs: median  4.30 s, from  3.53 to  5.16 s
+   on 18 SMs                            15 runs: median  4.10 s, from  3.60 to  4.74 s
+   on 24 SMs                            15 runs: median  4.19 s, from  3.65 to  4.79 s
+   on 36 SMs                            83 runs: median  4.18 s, from  3.02 to  6.99 s
+
+   the strong sweeps' runs on 1 and 36 SMs (the two ends of the whole-run speedup):
+     20:26:21 run   4 gpu64-n4.00e09-r1-frames300-size1024       save   4.08 s
+     20:30:07 run   5 gpu64-sms01-n4.00e09-r1-frames300-size1024 save   5.21 s
+     20:30:19 run   6 gpu32-n5.00e10-r1-frames300-size1024       save   4.18 s
+     20:33:13 run   7 gpu32-sms01-n5.00e10-r1-frames300-size1024 save   4.88 s
+     20:33:28 run   8 gpu64-n4.00e09-r2-frames300-size1024       save   4.74 s
+     20:37:14 run   9 gpu64-sms01-n4.00e09-r2-frames300-size1024 save   4.93 s
+     20:37:27 run  10 gpu32-n5.00e10-r2-frames300-size1024       save   4.57 s
+     20:40:11 run  11 gpu32-sms01-n5.00e10-r2-frames300-size1024 save   4.35 s
+     20:40:25 run  12 gpu64-n4.00e09-r3-frames300-size1024       save   4.25 s
+     20:44:07 run  13 gpu64-sms01-n4.00e09-r3-frames300-size1024 save   4.43 s
+     20:44:19 run  14 gpu32-n5.00e10-r3-frames300-size1024       save   4.43 s
+     20:47:06 run  15 gpu32-sms01-n5.00e10-r3-frames300-size1024 save   4.23 s
+
+   FP64 strong sweep, medians of 3 (parts/scaling.json): 1 SM vs 36 SMs
+     photons   216.90 s →   5.98 s:  36.3×
+     save        4.93 s →   4.25 s:   1.2×
+     whole     223.47 s →  11.55 s:  19.3×

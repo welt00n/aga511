@@ -18,14 +18,9 @@ SECTION = re.compile(r"<section.*?</section>", re.S)
 ASIDE = re.compile(r'<aside class="notes">.*?</aside>', re.S)
 CUE, ACTION = "•", "▶"
 CHAPTERS = {
-    "00_abertura": ("Abertura", ""), "01_introducao": ("1. Introdução", ""),
-    "10_hardware": ("2. Fundamentos", "o hardware"), "11_modelo": ("2. Fundamentos", "o modelo de programação"),
-    "12_compilar": ("2. Fundamentos", "compilar"), "13_cooperar": ("2. Fundamentos", "cooperar"),
-    "14_ponto_flutuante": ("2. Fundamentos", "ponto flutuante"),
-    "15_aleatorios": ("2. Fundamentos", "números aleatórios"), "16_memoria": ("2. Fundamentos", "a memória"),
-    "17_ocupacao": ("2. Fundamentos", "a ocupação"), "18_amdahl": ("2. Fundamentos", "a lei de Amdahl"),
-    "20_ep3": ("3. Projetos", "EP3: a agulha de Buffon"), "21_ep4": ("3. Projetos", "EP4: a estrela"),
-    "30_conclusao": ("4. Conclusão", ""),
+    "00_abertura": ("1. Recapitulação", ""),
+    "20_ep3": ("2. EP3", "a agulha de Buffon"), "21_ep4": ("3. EP4", "a estrela"),
+    "30_conclusao": ("4. Conclusão", ""), "40_extras": ("Extras", "para perguntas"),
 }
 
 

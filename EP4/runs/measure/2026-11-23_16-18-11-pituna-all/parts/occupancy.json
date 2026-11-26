@@ -14,19 +14,19 @@
       "registers": 102,
       "spill_bytes": 0,
       "registers_per_warp": 3328,
-      "warps_allowed_by_registers": 19,
+      "warps_allowed_by_registers": 16,
       "max_warps": 64,
-      "threads_per_sm": 608,
-      "occupancy_at_most": 0.296875
+      "threads_per_sm": 512,
+      "occupancy_at_most": 0.25
     },
     "fp32": {
       "registers": 76,
       "spill_bytes": 0,
       "registers_per_warp": 2560,
-      "warps_allowed_by_registers": 25,
+      "warps_allowed_by_registers": 24,
       "max_warps": 64,
-      "threads_per_sm": 800,
-      "occupancy_at_most": 0.390625
+      "threads_per_sm": 768,
+      "occupancy_at_most": 0.375
     }
   },
   "rows": {
@@ -57,7 +57,7 @@
         "image_equals_baseline": true,
         "cap": "none",
         "spill_bytes": 0,
-        "warps_allowed_by_registers": 19,
+        "warps_allowed_by_registers": 16,
         "instructions": 1648,
         "local_stores": 7,
         "local_loads": 7,
@@ -185,7 +185,7 @@
         "image_equals_baseline": true,
         "cap": 48,
         "spill_bytes": 180,
-        "warps_allowed_by_registers": 42,
+        "warps_allowed_by_registers": 40,
         "instructions": 1904,
         "local_stores": 52,
         "local_loads": 49,
@@ -217,7 +217,7 @@
         "image_equals_baseline": true,
         "cap": 40,
         "spill_bytes": 296,
-        "warps_allowed_by_registers": 51,
+        "warps_allowed_by_registers": 48,
         "instructions": 1936,
         "local_stores": 75,
         "local_loads": 72,
@@ -283,7 +283,7 @@
         "image_equals_baseline": true,
         "cap": "none",
         "spill_bytes": 0,
-        "warps_allowed_by_registers": 25,
+        "warps_allowed_by_registers": 24,
         "instructions": 1576,
         "local_stores": 8,
         "local_loads": 12,
@@ -379,7 +379,7 @@
         "image_equals_baseline": true,
         "cap": 48,
         "spill_bytes": 36,
-        "warps_allowed_by_registers": 42,
+        "warps_allowed_by_registers": 40,
         "instructions": 1744,
         "local_stores": 17,
         "local_loads": 21,
@@ -411,7 +411,7 @@
         "image_equals_baseline": true,
         "cap": 40,
         "spill_bytes": 52,
-        "warps_allowed_by_registers": 51,
+        "warps_allowed_by_registers": 48,
         "instructions": 1792,
         "local_stores": 20,
         "local_loads": 26,
@@ -468,19 +468,19 @@
           "registers": 102,
           "spill_bytes": 0,
           "registers_per_warp": 3328,
-          "warps_allowed_by_registers": 19,
+          "warps_allowed_by_registers": 16,
           "max_warps": 64,
-          "threads_per_sm": 608,
-          "occupancy_at_most": 0.296875
+          "threads_per_sm": 512,
+          "occupancy_at_most": 0.25
         },
         "fp32": {
           "registers": 76,
           "spill_bytes": 0,
           "registers_per_warp": 2560,
-          "warps_allowed_by_registers": 25,
+          "warps_allowed_by_registers": 24,
           "max_warps": 64,
-          "threads_per_sm": 800,
-          "occupancy_at_most": 0.390625
+          "threads_per_sm": 768,
+          "occupancy_at_most": 0.375
         }
       }
     }

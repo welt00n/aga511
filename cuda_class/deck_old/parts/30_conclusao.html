@@ -1,0 +1,96 @@
+<section class="divider" data-part="4">
+  <p class="promise">O fio de volta, três lições, e como reproduzir cada número desta aula.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>EP3 e EP4, lado a lado</h2>
+  <table class="compact">
+    <thead><tr><th></th><th>EP3: a agulha de Buffon</th><th>EP4: a estrela</th></tr></thead>
+    <tbody>
+      <tr><td>o resultado</td><td>um número: π</td><td>uma imagem de 5 GB</td></tr>
+      <tr><td>o paralelismo</td><td>threads persistentes, fila de pedaços</td><td>a mesma estrutura</td></tr>
+      <tr><td>cooperar</td><td>soma em registrador, 1 atômico por thread</td><td>1 atômico inteiro por fóton, no pixel</td></tr>
+      <tr><td>os números aleatórios</td><td>cuRAND; pedaço que muda com N</td><td>o nosso Philox = cuRAND; pedaço fixo de 1024</td></tr>
+      <tr><td>a validação</td><td>estatística: π e o erro \(\propto 1/\sqrt{N}\)</td><td>bit a bit, mais \(\chi^2\) com fótons diferentes</td></tr>
+      <tr><td>a parte serial</td><td>criar o contexto CUDA: 0,15 s</td><td>salvar a imagem: ~4,5 s no laptop, 7–13 s na A30</td></tr>
+      <tr><td>todos os SMs vs um</td><td>34,3× (36 SMs)</td><td>36,3× nos fótons; 19,3× na execução inteira</td></tr>
+    </tbody>
+  </table>
+  <p class="source">EP3/buffon.py; EP4: main.py test, measure, compare</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O fio, de volta</h2>
+  <ul>
+    <li>pixels independentes (1999) → o kernel → <strong>um fóton por iteração</strong></li>
+    <li>o SM (2006) → um bloco por SM, threads persistentes → <strong>a unidade de toda aceleração</strong></li>
+    <li>FP64 (2008) → unidades separadas → <strong>16× aqui</strong>, <strong>1,8× na A30</strong></li>
+    <li>a hierarquia de memória (2010) → <strong>o fóton, a estrela, a imagem</strong></li>
+    <li>cooperar custa → atômicos → <strong>uma agulha não espera outra</strong></li>
+    <li>números aleatórios em paralelo → um fluxo por pedaço → <strong>a mesma imagem na CPU e na GPU</strong></li>
+    <li>Amdahl → a parte serial → <strong>o contexto no EP3, a imagem no EP4</strong></li>
+  </ul>
+  <aside class="notes">Voltar à tabela do começo: cada ponte foi atravessada.</aside>
+</section>
+
+<section>
+  <h2>Três lições</h2>
+  <ol>
+    <li class="fragment">A GPU vence quando o trabalho são muitos pedaços independentes.</li>
+    <li class="fragment">Primeiro a correção: os mesmos bits na CPU e na GPU.</li>
+    <li class="fragment">Amdahl decide: ache a parte serial (o contexto, a imagem), meça a execução inteira e diga contra o quê cada aceleração foi medida.</li>
+  </ol>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O que ficou de fora</h2>
+  <ul>
+    <li><strong>tensor cores</strong> (desde Volta, 2017): uma multiplicação de matrizes pequenas numa instrução; é de onde vem o desempenho da IA. O nosso Monte Carlo é escalar, e não usa</li>
+    <li class="fragment"><strong>as bibliotecas</strong>: CUB, Thrust, cuBLAS, cuFFT; escrevemos à mão para entender e medir cada passo</li>
+    <li class="fragment"><strong>programar por blocos de dados</strong> (<em>tiles</em>): o programa divide os dados em blocos e o compilador divide em threads. Triton (OpenAI, o padrão do PyTorch) e cuTile (NVIDIA, chegando em CUDA Python e depois C++)</li>
+    <li class="fragment">o modelo de 2006 (thread, warp, bloco, grid, SM) não mudou: é ele que continua por baixo</li>
+  </ul>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Cada número desta aula sai de um comando</h2>
+  <pre class="terminal"><code class="nohighlight" data-trim data-noescape>
+<span class="dim"># EP4/ (o engine em C++/CUDA, orquestrado em Python)</span>
+python main.py test                      <span class="dim"># ~20 s: o gerador, a GPU = a CPU, a divisão</span>
+python main.py make --snr 10             <span class="dim"># as imagens e os vídeos, N escolhido pela SNR</span>
+python main.py measure                   <span class="dim"># ~1,5 h: validação, velocidade, kernel, ocupação,</span>
+                                         <span class="dim">#   escala, custos → relatório PDF</span>
+python main.py compare A B               <span class="dim"># duas máquinas lado a lado (o laptop e a A30)</span>
+  </code></pre>
+  <ul class="note">
+    <li>antes de rodar, cada produto confere o ambiente, prevê tempo, memória e disco, e só aceita \(N\) válido</li>
+    <li>o EP3, como entregue: <code>python buffon.py</code></li>
+  </ul>
+  <aside class="notes">O engine é o projeto; o orquestrador é como ele é apresentado e analisado. Todos os gráficos desta aula foram feitos por estes comandos, no laptop e na A30.</aside>
+</section>
+
+<section>
+  <h2>Para levar: o guia, com o nosso código</h2>
+  <div class="columns top">
+    <div class="main">
+      <ul>
+        <li><strong>I. o modelo de execução</strong>: o nosso lançamento, linha por linha</li>
+        <li><strong>II. ponto flutuante</strong>: o Buffon em três precisões, a estrela bit a bit</li>
+        <li><strong>III. a memória</strong>: a tabela do guia com a coluna do EP4; a imagem como histograma</li>
+        <li><strong>IV. a ocupação</strong>: o que o guia recomenda e o que medimos</li>
+      </ul>
+      <p class="concept">Cada seção: a ideia do guia (com a seção para citar), o nosso código, o nosso número, e o comando que o reproduz.</p>
+    </div>
+  </div>
+  <p class="source">cuda_class/deck/guia.html · github.com/welt00n/aga511</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <p class="statement">Obrigado!<small>Perguntas?</small></p>
+  <aside class="notes"></aside>
+</section>

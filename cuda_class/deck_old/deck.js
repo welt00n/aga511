@@ -5,7 +5,7 @@ const PARTS = [
   'Conclusão',
 ];
 
-const PART_MINUTES = [3, 15, 50, 45, 5];
+const PART_MINUTES = [3, 18, 48, 44, 5];
 
 const ERAS = ['1999', '2001–2006', '2006–2007', '2008–2010', '2012–2017', 'hoje'];
 
@@ -77,7 +77,7 @@ function drawWarpSlots(row) {
   group.appendChild(label);
 }
 
-const SM_GRID = { id: 'sm-grid', sms: 36, allowed: 12, columns: 6, width: 112, height: 64, step_x: 122, step_y: 76 };
+const SM_GRID = { id: 'sm-grid', sms: 36, allowed: 12, threads: 1024, columns: 6, width: 112, height: 64, step_x: 122, step_y: 76 };
 
 function smTile(group, sm) {
   const x = 10 + (sm % SM_GRID.columns) * SM_GRID.step_x;
@@ -89,7 +89,7 @@ function smTile(group, sm) {
   const name = svgElement('text', { x: x + 10, y: y + 26, class: 'small bold' });
   name.textContent = `SM ${sm}`;
   const what = svgElement('text', { x: x + 10, y: y + 50, class: works ? 'tiny' : 'tiny muted' });
-  what.textContent = works ? '768 threads' : 'volta na hora';
+  what.textContent = works ? `${SM_GRID.threads} threads` : 'volta na hora';
   group.appendChild(name);
   group.appendChild(what);
 }
@@ -99,7 +99,7 @@ function drawSmGrid() {
   if (!svg) return;
   for (let sm = 0; sm < SM_GRID.sms; sm++) smTile(svg, sm);
   const legend = svgElement('text', { x: 10, y: 490, class: 'small muted' });
-  legend.textContent = `azul: os ${SM_GRID.allowed} SMs de --sms ${SM_GRID.allowed} · cinza: o bloco lê %smid e sai`;
+  legend.textContent = `azul: os ${SM_GRID.allowed} SMs de -m ${SM_GRID.allowed} · cinza: o bloco lê %smid e sai`;
   svg.appendChild(legend);
 }
 

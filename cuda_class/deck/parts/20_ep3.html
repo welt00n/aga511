@@ -1,16 +1,7 @@
-<section class="divider" data-part="3">
-  <p class="promise">Como cada problema foi resolvido: as decisões que não são triviais, cada uma ligada ao seu fundamento.</p>
+<section class="divider" data-part="2">
+  <p class="promise">Contar agulhas na GPU: a fila de pedaços, um fluxo aleatório por pedaço, uma redução, e Amdahl nos SMs.</p>
   <aside class="notes"></aside>
 </section>
-
-<section>
-  <h2>Ponte para o EP3</h2>
-  <p class="hook">↩ cooperar: a redução</p>
-  <p class="statement" style="margin-top: 2.5em">O Buffon conta quantas agulhas cruzam uma linha.<small>Que operação é essa?</small></p>
-  <p class="concept fragment" style="text-align:center">Uma <strong>redução</strong>: cada thread soma as suas agulhas em registrador, e um atômico junta tudo no fim.</p>
-  <aside class="notes">Checkpoint do bloco. A resposta leva direto ao EP3. Mas antes: de onde vêm os números aleatórios de cada thread?</aside>
-</section>
-
 <section>
   <h2>EP3: a agulha de Buffon</h2>
   <div class="columns">
@@ -172,20 +163,20 @@ __device__ unsigned long long count_crossings_in_chunk(long long chunk, ...) {  
   <h2>O mesmo Buffon em FP64, FP32 e FP16</h2>
   <p class="hook">↩ ponto flutuante</p>
   <table>
-    <thead><tr><th></th><th>agulhas/s (GPU)</th><th>6 casas de π</th><th>casas alcançáveis</th></tr></thead>
+    <thead><tr><th></th><th>agulhas/s (GPU)</th><th>6 casas de π (medido)</th><th>casas alcançáveis</th></tr></thead>
     <tbody>
-      <tr><td>FP64</td><td class="number">\(6{,}6\times10^{9}\)</td><td class="number">14 min</td><td>14, em \(2{,}7\times10^{11}\) anos</td></tr>
-      <tr><td>FP32</td><td class="number">\(1{,}07\times10^{11}\)</td><td class="number"><strong>51 s</strong></td><td><strong>6: a 7ª nunca vem</strong></td></tr>
+      <tr><td>FP64</td><td class="number">\(6{,}6\times10^{9}\)</td><td class="number">13,8 min</td><td>14 (em \(2{,}7\times10^{11}\) anos, previsto)</td></tr>
+      <tr><td>FP32</td><td class="number">\(1{,}07\times10^{11}\)</td><td class="number"><strong>53 s</strong></td><td><strong>6: a 7ª nunca vem</strong></td></tr>
       <tr><td>FP16</td><td class="number">\(1{,}03\times10^{11}\)</td><td class="number">nunca</td><td>3</td></tr>
     </tbody>
   </table>
   <ul>
-    <li class="fragment">FP32 é 16× mais rápido: com ele, 6 casas saem em segundos em vez de minutos</li>
-    <li class="fragment">mas a comparação <code>x &lt;= L/2 · sinf(θ)</code> em 24 bits tem um <strong>viés</strong> de ~10⁻⁷: quando o erro estatístico cai abaixo dele, mais agulhas não ajudam</li>
+    <li class="fragment">FP32 é 16× mais rápido: 6 casas em 53 s em vez de 13,8 min</li>
+    <li class="fragment">mas a comparação <code>x &lt;= L/2 · sinf(θ)</code> em 24 bits tem um <strong>viés</strong> de −1,98·10⁻⁷ (contados todos os 2⁶⁴ pares de sorteios): quando o erro estatístico cai abaixo dele, mais agulhas não ajudam</li>
     <li class="fragment">não é erro acumulado: cada agulha é uma conta curta e independente; é um viés da comparação</li>
   </ul>
   <p class="question fragment">e a estrela, precisa de FP64?</p>
-  <p class="source">EP3/buffon.py --precision 64|32|16 → runs/…-report/report.txt</p>
+  <p class="source">EP3/buffon.py --precision 64|32|16 → runs/…-report/report.txt; as 6 casas, medidas: research/buffon_six_decimals.py; o viés: research/buffon_precision_floor.py</p>
   <aside class="notes"></aside>
 </section>
 

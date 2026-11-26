@@ -1,0 +1,11 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "deck",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": ["-d", "aga511", "--cd", "/home/welto/aga511/cuda_class/deck", "python3", "-m", "http.server", "8790"],
+      "port": 8790
+    }
+  ]
+}

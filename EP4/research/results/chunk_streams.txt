@@ -1,0 +1,43 @@
+# chunk_streams.py
+# 2026-11-25 17:39 on Welton, engine code 72b86b63cbf7, Build cuda_13.3.r13.3/compiler.38244171_0
+
+Do the chunks' random streams ever overlap or depend on each other? Both EPs give chunk c the call
+curand_init(seed, c, 0): seed = the key, c = the subsequence (the counter's top 64 bits).
+
+1. Our numpy Philox, before using it
+   Random123 known answer 00000000…: same
+   Random123 known answer ffffffff…: same
+   Random123 known answer 243f6a88…: same
+   seed 42, chunk 0, the first 8 numbers = the engine's --test-rng line (= cuRAND's): same
+
+2. EP4: each chunk stays inside its own stream (the real engine's photons, measured)
+   The counter is 128 bits: the chunk is the top 64, the numbers inside the chunk count up in the low 64.
+   the first chunks: chunks 0…99,999 (100,000 chunks)
+      after its 1024 photons, every chunk's counter still points at its own subsequence: yes
+      the most numbers any chunk drew: 5,138 (its subsequence holds 2^66 ≈ 7.4·10¹⁹)
+      photons recorded per chunk: mean 42.73, dispersion 1.0039 ± 0.0045 (independent photons: 1), correlation of neighbouring chunks -0.0008 ± 0.0032 (independent: 0)
+      photons blocked by spots per chunk: mean 4.22, dispersion 0.9973 ± 0.0045 (independent photons: 1), correlation of neighbouring chunks -0.0001 ± 0.0032 (independent: 0)
+   across 2^32 (the carry into the counter's top word): chunks 4,294,966,796…4,294,967,795 (1,000 chunks)
+      after its 1024 photons, every chunk's counter still points at its own subsequence: yes
+      the most numbers any chunk drew: 5,137 (its subsequence holds 2^66 ≈ 7.4·10¹⁹)
+   the last chunks of the 2048² run (N = 1.56·10¹³): chunks 15,234,374,000…15,234,374,999 (1,000 chunks)
+      after its 1024 photons, every chunk's counter still points at its own subsequence: yes
+      the most numbers any chunk drew: 5,135 (its subsequence holds 2^66 ≈ 7.4·10¹⁹)
+   numbers per photon, over 104,448,000 photons: 5 numbers: 0.9944, 6 numbers: 0.0056
+
+3. Neighbouring chunks: 65,536 chunks × 8,192 numbers (5.37e+08 numbers), the size of EP3's largest chunk (4096 needles)
+   number i of chunk c vs number i of chunk c+1: correlation -0.000054 ± 0.000043
+   number i of chunk c vs number i of chunk c+2: correlation +0.000023 ± 0.000043
+   number i of chunk c vs number i of chunk c+16: correlation +0.000042 ± 0.000043
+   number i of chunk c vs number i of chunk c+256: correlation -0.000045 ± 0.000043
+   number i of chunk c vs number i of chunk c+4096: correlation +0.000047 ± 0.000045
+   the pairs (number i of chunk c, number i of chunk c+1) on a 64×64 grid: χ²/dof = 0.9874 ± 0.0221 (uniform: 1)
+   EP3's needles, crossings per chunk of 4096: mean 2607.76 (2·4096/π = 2607.59, +1.4σ), dispersion 0.9923 ± 0.0055 (independent needles: 1), correlation of neighbouring chunks -0.0035 ± 0.0039 (independent: 0)
+
+4. Repeats, in the first 8,192 chunks (67,108,864 numbers)
+   128-bit blocks: 16,777,216, distinct 16,777,216 (none repeats)
+   32-bit numbers: 67,108,864, of which 521,517 repeat an earlier value; a perfect source of 32-bit numbers repeats 521,568 ± 722 (there are only 2^32 values)
+
+5. Far-apart streams: chunk c against chunk c + 2^32 (16,384 pairs of chunks), and the spots' stream against chunk 0
+   chunk c vs chunk c + 2^32: correlation +0.000159 ± 0.000086
+   the spots' stream (subsequence 2^64 − 1) vs chunk 0: correlation +0.0036 ± 0.0110

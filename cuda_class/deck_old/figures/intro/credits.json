@@ -1,0 +1,110 @@
+{
+ "ulam_fermiac": {
+  "name": "STAN_ULAM_HOLDING_THE_FERMIAC.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/8/8a/STAN_ULAM_HOLDING_THE_FERMIAC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:STAN_ULAM_HOLDING_THE_FERMIAC.jpg",
+  "license": "Public domain",
+  "artist": "Originally uploaded by Deer*lake (Transferred by Deer*lake)",
+  "credit": "Originally uploaded on en.wikipedia",
+  "file": "ulam_fermiac.jpg"
+ },
+ "eniac": {
+  "name": "Classic_shot_of_the_ENIAC.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/1/16/Classic_shot_of_the_ENIAC.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:Classic_shot_of_the_ENIAC.jpg",
+  "license": "Public domain",
+  "artist": "Unidentified U.S. Army photographer",
+  "credit": "Image from [2]",
+  "file": "eniac.jpg"
+ },
+ "illiac": {
+  "name": "ILLIAC_4_parallel_computer.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/91/ILLIAC_4_parallel_computer.jpg/1280px-ILLIAC_4_parallel_computer.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:ILLIAC_4_parallel_computer.jpg",
+  "license": "CC BY 2.0",
+  "artist": "Steve Jurvetson from Menlo Park, USA",
+  "credit": "Flickr",
+  "file": "illiac.jpg"
+ },
+ "mpp": {
+  "name": "Goodyear_MPP.jpg",
+  "thumb": "https://upload.wikimedia.org/wikipedia/commons/c/cc/Goodyear_MPP.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail_unscaled",
+  "page": "https://commons.wikimedia.org/wiki/File:Goodyear_MPP.jpg",
+  "license": "Public domain",
+  "artist": "NASA",
+  "credit": "http://esdcd-news.gsfc.nasa.gov/2004winter/06-mpp.html",
+  "file": "mpp.jpg"
+ },
+ "cm5": {
+  "name": "Frostburg_(CM-5)_-_National_Cryptologic_Museum_-_DSC07914.JPG",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/01/Frostburg_%28CM-5%29_-_National_Cryptologic_Museum_-_DSC07914.JPG/1280px-Frostburg_%28CM-5%29_-_National_Cryptologic_Museum_-_DSC07914.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Frostburg_(CM-5)_-_National_Cryptologic_Museum_-_DSC07914.JPG",
+  "license": "CC0",
+  "artist": "Daderot",
+  "credit": "Own work",
+  "file": "cm5.jpg"
+ },
+ "clock_cores": {
+  "name": "CPU_clock_speed_and_Core_count_Graph.png",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/08/CPU_clock_speed_and_Core_count_Graph.png/1280px-CPU_clock_speed_and_Core_count_Graph.png?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:CPU_clock_speed_and_Core_count_Graph.png",
+  "license": "CC0",
+  "artist": "RenderingBlenders",
+  "credit": "Own work",
+  "file": "clock_cores.png"
+ },
+ "geforce256": {
+  "name": "VisionTek_GeForce_256.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e1/VisionTek_GeForce_256.jpg/1280px-VisionTek_GeForce_256.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:VisionTek_GeForce_256.jpg",
+  "license": "Public domain",
+  "artist": "Hyins",
+  "credit": "Own work",
+  "file": "geforce256.jpg"
+ },
+ "g80": {
+  "name": "NVIDIA_GeForce_8800_GTX_Board.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/NVIDIA_GeForce_8800_GTX_Board.jpg/1280px-NVIDIA_GeForce_8800_GTX_Board.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:NVIDIA_GeForce_8800_GTX_Board.jpg",
+  "license": "Public domain",
+  "artist": "Hyins",
+  "credit": "Own work",
+  "file": "g80.jpg"
+ },
+ "frontier": {
+  "name": "Frontier_Supercomputer_(2).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/Frontier_Supercomputer_%282%29.jpg/1280px-Frontier_Supercomputer_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Frontier_Supercomputer_(2).jpg",
+  "license": "CC BY 2.0",
+  "artist": "OLCF at ORNL",
+  "credit": "https://www.flickr.com/photos/olcf/52117623843/",
+  "file": "frontier.jpg"
+ },
+ "santos_dumont": {
+  "name": "Supercomputador_Santos_Dumont_(49128242028).jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/35/Supercomputador_Santos_Dumont_%2849128242028%29.jpg/1280px-Supercomputador_Santos_Dumont_%2849128242028%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Supercomputador_Santos_Dumont_(49128242028).jpg",
+  "license": "CC BY 2.0",
+  "artist": "Ministério da Ciência, Tecnologia e Inovações from Brasília - DF, Brasil",
+  "credit": "Supercomputador Santos Dumont",
+  "file": "santos_dumont.jpg"
+ },
+ "chime": {
+  "name": "Canadian_Hydrogen_Intensity_Mapping_Experiment_-_X-engine.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Canadian_Hydrogen_Intensity_Mapping_Experiment_-_X-engine.jpg/1280px-Canadian_Hydrogen_Intensity_Mapping_Experiment_-_X-engine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Canadian_Hydrogen_Intensity_Mapping_Experiment_-_X-engine.jpg",
+  "license": "CC BY-SA 4.0",
+  "artist": "Z22",
+  "credit": "Own work",
+  "file": "chime.jpg"
+ },
+ "vera_rubin": {
+  "name": "Vera_Rubin_using_Kitt_Peak_National_Observatory's_36-inch_telescope.jpg",
+  "thumb": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Vera_Rubin_using_Kitt_Peak_National_Observatory%27s_36-inch_telescope.jpg/1280px-Vera_Rubin_using_Kitt_Peak_National_Observatory%27s_36-inch_telescope.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+  "page": "https://commons.wikimedia.org/wiki/File:Vera_Rubin_using_Kitt_Peak_National_Observatory%27s_36-inch_telescope.jpg",
+  "license": "CC BY 4.0",
+  "artist": "KPNO/NOIRLab/NSF/AURA",
+  "credit": "Vera Rubin at Work, NOIRLab",
+  "file": "vera_rubin.jpg"
+ }
+}

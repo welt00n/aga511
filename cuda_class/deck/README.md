@@ -2,6 +2,10 @@
 
 The slides of the class as a web page (reveal.js), presented from the laptop, with a tablet as the presenter screen and remote. Everything it needs is in this folder; nothing loads from the internet.
 
+This is the deck for the second class (Tuesday 2026-12-01): a short recap, then EP3, EP4 and the Conclusão. The full deck as presented on 2026-11-24 (Introdução and Fundamentos included) is frozen in [`../deck_old`](../deck_old) for reference; it runs the same way.
+
+It is cut for a 60-minute slot: ~50 min of presentation (`PART_MINUTES`) and ~10 for questions. Slides cut from the presentation are in `parts/40_extras.html`, after "Obrigado", to answer questions; the likely questions and their measured answers are in [`../perguntas.md`](../perguntas.md). Until Friday 2026-11-27, the A30's 2048² time and whole run carry `[sexta]` markers (an HTML comment in the slide, a line in the notes).
+
 ## Presenting
 
 1. Turn on the phone's hotspot and connect the laptop and the tablet to it. Don't rely on the room's Wi-Fi: university networks often keep devices from reaching each other.

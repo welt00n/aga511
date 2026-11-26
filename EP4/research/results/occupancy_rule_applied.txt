@@ -1,0 +1,45 @@
+# occupancy_rule_applied.py
+# 2026-11-25 21:43 on Welton, engine code 72b86b63cbf7, Build cuda_13.3.r13.3/compiler.38244171_0
+
+Both measurements were analysed before the occupancy rule was corrected (2026-11-23: a warp's registers
+come from one of 4 quarters of the register file). Their parts/occupancy.json keep the old rule's warps.
+Here the rule of today is applied to the registers they recorded, with each GPU's recorded limits.
+Only the fields derived from the rule may change: warps_allowed_by_registers, threads_per_sm, occupancy_at_most.
+
+2026-11-22_20-25-24-Welton-all (NVIDIA GeForce RTX 5070 Laptop GPU): 14 values the rule of 2026-11-23 changes
+   .this_gpu.fp64.warps_allowed_by_registers: 25 → 24
+   .this_gpu.fp64.threads_per_sm: 800 → 768
+   .this_gpu.fp64.occupancy_at_most: 0.5208333333333334 → 0.5
+   .rows.fp64[0].warps_allowed_by_registers: 25 → 24
+   .rows.fp64[4].warps_allowed_by_registers: 42 → 40
+   .rows.fp64[5].warps_allowed_by_registers: 51 → 48
+   .rows.fp32[3].warps_allowed_by_registers: 42 → 40
+   .rows.fp32[4].warps_allowed_by_registers: 51 → 48
+   .targets[0].precisions.fp64.warps_allowed_by_registers: 21 → 20
+   .targets[0].precisions.fp64.threads_per_sm: 672 → 640
+   .targets[0].precisions.fp64.occupancy_at_most: 0.328125 → 0.3125
+   .targets[0].precisions.fp32.warps_allowed_by_registers: 25 → 24
+   .targets[0].precisions.fp32.threads_per_sm: 800 → 768
+   .targets[0].precisions.fp32.occupancy_at_most: 0.390625 → 0.375
+   written: /home/welto/aga511/EP4/runs/measure/2026-11-22_20-25-24-Welton-all/parts/occupancy.json
+
+2026-11-23_16-18-11-pituna-all (NVIDIA A30): 18 values the rule of 2026-11-23 changes
+   .this_gpu.fp64.warps_allowed_by_registers: 19 → 16
+   .this_gpu.fp64.threads_per_sm: 608 → 512
+   .this_gpu.fp64.occupancy_at_most: 0.296875 → 0.25
+   .this_gpu.fp32.warps_allowed_by_registers: 25 → 24
+   .this_gpu.fp32.threads_per_sm: 800 → 768
+   .this_gpu.fp32.occupancy_at_most: 0.390625 → 0.375
+   .rows.fp64[0].warps_allowed_by_registers: 19 → 16
+   .rows.fp64[4].warps_allowed_by_registers: 42 → 40
+   .rows.fp64[5].warps_allowed_by_registers: 51 → 48
+   .rows.fp32[0].warps_allowed_by_registers: 25 → 24
+   .rows.fp32[3].warps_allowed_by_registers: 42 → 40
+   .rows.fp32[4].warps_allowed_by_registers: 51 → 48
+   .targets[0].precisions.fp64.warps_allowed_by_registers: 19 → 16
+   .targets[0].precisions.fp64.threads_per_sm: 608 → 512
+   .targets[0].precisions.fp64.occupancy_at_most: 0.296875 → 0.25
+   .targets[0].precisions.fp32.warps_allowed_by_registers: 25 → 24
+   .targets[0].precisions.fp32.threads_per_sm: 800 → 768
+   .targets[0].precisions.fp32.occupancy_at_most: 0.390625 → 0.375
+   written: /home/welto/aga511/EP4/runs/measure/2026-11-23_16-18-11-pituna-all/parts/occupancy.json
