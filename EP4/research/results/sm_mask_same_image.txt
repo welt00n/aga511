@@ -1,0 +1,19 @@
+# sm_mask_same_image.py
+# 2026-11-29 15:49 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+The SM mask: every block reads %smid and returns at once on an SM not chosen, so the same launch runs on
+1 to all SMs. Who traces a chunk never changes its photons, so every SM count must give the same image.
+N = 1e+08, 256², 300 frames, 4 observers, seed 42.
+
+  FP64, 1 SMs: 1 SMs used, image aae732b3887debe2
+  FP64, 2 SMs: 2 SMs used, image aae732b3887debe2, chunks per SM 48800 to 48857 (0.12% apart)
+  FP64, 9 SMs: 9 SMs used, image aae732b3887debe2, chunks per SM 10816 to 10880 (0.59% apart)
+  FP64, all SMs: 36 SMs used, image aae732b3887debe2, chunks per SM 2688 to 2784 (3.57% apart)
+  FP64: the same image on every SM count, bit for bit
+
+  FP32, 1 SMs: 1 SMs used, image b9adbcadf9e031b1
+  FP32, 2 SMs: 2 SMs used, image b9adbcadf9e031b1, chunks per SM 48825 to 48832 (0.01% apart)
+  FP32, 9 SMs: 9 SMs used, image b9adbcadf9e031b1, chunks per SM 10784 to 10880 (0.89% apart)
+  FP32, all SMs: 36 SMs used, image b9adbcadf9e031b1, chunks per SM 2688 to 2777 (3.31% apart)
+  FP32: the same image on every SM count, bit for bit
+

@@ -1,0 +1,35 @@
+# The 30-minute talk of 2026-12-01: build_deck.py leaves these slides out of aula.html and roteiro.html, and puts
+# them after the extras, under "Fora dos 30 minutos", for the questions. aula_completa.html and roteiro_completo.html
+# keep every slide in its place. One slide per line, "part: the start of its title" (as in the notes' "## " lines).
+# "minutos:" is the plan of the tablet's clock, one number per part (abertura, then parts 1 to 6).
+
+minutos: 1, 2, 5, 4, 5, 7, 2
+
+10_introducao: O projeto
+
+20_estrela: O princípio de Monte Carlo
+20_estrela: Um ponto na superfície
+20_estrela: A direção de emissão
+20_estrela: As manchas
+20_estrela: O parâmetro de impacto
+20_estrela: A imagem
+
+30_sequencial: O programa
+30_sequencial: A imagem na memória
+30_sequencial: Duas precisões
+30_sequencial: O tempo numa thread
+
+40_cuda: O que roda em paralelo
+40_cuda: Os pedaços nunca repetem números
+40_cuda: Constante ou global
+40_cuda: A máscara de SMs
+40_cuda: A validação da estrela
+
+50_analises: Como uma medida é feita
+50_analises: FP64 é 16,6× mais lento
+50_analises: Dois eixos de custo
+50_analises: Quanto maior N
+50_analises: Mais fótons, imagem mais limpa
+
+60_conclusao: Os limites
+60_conclusao: Cada número sai de um comando

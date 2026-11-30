@@ -6,6 +6,24 @@
       "runtimeExecutable": "wsl",
       "runtimeArgs": ["-d", "aga511", "--cd", "/home/welto/aga511/cuda_class/deck", "python3", "-m", "http.server", "8790"],
       "port": 8790
+    },
+    {
+      "name": "decks",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": ["-d", "aga511", "--cd", "/home/welto/aga511/cuda_class", "python3", "-m", "http.server", "8792", "--bind", "127.0.0.1"],
+      "port": 8792
+    },
+    {
+      "name": "tcd",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": ["-d", "aga511", "--cd", "/home/welto/aga511/tcd", "python3", "-m", "http.server", "8791"],
+      "port": 8791
+    },
+    {
+      "name": "tablet-local",
+      "runtimeExecutable": "wsl",
+      "runtimeArgs": ["-d", "aga511", "--cd", "/home/welto/aga511/cuda_class/deck", "python3", "apresentar.py"],
+      "port": 8765
     }
   ]
 }

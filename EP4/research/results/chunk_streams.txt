@@ -1,5 +1,5 @@
 # chunk_streams.py
-# 2026-11-25 17:39 on Welton, engine code 72b86b63cbf7, Build cuda_13.3.r13.3/compiler.38244171_0
+# 2026-11-29 16:04 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
 
 Do the chunks' random streams ever overlap or depend on each other? Both EPs give chunk c the call
 curand_init(seed, c, 0): seed = the key, c = the subsequence (the counter's top 64 bits).

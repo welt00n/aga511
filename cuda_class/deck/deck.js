@@ -1,11 +1,15 @@
 const PARTS = [
-  'Recapitulação',
-  'EP3: a agulha de Buffon',
-  'EP4: a estrela',
+  'Introdução',
+  'A estrela',
+  'O código sequencial',
+  'O código em CUDA',
+  'As análises',
   'Conclusão',
 ];
 
-const PART_MINUTES = [1, 2, 13, 29, 5];
+// Minutes planned per part (the opening, then parts 1 to 6); the 30-minute aula.html sets its own plan
+// (corte_30.txt, through build_deck.py), aula_completa.html uses this one.
+const PART_MINUTES = window.PART_MINUTES_PLAN || [1, 2, 14, 10, 11, 12, 4];
 
 const ERAS = ['1999', '2001–2006', '2006–2007', '2008–2010', '2012–2017', 'hoje'];
 

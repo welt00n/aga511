@@ -1,0 +1,44 @@
+---
+title: "Simulação Monte Carlo de uma superfície estelar na GPU"
+subtitle: "EP4: do modelo físico à implementação sequencial e em CUDA, e o que medimos"
+author: "Welton Carlos Ferreira Silva — 10352624"
+date: "AGA0511 · Métodos Computacionais em Astronomia · IAG/USP\\\n1º de dezembro de 2026"
+abstract: |
+  Este trabalho calcula, pelo método de Monte Carlo, a imagem de uma estrela com escurecimento de limbo e manchas, vista por observadores em várias inclinações ao longo de uma rotação, e leva o cálculo da CPU para a GPU, com CUDA. Cada fóton nasce num ponto uniforme da superfície, sai numa direção sorteada da lei linear de escurecimento, pode ser bloqueado por uma umbra ou uma penumbra, e é registrado na caixa de um observador e num pixel. A versão sequencial, numa thread da CPU, é a referência. Na versão em CUDA, cada thread traça pedaços de fótons, cada pedaço com o seu próprio fluxo do gerador Philox, e a imagem é a mesma da CPU, bit a bit, em precisão dupla. A física foi conferida contra o EP2 ($\chi^2/\text{gl} = 1{,}0033$), as manchas pela fração de fótons bloqueados, e a relação sinal-ruído contra a previsão de Poisson, com diferença menor que 0,6%. Numa GPU de laptop com 36 SMs, os fótons aceleram 36,3 vezes sobre um SM, em FP64; a execução inteira, 19,3 vezes, porque salvar a imagem não acelera, como prevê a lei de Amdahl. Na A30, com 56 SMs, limitar os registradores reduz em 14% os ciclos em FP64, e no laptop não reduz: o gargalo é outro. A imagem final, de 2048 × 2048 pixels, 300 quadros e quatro observadores, usou $1{,}56 \times 10^{13}$ fótons e levou 1 h 43 min no laptop.
+
+  **Palavras-chave:** método de Monte Carlo; escurecimento de limbo; manchas estelares; GPU; CUDA; lei de Amdahl.
+documentclass: article
+classoption: titlepage
+papersize: a4
+fontsize: 11pt
+fontfamily: fontspec
+geometry: margin=2.5cm
+toc-title: "Sumário"
+lof: true
+include-before: '\pagenumbering{arabic}'
+header-includes: |
+  ```{=latex}
+  \pagenumbering{Alph}
+  \usepackage{polyglossia}
+  \setmainlanguage{portuguese}
+  \AddToHook{cmd/section/before}{\clearpage}
+  \usepackage{fancyvrb}
+  \fvset{fontsize=\scriptsize}
+  \renewenvironment{Shaded}{\par\medskip\noindent\begin{minipage}{\linewidth}}{\end{minipage}\par\medskip}
+  \renewcommand{\CommentTok}[1]{\textcolor[rgb]{0.38,0.63,0.69}{#1}}
+  \makeatletter
+  \g@addto@macro\normalsize{\setlength\abovedisplayshortskip{4pt plus 3pt}}
+  % Figures stay where the text puts them: a float next to a longtable overflowed the page, and the float package
+  % isn't in tectonic's offline cache. A minipage with \@captype keeps the caption and the list of figures.
+  \renewenvironment{figure}[1][]{\par\addvspace{\medskipamount}\noindent
+    \begin{minipage}{\linewidth}\def\@captype{figure}}{\end{minipage}\par\addvspace{\medskipamount}}
+  \AddToHook{env/abstract/before}{\pagenumbering{alph}}
+  \newcommand{\keepspace}[1]{\par\penalty-100\begingroup
+    \setlength{\dimen@}{#1}\dimen@ii\pagegoal\advance\dimen@ii-\pagetotal
+    \ifdim\dimen@>\dimen@ii\ifdim\dimen@ii>\z@\vfil\fi\break\fi\endgroup}
+  \makeatother
+  \AddToHook{env/longtable/before}{\keepspace{12\baselineskip}}
+  \let\plaintexttt\texttt
+  \renewcommand{\texttt}[1]{\plaintexttt{\hyphenchar\font=`\-\relax #1}}
+  ```
+---

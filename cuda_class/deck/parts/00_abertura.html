@@ -1,32 +1,20 @@
 <section class="title-hero" data-background-color="#04060b" data-background-image="figures/star_2k_60deg.jpg" data-background-size="auto 100%" data-background-position="135% center">
-  <h1>CUDA:<br>os projetos</h1>
-  <p class="subtitle">a agulha de Buffon (EP3) e a estrela (EP4) · a segunda parte da aula</p>
+  <h1>A estrela<br>na GPU</h1>
+  <p class="subtitle">simulação Monte Carlo de uma superfície estelar: o EP4, do modelo físico ao CUDA</p>
   <p class="byline"><b>Welton</b><br>AGA 511 · Métodos Computacionais em Astronomia · IAG/USP<br>1º de dezembro de 2026</p>
-  <aside class="notes">Uma aula de CUDA com os dois EPs dentro dela, não depois. Duas horas.</aside>
-</section>
-
-<section>
-  <h2>Roteiro</h2>
-  <div class="agenda-here"></div>
-  <p class="concept">Na semana passada: de onde vêm as ideias e os fundamentos. Hoje: como <strong>cada problema foi resolvido</strong>, as decisões que não são triviais, e o que medimos.</p>
-  <aside class="notes">Mostrar o mapa da aula. O fio condutor é a frase de baixo: história → fundamento → projeto.</aside>
-</section>
-
-<section class="divider" data-part="1">
-  <p class="promise">Os fundamentos da semana passada que os dois projetos usam, em um slide.</p>
   <aside class="notes"></aside>
 </section>
 
 <section>
-  <h2>Onde paramos</h2>
-  <div class="cards">
-    <div><b>o SM</b>36 no laptop, 56 na A30; 4 partições de 32 faixas; um <strong>warp</strong> = 32 threads juntos</div>
-    <div><b>o kernel</b>um programa para um thread, lançado em milhares; o índice, os blocos, os threads persistentes</div>
-    <div><b>cooperar</b>a redução, os atômicos, a fila de pedaços: quem termina antes pega mais</div>
-    <div><b>números aleatórios</b>Philox: um contador em vez de um estado; um fluxo por pedaço</div>
-    <div><b>memória e ocupação</b>registradores, compartilhada, global, constante; os registradores decidem quantos warps cabem</div>
-    <div><b>Amdahl e Gustafson</b>a parte serial é o teto; com N maior, o p cresce</div>
+  <h2>Roteiro</h2>
+  <div class="cards roadmap">
+    <div><b>1 · Introdução</b>o pedido do professor, do EP2 ao EP4, e as quatro perguntas <em>TCD, introdução</em></div>
+    <div><b>2 · A estrela</b>o modelo físico, o Monte Carlo, e como conferimos a física <em>TCD, cap. 1</em></div>
+    <div><b>3 · O código sequencial</b>o fóton como uma função pura, o Philox, um fluxo por pedaço <em>TCD, cap. 2</em></div>
+    <div><b>4 · O código em CUDA</b>o kernel, os fluxos do Philox medidos, a ocupação, a validação <em>TCD, cap. 3</em></div>
+    <div><b>5 · As análises</b>velocidade, ocupação, escala e a imagem de 2048², no laptop e na A30 <em>TCD, cap. 4</em></div>
+    <div><b>6 · Conclusão</b>as respostas às quatro perguntas, as lições e os limites <em>TCD, cap. 5</em></div>
   </div>
-  <p class="note">Nos projetos, cada slide tem no canto uma setinha ↩ com o fundamento de onde ele vem.</p>
+  <p class="concept">Do problema físico ao código, e do código ao que medimos. Cada parte é um capítulo do meu TCD.</p>
   <aside class="notes"></aside>
 </section>

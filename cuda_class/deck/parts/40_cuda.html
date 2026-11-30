@@ -1,0 +1,240 @@
+<section class="divider" data-part="4">
+  <p class="promise">O kernel, os fluxos do Philox medidos, o lançamento e a ocupação, e a validação.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O que roda em paralelo</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>independente: cada fóton</h3>
+      <ul>
+        <li>só os seus números aleatórios</li>
+        <li>a estrela: só leitura</li>
+        <li>vive nos registradores da sua thread</li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>compartilhado: só três coisas</h3>
+      <ul>
+        <li><strong>a imagem</strong>: 1 <code>atomicAdd</code> por fóton</li>
+        <li><strong>a fila</strong> de pedaços: 1 <code>atomicAdd</code> por pedaço</li>
+        <li><strong>as contagens</strong>: 4 atômicos por thread, no fim</li>
+      </ul>
+    </div>
+  </div>
+  <p class="punch fragment">Threads persistentes: a grade enche a GPU uma vez, e cada thread pega pedaço atrás de pedaço. Quem acaba primeiro pega mais.</p>
+  <p class="source">gpu/gpu_kernel.cuh: take_next_chunk, take_chunks_until_none_left, add_tallies</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O kernel: três camadas</h2>
+  <pre style="font-size: 0.55em"><code class="language-cpp" data-trim data-noescape data-line-numbers="1-6|8-15|17-25">
+__global__ void trace_photons(...) {                          // ① o kernel
+    if (!is_allowed(sm_id(), ...)) return;                    //    a máscara de SMs
+    ThreadWork done = take_chunks_until_none_left(work, image, ...);
+    add_tallies(counters, done.tallies);                      //    no fim: 4 atômicos (as contagens)
+    add_sm_work(...);                                          //    e quanto este SM fez
+}
+
+__device__ ThreadWork take_chunks_until_none_left(...) {      // ② a fila
+    ThreadWork done = {};
+    long long chunk = atomicAdd(&amp;next_chunk, 1);
+    while (chunk &lt; work.last_chunk) {
+        trace_chunk(chunk, work, image, &amp;done);
+        chunk = atomicAdd(&amp;next_chunk, 1);
+    }
+    return done;
+}
+
+__device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço: o laço da CPU
+    curand_init(work.seed, chunk, 0, &amp;rng);                 //    o fluxo do pedaço (1024 fótons)
+    for (long long photon = first; photon &lt; end; photon++) {
+        long long pixel = trace_photon(&amp;gpu_scene, &amp;rng);  //    a física, __host__ __device__
+        tally_photon(pixel, image, &amp;done-&gt;tallies);         //    +1 no pixel (atômico) e nas contagens
+    }
+    done-&gt;tallies.simulated += end - first;
+}
+  </code></pre>
+  <p class="note fragment">③ é o laço da CPU com duas trocas: o gerador da cuRAND no lugar do nosso, e o +1 no pixel com um atômico. A física é a mesma função.</p>
+  <p class="source">EP4/engine/gpu/gpu_kernel.cuh (simplificado: só os argumentos que importam)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Os pedaços nunca repetem números: por construção, e medido</h2>
+  <svg class="d" viewBox="0 0 1180 170" width="1180">
+    <text class="small muted" x="40" y="22">o contador do Philox: 128 bits</text>
+    <rect class="device" x="40" y="34" width="380" height="64"/><text class="mid bold" x="230" y="62">pedaço c</text><text class="small mid" x="230" y="86">64 bits de cima (a subsequência)</text>
+    <rect class="gray" x="420" y="34" width="380" height="64"/><text class="mid bold" x="610" y="62">sorteio i do pedaço</text><text class="small mid" x="610" y="86">64 bits de baixo: 2⁶⁶ números</text>
+    <line class="line" x1="800" y1="66" x2="866" y2="66" marker-end="url(#arrow)"/>
+    <rect class="good" x="870" y="34" width="280" height="64"/><text class="mid bold" x="1010" y="62">Philox-4×32-10</text><text class="small mid" x="1010" y="86">chave = a semente</text>
+    <text class="small mono" x="40" y="130">curand_init(semente, c, 0)</text>
+    <text class="small" x="870" y="130">contadores diferentes → saídas diferentes</text>
+    <text class="small muted" x="870" y="152">(com a chave fixa, é uma bijeção)</text>
+  </svg>
+  <div class="columns top">
+    <div class="half fragment">
+      <h3>por construção</h3>
+      <ul>
+        <li>para invadir o vizinho, um pedaço teria de sortear <strong>2⁶⁶ ≈ 7·10¹⁹</strong> números</li>
+        <li>um pedaço sorteia <strong>no máximo 5&nbsp;138</strong> (5 por fóton, 6 na penumbra)</li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>medido</h3>
+      <ul>
+        <li>10⁸ fótons em 102&nbsp;000 pedaços, até o pedaço 1,5·10¹⁰: <strong>nenhum sai da sua subsequência</strong></li>
+        <li>pedaços vizinhos (distâncias 1 a 4096): correlação <strong>&lt; 5·10⁻⁵</strong>, em 5,4·10⁸ números</li>
+        <li>fótons por pedaço variam como fótons independentes: dispersão 1,004 ± 0,005</li>
+        <li>nenhum bloco de 128 bits se repete</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">pesquisa: EP4/research/chunk_streams.py → research/results/chunk_streams.txt (o contador, lido pelo próprio motor)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O Philox medido: pedaços independentes, na ordem da GPU</h2>
+  <div class="figure"><img src="figures/philox_streams.png" width="1100" alt="A correlação entre pedaços a distâncias de 1 a 4096, dentro de ±2σ, e os fótons por pedaço contra a binomial"></div>
+  <ul>
+    <li>24 distâncias, de 1 a 4096 pedaços: <strong>todas dentro de ±2σ</strong> do acaso; os fótons por pedaço seguem a binomial (\(\chi^2/\text{gl} = 0{,}94\))</li>
+    <li class="fragment">na ordem de um warp, 32 pedaços lado a lado, 3,4·10⁸ números: equidistribuição, pares, triplas, máximos, atrasos de 1 a 1024: <strong>nenhum teste falha</strong></li>
+  </ul>
+  <p class="source">pesquisa: EP4/research/philox_streams.py → research/results/philox_streams/ · Salmon et al., SC11: BigCrush</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Constante ou global? Medido nas duas GPUs</h2>
+  <svg class="d" viewBox="0 0 1180 230" width="1180">
+    <text class="bold" x="20" y="28">constante: um endereço, 32 threads</text>
+    <rect class="gray" x="20" y="44" width="200" height="50"/><text class="small mid" x="120" y="74">estrela[k]</text>
+    <path class="line-muted" d="M220 69L300 40M220 69L300 55M220 69L300 70M220 69L300 85M220 69L300 100" marker-end="url(#arrow-muted)"/>
+    <path d="M305 34h6v12h-6zM305 49h6v12h-6zM305 64h6v12h-6zM305 79h6v12h-6zM305 94h6v12h-6z" fill="#2a78d6"/>
+    <text class="small" x="330" y="74">uma leitura, entregue ao warp inteiro (broadcast)</text>
+    <text class="bold" x="20" y="152">global: o mesmo dado, pela cache L1</text>
+    <rect class="host" x="20" y="168" width="200" height="50"/><text class="small mid" x="120" y="198">estrela[k]</text>
+    <line class="line-muted" x1="220" y1="193" x2="300" y2="193" marker-end="url(#arrow-muted)"/>
+    <rect class="gray" x="305" y="170" width="90" height="46"/><text class="small mid" x="350" y="198">L1</text>
+    <line class="line-muted" x1="395" y1="193" x2="455" y2="193" marker-end="url(#arrow-muted)"/>
+    <text class="small" x="465" y="198">também uma leitura, se todos querem o mesmo</text>
+  </svg>
+  <table class="compact">
+    <thead><tr><th>a estrela em memória global</th><th>registradores</th><th>ocupação</th><th>ciclos</th><th>imagem</th></tr></thead>
+    <tbody>
+      <tr><td>laptop, FP64</td><td class="number">80 → 88</td><td class="number">0,50 → 0,50</td><td class="number">0,996×</td><td>a mesma</td></tr>
+      <tr><td>laptop, FP32</td><td class="number">67 → 68</td><td class="number">0,58 → 0,58</td><td class="number">1,007×</td><td>a mesma</td></tr>
+      <tr><td><span class="a30">A30</span>, FP64</td><td class="number">102 → 96</td><td class="number">0,25 → 0,31</td><td class="number"><strong>0,913×</strong></td><td>a mesma</td></tr>
+      <tr><td><span class="a30">A30</span>, FP32</td><td class="number">76 → 76</td><td class="number">0,38 → 0,38</td><td class="number">1,021×</td><td>a mesma</td></tr>
+    </tbody>
+  </table>
+  <p class="concept fragment">No laptop, ruído: a estrela tem 18 KB e cabe nas caches. Na A30, em FP64, 9% mais rápido, mas por causa de 6 registradores a menos, que deixam caber mais warps: é a ocupação, não a memória.</p>
+  <p class="source">main.py measure → parts/kernel.json (variante scene_in_global), laptop e A30</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O lançamento e a ocupação</h2>
+  <p>a API de ocupação escolhe o bloco pelos registradores: 65&nbsp;536 por SM, em 4 quartos; um warp de 80 registradores usa 2&nbsp;560 → 6 warps por quarto → <strong>24 warps</strong></p>
+  <table class="compact">
+    <thead><tr><th>GPU</th><th>precisão</th><th>registradores</th><th>warps por SM</th><th>threads por bloco</th><th>ocupação</th></tr></thead>
+    <tbody>
+      <tr><td>laptop (máx. 48 warps)</td><td>FP64</td><td class="number">80</td><td class="number">24</td><td class="number">768</td><td class="number">0,50</td></tr>
+      <tr><td>laptop</td><td>FP32</td><td class="number">67</td><td class="number">28</td><td class="number">896</td><td class="number">0,58</td></tr>
+      <tr><td><span class="a30">A30</span> (máx. 64 warps)</td><td>FP64</td><td class="number">102</td><td class="number">16</td><td class="number">512</td><td class="number">0,25</td></tr>
+      <tr><td><span class="a30">A30</span></td><td>FP32</td><td class="number">76</td><td class="number">24</td><td class="number">768</td><td class="number">0,38</td></tr>
+    </tbody>
+  </table>
+  <ul class="fragment">
+    <li>a grade: 1 bloco por SM × todos os SMs, lançada como cooperativa: todos os blocos na GPU ao mesmo tempo</li>
+  </ul>
+  <p class="punch fragment">A ocupação sai dos registradores. Se ela acelera o kernel é outra pergunta: as análises.</p>
+  <p class="source">gpu/gpu_launch.cuh: choose_launch · main.py measure → parts/kernel.json (resources), laptop e A30</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A máscara de SMs</h2>
+  <div class="columns">
+    <div class="side">
+      <pre style="font-size: 0.5em; width: 520px"><code class="language-cpp" data-trim>
+unsigned int sm_id(void) {
+    unsigned int id;
+    asm volatile("mov.u32 %0, %%smid;" : "=r"(id));
+    return id;
+}
+
+// no kernel: fora da máscara, termina na hora
+if (!is_allowed(sm_id(), sm_work)) return;
+</code></pre>
+    </div>
+    <div class="main">
+      <ul>
+        <li>a CUDA não deixa escolher SMs: cada bloco lê <code>%smid</code></li>
+        <li>o lançamento é sempre o mesmo; só muda <strong>onde</strong> o trabalho é feito</li>
+        <li>cada SM conta o que fez: pedaços, fótons, ciclos</li>
+      </ul>
+    </div>
+  </div>
+  <div class="big-stat fragment">
+    <div><b>a mesma imagem</b><span>em 1, 2, 9 e 36 SMs, bit a bit, em FP64 e em FP32 (10⁸ fótons)</span></div>
+    <div><b>3,6%</b><span>a diferença de pedaços entre os SMs, em 36 SMs, com 10⁸ fótons</span></div>
+  </div>
+  <p class="punch fragment">É o que deixa medir a escala: o trabalho muda de lugar, a imagem não.</p>
+  <p class="source">gpu/gpu_sms.cuh, gpu_sms.cu · pesquisa: EP4/research/sm_mask_same_image.py</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Como validamos: seis níveis</h2>
+  <svg class="d" viewBox="0 0 1180 460" width="1180">
+    <g class="fragment" data-fragment-index="1">
+      <rect class="device" x="20" y="388" width="820" height="62" rx="4"/><text class="mid bold" x="430" y="415">1. o algoritmo: a nossa Philox = Random123</text><text class="small mid" x="430" y="438">3 respostas publicadas, bit a bit</text>
+      <text class="small mono" x="870" y="424">test → rng cpu</text>
+    </g>
+    <g class="fragment" data-fragment-index="2">
+      <rect class="device" x="50" y="322" width="760" height="62" rx="4"/><text class="mid bold" x="430" y="349">2. os bits: cuRAND (GPU) = a nossa (CPU)</text><text class="small mid" x="430" y="372">pedaços 0, 1, 1 000 003 e 2³² + 5 (o "vai-um" no contador)</text>
+      <text class="small mono" x="870" y="358">test → rng gpu</text>
+    </g>
+    <g class="fragment" data-fragment-index="3">
+      <rect class="device" x="80" y="256" width="700" height="62" rx="4"/><text class="mid bold" x="430" y="283">3. as uniformes: os mesmos bits em float e double</text><text class="small mid" x="430" y="306">comparadas com memcmp, não "parecidas"</text>
+      <text class="small mono" x="870" y="292">test → rng gpu</text>
+    </g>
+    <g class="fragment" data-fragment-index="4">
+      <rect class="good" x="110" y="190" width="640" height="62" rx="4"/><text class="mid bold" x="430" y="217">4. a divisão não importa</text><text class="small mid" x="430" y="240">metades, passes, 1 a 36 SMs: a mesma imagem</text>
+      <text class="small mono" x="870" y="226">test → split, passes</text>
+    </g>
+    <g class="fragment" data-fragment-index="5">
+      <rect class="good" x="140" y="124" width="580" height="62" rx="4"/><text class="mid bold" x="430" y="151">5. a imagem: GPU = CPU, bit a bit</text><text class="small mid" x="430" y="174">FP64, 10⁸ fótons, 1024²</text>
+      <text class="small mono" x="870" y="160">test → gpu = cpu</text>
+    </g>
+    <g class="fragment" data-fragment-index="6">
+      <rect class="host" x="170" y="58" width="520" height="62" rx="4"/><text class="mid bold" x="430" y="85">6. a estatística: fótons independentes</text><text class="small mid" x="430" y="108">χ²/gl = 0,990 em 51 899 blocos</text>
+      <text class="small mono" x="870" y="94">test → gpu ~ cpu</text>
+    </g>
+    <text class="small muted" x="870" y="30">main.py test (e measure)</text>
+  </svg>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A validação da estrela, de volta à pirâmide</h2>
+  <table>
+    <thead><tr><th>teste</th><th>resultado</th></tr></thead>
+    <tbody>
+      <tr><td>GPU vs CPU, mesmos fótons, FP64</td><td><strong>idênticas, bit a bit</strong> (10⁸ fótons)</td></tr>
+      <tr><td>GPU vs CPU, mesmos fótons, FP32</td><td>2,98·10⁻⁴ dos fótons mudam de pixel</td></tr>
+      <tr><td>GPU vs CPU, fótons independentes</td><td>\(\chi^2/\text{gl} = 0{,}990\)</td></tr>
+      <tr><td>FP32 vs FP64</td><td>7,2·10⁻⁴ dos fótons mudam de pixel (ruído: 0,14)</td></tr>
+      <tr><td>1, 2, 9 e 36 SMs; qualquer divisão</td><td>a mesma imagem, bit a bit</td></tr>
+      <tr><td>laptop vs <span class="a30">A30</span>, FP64</td><td>a mesma imagem, bit a bit (2·10¹⁰ fótons)</td></tr>
+    </tbody>
+  </table>
+  <p class="question fragment">por que dois processadores diferentes podem dar os mesmos bits?</p>
+  <p class="concept fragment">Os mesmos números aleatórios (níveis 1–3) e a mesma física. Em FP64, as contas da GPU podem diferir no último bit (FMA, a biblioteca matemática), mas um fóton quase nunca cai tão perto da borda de um pixel para isso importar: nenhum em 10⁸. Em FP32 alguns caem.</p>
+  <p class="source">main.py test; main.py measure → parts/validation.json; main.py compare; pesquisa: sm_mask_same_image.py</p>
+  <aside class="notes"></aside>
+</section>

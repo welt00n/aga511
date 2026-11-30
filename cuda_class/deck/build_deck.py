@@ -1,4 +1,6 @@
-"""Builds aula.html (the slides) and roteiro.html (the whole script, to study and print) from parts/ and notes/.
+"""Builds the slides and the script, to study and print, from parts/ and notes/, in two versions:
+  aula.html, roteiro.html: the 30-minute talk; the slides listed in corte_30.txt move after the extras;
+  aula_completa.html, roteiro_completo.html: every slide in its place.
 
 parts/_top.html, the parts in order (NN_name.html), parts/_bottom.html. Each part's notes come from notes/NN_name.md:
 one block per slide, opened by "## <the start of the slide's title>" ("## divisor" for the part's divider). In a block:
@@ -10,17 +12,24 @@ import glob
 import html as html_text
 import os
 import re
+import sys
 
 DECK = os.path.dirname(os.path.abspath(__file__))
 PARTS = os.path.join(DECK, "parts")
 NOTES = os.path.join(DECK, "notes")
+CUT = os.path.join(DECK, "corte_30.txt")
+OUTSIDE = ('<section><p class="statement">Fora dos 30 minutos<small>os slides do roteiro completo, '
+           'para as perguntas</small></p>\n  <aside class="notes"></aside>\n</section>')
+OUTSIDE_NOTES = {"cues": ["os slides que ficaram fora dos 30 minutos"], "script": [],
+                 "actions": ["Só se uma pergunta pedir: Esc mostra todos os slides; escolher e Enter."]}
 SECTION = re.compile(r"<section.*?</section>", re.S)
 ASIDE = re.compile(r'<aside class="notes">.*?</aside>', re.S)
 CUE, ACTION = "•", "▶"
 CHAPTERS = {
-    "00_abertura": ("1. Recapitulação", ""),
-    "20_ep3": ("2. EP3", "a agulha de Buffon"), "21_ep4": ("3. EP4", "a estrela"),
-    "30_conclusao": ("4. Conclusão", ""), "40_extras": ("Extras", "para perguntas"),
+    "00_abertura": ("Abertura", ""), "10_introducao": ("1. Introdução", ""),
+    "20_estrela": ("2. A estrela", "o modelo e o Monte Carlo"), "30_sequencial": ("3. O código sequencial", "sequencial"),
+    "40_cuda": ("4. O código em CUDA", "CUDA"), "50_analises": ("5. As análises", "as análises"),
+    "60_conclusao": ("6. Conclusão", ""),
 }
 
 
@@ -139,21 +148,69 @@ p.action { color: #b25b00; margin: 0.3em 0; } p { margin: 0 0 0.6em; }
 """
 
 
-def write_roteiro(parts_with_slides):
+def write_roteiro(parts_with_slides, file_name, version):
     body, number = [], 0
-    for name, slides in parts_with_slides:
-        body.append(f"<h2>{chapter_heading(name)}</h2>")
+    for heading, slides in parts_with_slides:
+        body.append(f"<h2>{heading}</h2>")
         for section, kinds in slides:
             number += 1
             body.append(script_section(number, section, kinds))
     html = (f'<!doctype html><html lang="pt-BR"><head><meta charset="utf-8">'
             f'<meta name="viewport" content="width=device-width, initial-scale=1"><title>Roteiro da aula</title>'
-            f"<style>{ROTEIRO_STYLE}</style></head><body><main><h1>Roteiro da aula de CUDA</h1>"
-            f"<p>Para estudar antes: o roteiro completo de cada slide, com as pistas (em azul, o que aparece grande no "
-            f"tablet) e as ações (▶). Gerado de notes/ por build_deck.py.</p>" + "\n".join(body)
+            f"<style>{ROTEIRO_STYLE}</style></head><body><main><h1>Roteiro: a estrela na GPU</h1>"
+            f"<p>{version} Para estudar antes: o roteiro de cada slide, com as pistas (em azul, o que aparece grande "
+            f"no tablet) e as ações (▶). Gerado de notes/ por build_deck.py.</p>" + "\n".join(body)
             + "</main></body></html>")
-    with open(os.path.join(DECK, "roteiro.html"), "w", encoding="utf-8") as file:
+    with open(os.path.join(DECK, file_name), "w", encoding="utf-8") as file:
         file.write(html)
+
+
+def read_cut():
+    """The slides of the 30-minute talk's cut, {part: [title keys]}, and its plan in minutes per part."""
+    cut, minutes = {}, None
+    for line in read(CUT).splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+        name, _, value = (piece.strip() for piece in line.partition(":"))
+        if name == "minutos":
+            minutes = [int(number) for number in value.split(",")]
+        else:
+            cut.setdefault(name, []).append(plain(value))
+    return cut, minutes
+
+
+def split_cut(name, slides, keys):
+    """The part's slides kept in the talk, and those moved after the extras; each key must match one slide."""
+    kept, moved = [], []
+    for slide in slides:
+        matches = [key for key in keys if slide_key(slide[0]).startswith(key)]
+        (moved if matches else kept).append(slide)
+    for key in keys:
+        count = sum(slide_key(section).startswith(key) for section, _ in slides)
+        if count != 1:
+            sys.exit(f"corte_30.txt: '{name}: {key}' matches {count} slides, not 1")
+    return kept, moved
+
+
+def deck_html(body, minutes=None):
+    html = read(os.path.join(PARTS, "_top.html")) + "\n".join(body) + read(os.path.join(PARTS, "_bottom.html"))
+    if minutes:
+        html = html.replace('<script src="deck.js"></script>',
+                            f"<script>window.PART_MINUTES_PLAN = {minutes};</script>\n"
+                            '<script src="deck.js"></script>', 1)
+    return with_versions(html)
+
+
+def part_body(name, slides):
+    return (f"<!-- ================================ {name} -->\n"
+            + "\n\n".join(with_chapter(with_notes(section, kinds), name) for section, kinds in slides))
+
+
+def write(file_name, html):
+    with open(os.path.join(DECK, file_name), "w", encoding="utf-8") as file:
+        file.write(html)
+    return len(SECTION.findall(html))
 
 
 VERSIONED = ("style.css", "deck.js", "remote.js", "figures/intro/trend.png")
@@ -168,19 +225,36 @@ def with_versions(html):
 
 def build():
     parts = sorted(glob.glob(os.path.join(PARTS, "[0-9]*.html")))
-    missing, body, parts_with_slides = [], [], []
+    cut, minutes = read_cut()
+    unknown = sorted(set(cut) - {os.path.splitext(os.path.basename(path))[0] for path in parts})
+    if unknown:
+        sys.exit(f"corte_30.txt: no part named {', '.join(unknown)}")
+    missing, every = [], []
     for path in parts:
         name = os.path.splitext(os.path.basename(path))[0]
-        slides = part_slides(read(path), read_notes(name), name, missing)
-        parts_with_slides.append((name, slides))
-        body.append(f"<!-- ================================ {name} -->\n"
-                    + "\n\n".join(with_chapter(with_notes(section, kinds), name) for section, kinds in slides))
-    html = read(os.path.join(PARTS, "_top.html")) + "\n".join(body) + read(os.path.join(PARTS, "_bottom.html"))
-    html = with_versions(html)
-    with open(os.path.join(DECK, "aula.html"), "w", encoding="utf-8") as file:
-        file.write(html)
-    write_roteiro(parts_with_slides)
-    print(f"aula.html and roteiro.html: {len(parts)} parts, {len(SECTION.findall(html))} slides")
+        every.append((name, part_slides(read(path), read_notes(name), name, missing)))
+
+    total = write("aula_completa.html", deck_html([part_body(name, slides) for name, slides in every]))
+    write_roteiro([(chapter_heading(name), slides) for name, slides in every], "roteiro_completo.html",
+                  "A versão completa, com todos os slides no lugar.")
+
+    talk, outside, script = [], [], []
+    for name, slides in every:
+        kept, moved = split_cut(name, slides, cut.get(name, []))
+        talk.append(part_body(name, kept))
+        outside.append(part_body(name, moved))
+        script.append((chapter_heading(name), kept))
+        moved and script.append((f"Fora dos 30 minutos · {chapter_heading(name)}", moved))
+    script = [entry for entry in script if not entry[0].startswith("Fora")] + \
+             [entry for entry in script if entry[0].startswith("Fora")]
+    outside_slide = with_notes(OUTSIDE, OUTSIDE_NOTES)
+    shown = write("aula.html", deck_html(talk + [outside_slide] + outside, minutes))
+    write_roteiro(script, "roteiro.html",
+                  "A aula de 30 minutos; no fim, os slides que ficaram de fora, para as perguntas.")
+    moved_count = sum(len(keys) for keys in cut.values())
+    print(f"aula_completa.html and roteiro_completo.html: {len(parts)} parts, {total} slides")
+    print(f"aula.html and roteiro.html (30 min, plan {minutes} = {sum(minutes)} min): {total - moved_count} slides "
+          f"in the talk, then {moved_count} after the extras ({shown} with the divider)")
     for line in missing:
         print("  without notes:", line)
 

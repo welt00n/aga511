@@ -19,22 +19,44 @@ function titleOf(slide) {
   return visibleText.textContent.trim();
 }
 
+function talkLength(slides) {
+  // the talk ends at "Obrigado"; after it come the extras and the slides kept for questions
+  const end = slides.findIndex((slide) => titleOf(slide).startsWith('Obrigado'));
+  return end < 0 ? slides.length : end + 1;
+}
+
+function stepsOf(slide) {
+  // the click-steps of a slide: fragments sharing a data-fragment-index appear together
+  const all = [...slide.querySelectorAll('.fragment')];
+  const steps = new Set(all.map((fragment) => fragment.dataset.fragmentIndex));
+  const shown = new Set(all.filter((fragment) => fragment.classList.contains('visible'))
+    .map((fragment) => fragment.dataset.fragmentIndex));
+  return { steps: steps.size, shown: shown.size };
+}
+
 function slideState() {
   const slides = Reveal.getSlides();
   const current = Reveal.getCurrentSlide();
   const index = slides.indexOf(current);
   const part = partOfSlide(slides, index);
+  const indices = Reveal.getIndices();
   return {
     number: index + 1,
     total: slides.length,
+    talkTotal: talkLength(slides),
+    indexh: indices.h,
+    indexv: indices.v || 0,
+    indexf: indices.f === undefined ? -1 : indices.f,
     title: titleOf(current),
     next: titleOf(slides[index + 1]),
     stepsLeftHere: Reveal.availableFragments().next,
+    ...stepsOf(current),
     notes: Reveal.getSlideNotes(current) || '',
     paused: Reveal.isPaused(),
     part,
     parts: PARTS.length,
     partName: part ? PARTS[part - 1] : 'Abertura',
+    plannedStartMinute: part ? plannedEndMinute(part - 1) : 0,
     plannedEndMinute: plannedEndMinute(part),
     classMinutes: plannedEndMinute(PART_MINUTES.length - 1),
   };
@@ -52,7 +74,7 @@ async function runWaitingCommands() {
 }
 
 function followThePhone() {
-  if (!servedByPresenter()) return;
+  if (!servedByPresenter() || document.documentElement.classList.contains('mirror')) return;
   ['slidechanged', 'fragmentshown', 'fragmenthidden', 'paused', 'resumed'].forEach((event) => Reveal.on(event, publishState));
   publishState();
   setInterval(runWaitingCommands, COMMAND_POLL_MS);

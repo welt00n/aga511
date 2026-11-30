@@ -1,0 +1,231 @@
+<section class="divider" data-part="5">
+  <p class="promise">A ocupação, a escala nas duas GPUs, a imagem de 2048², e o laptop e a A30 lado a lado.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Como uma medida é feita</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>main.py measure: seis perguntas</h3>
+      <ol>
+        <li>a validação: a imagem certa, com \(N\) grande</li>
+        <li>a velocidade: fótons/s, em 1 SM e em todos</li>
+        <li>o kernel: cada etapa, cada variante</li>
+        <li>a ocupação: limitar registradores acelera?</li>
+        <li>a escala: forte, fraca e \(p(N)\)</li>
+        <li>os custos: fótons, memória, tempo</li>
+      </ol>
+    </div>
+    <div class="half fragment">
+      <h3>as regras de uma medida</h3>
+      <ul>
+        <li>pelo menos <strong>1 s de fótons</strong> e <strong>32 pedaços por thread</strong></li>
+        <li>3 repetições, a mediana</li>
+        <li><strong>segundos e ciclos</strong>: o clock muda com os SMs</li>
+        <li>duas GPUs: laptop (36 SMs) e <span class="a30">A30</span> (56 SMs)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">main.py measure · lab/part_plans.py, lab/minimum_n.py</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>FP64 é 16,6× mais lento que FP32 aqui, não 64×</h2>
+  <ul>
+    <li>o laptop tem 2 unidades FP64 por SM contra 128 faixas FP32: a razão de pico é 1:64</li>
+    <li class="fragment">medido: <strong>16,6×</strong>, porque o kernel não é só FP64: o Philox, os índices, os bins são inteiros; senos e cossenos usam outra unidade</li>
+    <li class="fragment">o código FP64 tem 1 063 <code>NOP</code>s em 2 744 instruções: o compilador faz o warp <strong>esperar</strong> o resultado das poucas unidades FP64</li>
+    <li class="fragment">por isso a ocupação não ajuda em FP64: a fila é na unidade, não na memória</li>
+  </ul>
+  <p class="question fragment">na A30 (32 FP64 por SM), FP64 deve custar quanto em relação a FP32?</p>
+  <p class="source">main.py measure → parts/speed.json (fótons/s), parts/kernel.json (instruction_mix); a leitura dos NOPs: research/nop_runs.py</p>
+  <aside class="notes">A contagem de instruções é estática (o que está no código, não o que executa). Que os NOPs são esperas antes de DFMA/DMUL/DADD veio de uma investigação (research/nop_runs.py), não do orquestrador: dizer isso.</aside>
+</section>
+
+<section>
+  <h2>O guia diz, nós medimos</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>o guia (2.3.7)</h3>
+      <p class="statement" style="margin-top: 0.6em; font-size: 1em; text-align: left">"é uma boa prática ter a ocupação tão alta quanto possível, o que esconde a latência e aumenta o desempenho"</p>
+      <p class="note">e limitar os registradores "pode resultar num ganho líquido de desempenho"</p>
+    </div>
+    <div class="half">
+      <h3>a nossa pergunta</h3>
+      <ul>
+        <li>limitar os registradores com <code>-maxrregcount</code> (80 → 72 → … → 32), nas duas GPUs</li>
+        <li>a ocupação sobe de 0,50 até 1,00 (na A30, de 0,25)</li>
+        <li>medir a velocidade <strong>em ciclos</strong>, para o <em>clock</em> não atrapalhar</li>
+      </ul>
+      <p class="question fragment">fica mais rápido?</p>
+    </div>
+  </div>
+  <p class="source">guia CUDA 2.3.7 (Kernel Launch and Occupancy); main.py measure → parts/occupancy.json</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Mais ocupação não é mais rápido (aqui)</h2>
+  <div class="columns top">
+    <div class="half">
+      <div class="figure"><img src="figures/ocupacao_laptop.png" style="max-height: 440px" alt="Laptop: ciclos do kernel contra a ocupação, para cada limite de registradores"></div>
+    </div>
+    <div class="half">
+      <ul>
+        <li>cada ponto: um limite de registradores; os ciclos, relativos ao kernel <strong>sem limite</strong></li>
+        <li class="fragment">FP64: igual até ocupação 0,67; depois, até <strong>10% mais lento</strong></li>
+        <li class="fragment">FP32: o mais rápido é <strong>sem limite</strong></li>
+        <li class="fragment">tirar registradores custa instruções: recalcular, depois derramar para a memória local</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">main.py measure → parts/occupancy.json; o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">Com -maxrregcount o compilador limita os registradores e a ocupação sobe; cada ponto é um limite, e os ciclos são relativos ao kernel sem limite. A curva só sobe. FP64: igual até 0,67, depois até 10% mais lento. FP32: o mais rápido é sem limite.</aside>
+</section>
+
+<section>
+  <h2>Na A30, mais ocupação é mais rápido</h2>
+  <div class="columns top">
+    <div class="half">
+      <div class="figure"><img src="figures/ocupacao_a30.png" style="max-height: 400px" alt="A30: ciclos do kernel contra a ocupação, para cada limite de registradores"></div>
+    </div>
+    <div class="half">
+      <ul>
+        <li>sem limite, FP64 pede <strong>102 registradores</strong>: ocupação 0,25</li>
+        <li class="fragment">limitado a <strong>72</strong>: ocupação 0,44, 48 bytes derramados, +6% de instruções… e <strong>14% menos ciclos</strong> (64: 15% menos tempo)</li>
+        <li class="fragment">FP32 (76 → 56–64): só 2%</li>
+        <li class="fragment">a A30 tem 32 unidades FP64 por SM: a fila na unidade some, e esperar <strong>latência</strong> volta a ser o gargalo; mais warps escondem a espera</li>
+      </ul>
+    </div>
+  </div>
+  <table class="compact">
+    <thead><tr><th></th><th>laptop</th><th>A30</th></tr></thead>
+    <tbody>
+      <tr><td>FP64 sem limite: registradores → ocupação</td><td>80 → 0,50</td><td>102 → 0,25</td></tr>
+      <tr><td>FP64, o mais rápido da varredura</td><td>72: 0,999 dos ciclos (igual)</td><td>72: <strong>0,86</strong> dos ciclos</td></tr>
+      <tr><td>FP32 / FP64 (fótons/s)</td><td>16,6×</td><td><strong>1,8×</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="source">main.py measure (na A30) → parts/occupancy.json; main.py compare → parts/comparison.json; o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">O mesmo experimento, a resposta oposta: o guia estava certo para a A30 e errado para o laptop, porque o gargalo é outro. A imagem continua idêntica em todos os limites (image_equals_baseline). Por que 102 e não 80: outro compilador (CUDA 11.5) e outra arquitetura (sm_80); o CUDA 13 dá 96 para sm_80 (research/front_end_registers.py, pesquisa).</aside>
+</section>
+
+<section>
+  <h2>Para onde vai o tempo</h2>
+  <table>
+    <thead><tr><th>FP64, \(N = 4\times10^{9}\), 1024²</th><th>1 SM</th><th>36 SMs</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>fótons</td><td class="number">216,9 s</td><td class="number">6,0 s</td><td>36,3×</td></tr>
+      <tr class="fragment"><td>preparar + copiar + <strong>salvar 5 GB</strong> + resto</td><td class="number">6,6 s</td><td class="number">5,6 s</td><td>~1×</td></tr>
+      <tr class="fragment total"><td>execução inteira</td><td class="number">223,5 s</td><td class="number">11,5 s</td><td><strong>19,3×</strong></td></tr>
+    </tbody>
+  </table>
+  <p class="question fragment">antes da última linha: quanto deve dar a execução inteira?</p>
+  <p class="concept fragment"><strong>A parte serial de uma imagem de alta resolução é a própria imagem.</strong></p>
+  <p class="source">main.py measure → parts/scaling.json (strong-fp64: phases, speedup_photon_phase, speedup_whole_run)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O teste de Amdahl</h2>
+  <div class="figure"><img src="figures/amdahl_laptop.png" style="max-height: 500px" alt="A escala forte no laptop em FP64: os fótons e a execução inteira, com a curva de Amdahl"></div>
+  <p class="caption">em verde, os fótons em ciclos: o <em>clock</em> sai da conta · pontilhado: Amdahl com \(p = 0{,}974\), teto 38×</p>
+  <p class="source">main.py measure → parts/scaling.json (strong-fp64); o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">FP64: o clock fica em ~2880 MHz até 36 SMs, então segundos e ciclos coincidem (36,3× e 36,1×). Em FP32, com 36 SMs, cai para 2730 MHz (limite de potência): 35,3× em segundos, 36,3× em ciclos. O teto da execução inteira é 38×, quantos SMs houver.</aside>
+</section>
+
+<section>
+  <h2>Quanto maior \(N\), mais perto do ideal</h2>
+  <div class="trend">
+    <img src="figures/p_de_n.png" alt="A fração paralela p de Amdahl em função de N, nos fótons e na execução inteira, no laptop e na A30" style="width: 660px; max-width: 55%; height: auto">
+    <div style="font-size: 0.92em">
+      <p class="note" style="margin-top: 0">cada ponto: o mesmo \(N\) em <strong>1 SM</strong> e em <strong>todos</strong> (\(n\) = 36 ou 56); \(S = T_1/T_n\) e, de Amdahl, \(p = \dfrac{1 - 1/S}{1 - 1/n}\)</p>
+      <ul>
+        <li><strong>fótons</strong> (azul): só o laço dos fótons; \(p \approx 0{,}999\) em qualquer \(N\)</li>
+        <li class="fragment"><strong>execução inteira</strong> (laranja): o tempo todo; \(p\) sobe de 0,921 a 0,980 no laptop (linha cheia), de 0,911 a 0,986 na A30 (tracejada)</li>
+        <li class="fragment">a parte serial (salvar a imagem) é fixa; a paralela cresce com \(N\)</li>
+      </ul>
+      <p class="punch fragment">Gustafson: com mais trabalho por execução, a parte serial pesa menos.</p>
+    </div>
+  </div>
+  <p class="source">main.py measure → parts/scaling.json (problem-size-fp32, só medidas); o gráfico: tcd/make_figures.py</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A A30: Amdahl em 56 SMs</h2>
+  <div class="columns top">
+    <div class="half figure">
+      <img src="figures/amdahl_a30.png" style="max-height: 440px" alt="A30: a escala forte em FP64, medida até 56 SMs">
+    </div>
+    <div class="half">
+      <ul>
+        <li>fótons, 56 SMs contra 1: <strong>48,7×</strong> (\(p = 0{,}9969\)); em ciclos, 55,7×</li>
+        <li class="fragment"><em>clock</em> durante os fótons: 1 440 MHz num SM, 1 255 MHz em todos</li>
+        <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); teto \(1/s \approx 4\)</li>
+        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar 5 GB <strong>13 s</strong>: o disco do IAG é compartilhado, e salvar levou de 6 a 35 s conforme a hora (laptop: 4,3 a 4,9 s)</li>
+        <li class="fragment">o N foi medido para o laptop; na A30 ele é pequeno demais: Gustafson pede N maior (fraca: eficiência 1,0)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">main.py measure, na A30 → parts/scaling.json; o disco: research/a30_save_noise.py; o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">Amdahl ao vivo. O trabalho escala quase perfeito (ciclos 55,7× em 56 SMs); o tempo dos fótons perde um pouco porque o clock cai quando todos os SMs trabalham. Mas a execução inteira é dominada por salvar a imagem: 0,6 s de fótons contra 13 s de disco. A cura não é mais SMs, é mais trabalho por execução (Gustafson): na escala fraca a eficiência fica em 1,0.</aside>
+</section>
+
+<section>
+  <h2>Dois eixos de custo: resolução e tamanho</h2>
+  <div class="figure"><img src="figures/custos.png" style="max-height: 400px" alt="A memória da imagem em função do tamanho e dos observadores, e o borrão das caixas em função dos quadros"></div>
+  <ul class="note">
+    <li><strong>tamanho</strong> (pixels × quadros × observadores × 4 bytes) → memória e passes; acima da linha, a imagem vai em passes, e cada passe traça todos os fótons de novo</li>
+    <li><strong>resolução</strong> (quadros, caixas de μ) → borrão e fótons: \(N \propto N_\mu\cdot\text{quadros}\cdot\text{tamanho}^2\); a 1024² e 300 quadros, ~11 px no equador, 105 px na caixa do polo</li>
+  </ul>
+  <p class="source">main.py measure → parts/costs.json; o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">Os observadores não custam fótons (cada um fica com os fótons do seu bin), só memória. Imagens nítidas ao nível do pixel pediriam outro algoritmo ("peel-off"): fica de fora deste trabalho.</aside>
+</section>
+
+<section>
+  <h2>A mesma estrela em 2048²</h2>
+  <div class="columns">
+    <div class="side figure"><img src="figures/star_2k_60deg.jpg" style="height: 560px" alt="A estrela em 2048², observador a 60°"></div>
+    <div class="main two-gpus">
+      <p class="hook-what">\(N = 1{,}56\times10^{13}\) fótons, <strong>FP32</strong>, 4 observadores · as imagens somam ~20 GB</p>
+      <div class="big-stat">
+        <div><b>1 h 43 min</b><span><strong>laptop</strong>, 8 GB → <strong>4 passes</strong><br>1,1 × 10¹⁰ fótons/s; 93 min de fótons</span></div>
+        <div class="a30-card"><b class="a30">~30 min</b><span><strong>A30</strong>, 24 GB → <strong>1 passe</strong><br><em>previsto</em> com 0,86 × 10¹⁰ fótons/s (medido na pituna)</span></div>
+      </div>
+      <p class="punch fragment">Em FP32, por fóton, o laptop é mais rápido. Mas a A30 traça os fótons uma vez só: a memória decide quantas vezes traçamos.</p>
+      <p class="hook-more">SNR no centro 14,0 (prevista 14,1), na borda 11,7 (prevista 11,7)</p>
+    </div>
+  </div>
+  <p class="source">main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0</p>
+  <aside class="notes">A resposta ao "como?" do gancho, em alta resolução. O mesmo comando rodou na A30: comparar os tempos. Os passes multiplicam o trabalho: cada passe traça os 1,6·10¹³ fótons de novo e guarda só os observadores daquele passe.</aside>
+</section>
+
+<section>
+  <h2>Mais fótons, imagem mais limpa: SNR \(\propto \sqrt{N}\)</h2>
+  <div class="figure"><video data-autoplay muted loop playsinline width="1100" src="videos/snr_ladder.mp4"></video></div>
+  <p class="caption">1024², de \(10^9\) a \(10^{13}\) fótons · SNR na borda de 0,19 a 18,7, medida = prevista (dentro de 1%) · as manchas aparecem a partir de \(10^{10}\)</p>
+  <p class="source">main.py make --ladder 1e9:1e13 --size 1024 → snr_ladder.mp4</p>
+  <aside class="notes">SNR = √(fótons por pixel). Cada degrau é exatamente o começo do seguinte (os mesmos pedaços): são somas parciais, e 10× os fótons dão √10 ≈ 3,2× a SNR. A escada só é possível porque o fluxo é por pedaço. O último degrau levou 31 min no laptop.</aside>
+</section>
+
+<section>
+  <h2>O laptop e a A30</h2>
+  <table>
+    <thead><tr><th></th><th>laptop (36 SMs)</th><th>A30 (56 SMs)</th></tr></thead>
+    <tbody>
+      <tr><td>fótons/s, FP32</td><td><strong>1,1 × 10¹⁰</strong> (2,7 GHz)</td><td>8,6 × 10⁹ (1,4 GHz)</td></tr>
+      <tr><td>fótons/s, FP64</td><td>6,7 × 10⁸</td><td><strong>4,8 × 10⁹</strong> (7,2×)</td></tr>
+      <tr><td>FP32 / FP64</td><td>16,6×</td><td>1,8×</td></tr>
+      <tr><td>por SM por GHz, FP32</td><td>1,13 × 10⁸</td><td>1,08 × 10⁸</td></tr>
+      <tr><td>por SM por GHz, FP64</td><td>6,4 × 10⁶</td><td>6,7 × 10⁷ (10,5×)</td></tr>
+      <tr><td>todos os SMs vs um SM (FP64, fótons)</td><td>36,3×</td><td>48,7×</td></tr>
+      <tr><td>execução inteira, 1024² (FP64)</td><td>19,3×</td><td>2,9×</td></tr>
+      <tr><td>a mesma imagem?</td><td colspan="2">FP64: <strong>idêntica bit a bit</strong> (sm_120 + CUDA 13.3 e sm_80 + CUDA 11.5) · FP32: diferente</td></tr>
+    </tbody>
+  </table>
+  <p class="source">main.py compare runs/measure/2026-11-22_20-25-24-Welton-all runs/measure/2026-11-23_16-18-11-pituna-all</p>
+  <aside class="notes">A resposta à pergunta dos fundamentos (o hardware). FP32: por SM por GHz as duas fazem o mesmo; o laptop ganha só no clock (36 × 2,7 contra 56 × 1,4). FP64: a A30 faz 10,5× mais por SM por ciclo, porque tem 32 unidades FP64 por SM contra 2. A previsão feita antes de ir ao IAG (FP32 4,3–8,6·10⁹, FP64 2,6–7,3·10⁹) acertou as duas. E a imagem FP64 sai idêntica bit a bit em duas arquiteturas e dois compiladores; a FP32 não (FMA e as funções matemáticas mudam o último bit).</aside>
+</section>

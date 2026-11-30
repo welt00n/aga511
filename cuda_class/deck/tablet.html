@@ -9,13 +9,14 @@
     :root {
       --background: #101010;
       --panel: #1c1c1c;
+      --line: #2e2e2e;
       --ink: #f2f2f2;
       --muted: #9a9a9a;
       --accent: #4c8ee6;
       --cue: #f0b429;
       --late: #e5534b;
       --on-time: #3fb950;
-      --notes-size: 22px;
+      --notes-size: 24px;
     }
     * { box-sizing: border-box; }
     html, body { margin: 0; height: 100%; background: var(--background); color: var(--ink); }
@@ -28,144 +29,194 @@
       touch-action: manipulation;
       -webkit-user-select: none;
       user-select: none;
+      font-variant-numeric: tabular-nums;
     }
-    header { display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap; font-variant-numeric: tabular-nums; }
-    #part { font-size: 17px; color: var(--muted); flex: 1 1 auto; }
+    button { font: inherit; color: inherit; }
+
+    /* the header: where we are, and the time */
+    header { display: flex; gap: 14px; align-items: center; }
+    #where { flex: 1 1 auto; min-width: 0; }
+    #part { font-size: 16px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
     #part b { color: var(--accent); }
-    #position { font-size: 17px; color: var(--muted); }
-    #clock { font-size: 26px; font-weight: 700; background: none; border: none; color: var(--muted); padding: 0; }
-    #clock.on-time { color: var(--on-time); }
-    #clock.late { color: var(--late); }
-    #plan { font-size: 15px; color: var(--muted); }
-    main { display: grid; grid-template-columns: 1.7fr 1fr; gap: 12px; min-height: 0; }
-    #left, #right { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
-    #title { font-size: 26px; font-weight: 700; line-height: 1.2; }
+    #title { font-size: 24px; font-weight: 700; line-height: 1.2; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    #timer { flex: none; width: 270px; text-align: right; background: none; border: none; padding: 0; cursor: pointer; white-space: nowrap; }
+    #part-left { font-size: 30px; font-weight: 700; color: var(--muted); line-height: 1.1; }
+    #timer.on-time #part-left { color: var(--on-time); }
+    #timer.close #part-left { color: var(--cue); }
+    #timer.late #part-left { color: var(--late); }
+    #bar { height: 6px; border-radius: 3px; background: var(--line); margin: 4px 0 3px; overflow: hidden; }
+    #bar div { height: 100%; width: 0; background: var(--on-time); }
+    #timer.close #bar div { background: var(--cue); }
+    #timer.late #bar div { background: var(--late); }
+    #total { font-size: 14px; color: var(--muted); }
+
+    /* the middle: the slide as the room sees it, and the notes */
+    main { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; min-height: 0; }
+    #notes-side, #slide-side { min-height: 0; display: flex; flex-direction: column; gap: 10px; }
+    .screen { position: relative; width: 100%; aspect-ratio: 16 / 9; background: white; border-radius: 6px; overflow: hidden; }
+    .screen iframe { position: absolute; top: 0; left: 0; width: 1280px; height: 720px; border: 0; transform-origin: 0 0; pointer-events: none; }
+    .screen.black::after { content: "tela preta"; position: absolute; inset: 0; background: #000; color: var(--cue); display: flex; align-items: center; justify-content: center; font-size: 22px; font-weight: 700; }
+    #current { outline: 3px solid var(--accent); }
+    #steps-row { display: flex; align-items: center; gap: 12px; min-height: 26px; }
+    #position { font-size: 16px; color: var(--muted); flex: 1 1 auto; }
+    #dots { display: flex; gap: 7px; }
+    #dots span { width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--cue); }
+    #dots span.shown { background: var(--cue); }
+    #next-row { display: flex; gap: 12px; align-items: flex-start; }
+    #next-screen { width: 42%; flex: none; opacity: 0.85; }
+    #next { font-size: 16px; color: var(--muted); line-height: 1.35; }
+    #next b { display: block; color: var(--ink); font-size: 18px; }
+    #view { display: flex; gap: 8px; }
+    #view button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid var(--line); background: var(--panel); color: var(--muted); }
+    #view button.on { background: var(--accent); color: white; border-color: var(--accent); }
     #notes {
-      flex: 1 1 auto;
-      overflow-y: auto;
-      background: var(--panel);
-      border-radius: 10px;
-      padding: 14px 18px;
-      font-size: var(--notes-size);
-      line-height: 1.45;
-      -webkit-user-select: text;
-      user-select: text;
+      flex: 1 1 auto; overflow-y: auto; background: var(--panel); border-radius: 10px; padding: 14px 18px;
+      font-size: var(--notes-size); line-height: 1.45; -webkit-user-select: text; user-select: text;
     }
     #notes p { margin: 0 0 0.6em; }
     #notes strong { color: #ffffff; }
     #notes:empty::before { content: "sem notas neste slide"; color: var(--muted); }
-    #notes.cues-view { font-size: calc(var(--notes-size) * 1.35); line-height: 1.35; }
+    #notes.cues-view { font-size: calc(var(--notes-size) * 1.25); line-height: 1.35; }
     #notes.cues-view p::before { content: "• "; color: var(--accent); }
-    #view { display: flex; gap: 8px; }
-    #view button { font-size: 16px; padding: 6px 14px; border-radius: 8px; border: 1px solid #333; background: var(--panel); color: var(--muted); }
-    #view button.on { background: var(--accent); color: white; border-color: var(--accent); }
-    #cues {
-      background: #2a2410;
-      border: 2px solid var(--cue);
-      border-radius: 10px;
-      padding: 12px 14px;
-      font-size: 21px;
-      line-height: 1.35;
-      overflow-y: auto;
-      max-height: 55%;
-    }
-    #cues p { margin: 0 0 0.5em; }
-    #cues p::before { content: "▶ "; color: var(--cue); }
-    #cues:empty { display: none; }
-    #steps { font-size: 18px; color: var(--cue); font-weight: 700; min-height: 22px; }
-    #next { font-size: 18px; color: var(--muted); }
-    #next b { color: var(--ink); }
+    #actions { background: #2a2410; border: 2px solid var(--cue); border-radius: 10px; padding: 10px 14px; font-size: 20px; line-height: 1.35; overflow-y: auto; max-height: 30%; flex: none; }
+    #actions p { margin: 0 0 0.4em; }
+    #actions p:last-child { margin: 0; }
+    #actions p::before { content: "▶ "; color: var(--cue); }
+    #actions:empty { display: none; }
     #connection { font-size: 15px; color: var(--late); }
-    #help { font-size: 14px; color: var(--muted); line-height: 1.4; margin-top: auto; }
-    footer { display: grid; grid-template-columns: 1fr 2.4fr 0.8fr 0.8fr 0.6fr 0.6fr; gap: 10px; }
-    footer button {
-      font-size: 22px;
-      font-weight: 700;
-      border: none;
-      border-radius: 12px;
-      height: 84px;
-      color: var(--ink);
-      background: var(--panel);
-    }
+    #connection:empty { display: none; }
+
+    /* the buttons */
+    footer { display: grid; grid-template-columns: 1fr 2.6fr 1fr 0.7fr; gap: 10px; }
+    footer button { font-size: 20px; font-weight: 700; border: none; border-radius: 12px; height: 84px; background: var(--panel); }
     footer button:active { filter: brightness(1.5); }
-    #forward { background: var(--accent); font-size: 30px; }
+    #forward { background: var(--accent); font-size: 34px; }
     #black.on { background: var(--cue); color: #111111; }
-    footer button.small { font-size: 16px; font-weight: 400; }
+    #more-button { font-size: 28px; }
+
+    /* the "mais" sheet: the rare buttons, and the help */
+    #more { position: fixed; inset: 0; background: rgba(0, 0, 0, 0.6); display: none; align-items: flex-end; justify-content: center; padding: 14px; }
+    #more.open { display: flex; }
+    #more .sheet { background: #1a1a1a; border: 1px solid var(--line); border-radius: 14px; padding: 16px; width: min(640px, 100%); display: grid; gap: 12px; }
+    #more .row { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 10px; }
+    #more .sheet button { font-size: 18px; height: 64px; border: none; border-radius: 10px; background: var(--panel); }
+    #more .sheet button.danger { color: var(--late); }
+    #help { font-size: 15px; color: var(--muted); line-height: 1.5; }
+    #help b { color: var(--ink); }
+
+    /* portrait: the slide on top, the notes below it, the buttons at the bottom */
     @media (orientation: portrait) {
-      main { grid-template-columns: 1fr; grid-template-rows: 1.6fr 1fr; }
-      footer { grid-template-columns: 1fr 2fr 1fr 1fr; }
-      #smaller, #bigger { display: none; }
+      main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
+      #slide-side { order: -1; }
+      #next-row { display: none; }
+      #title { font-size: 22px; }
+      #timer { width: 220px; }
+      #part-left { font-size: 26px; }
     }
   </style>
 </head>
 <body>
   <header>
-    <span id="part">conectando…</span>
-    <span id="position"></span>
-    <button id="clock" title="toque para começar ou zerar">00:00</button>
-    <span id="plan"></span>
+    <div id="where">
+      <div id="part">conectando…</div>
+      <div id="title"></div>
+    </div>
+    <button id="timer" title="toque para começar ou zerar">
+      <div id="part-left">--:--</div>
+      <div id="bar"><div></div></div>
+      <div id="total">começa no 1º ▶</div>
+    </button>
   </header>
   <main>
-    <section id="left">
-      <div id="title"></div>
+    <section id="notes-side">
       <div id="view"><button id="show-cues" class="on">pistas</button><button id="show-script">roteiro completo</button></div>
       <div id="notes" class="cues-view"></div>
-    </section>
-    <section id="right">
-      <div id="cues"></div>
-      <div id="steps"></div>
-      <div id="next"></div>
       <div id="connection"></div>
-      <div id="help">pistas: o que dizer, em poucas palavras · roteiro completo: o texto inteiro, se perder o fio · ▶ no quadro amarelo: o que fazer agora · relógio verde: dentro do plano da parte, amarelo: no limite, vermelho: atrasado · toque no relógio para começar ou zerar</div>
+    </section>
+    <section id="slide-side">
+      <div class="screen" id="current"><iframe id="current-frame" title="o slide atual" tabindex="-1"></iframe></div>
+      <div id="steps-row"><span id="position"></span><span id="dots"></span></div>
+      <div id="actions"></div>
+      <div id="next-row">
+        <div class="screen" id="next-screen"><iframe id="next-frame" title="o próximo slide" tabindex="-1"></iframe></div>
+        <div id="next"></div>
+      </div>
     </section>
   </main>
   <footer>
-    <button id="back">◀</button>
-    <button id="forward">▶</button>
-    <button id="black" class="small">tela preta</button>
-    <button id="first" class="small">início</button>
-    <button id="smaller" class="small">A−</button>
-    <button id="bigger" class="small">A+</button>
+    <button id="back" aria-label="voltar">◀</button>
+    <button id="forward" aria-label="avançar">▶</button>
+    <button id="black">tela preta</button>
+    <button id="more-button" aria-label="mais">⋯</button>
   </footer>
+  <div id="more">
+    <div class="sheet">
+      <div class="row">
+        <button id="smaller">texto A−</button>
+        <button id="bigger">texto A+</button>
+        <button id="first" class="danger">voltar ao início</button>
+      </div>
+      <div id="help">
+        <b>pistas</b>: o que dizer, em poucas palavras · <b>roteiro completo</b>: o texto inteiro, se perder o fio ·
+        <b>▶ no quadro amarelo</b>: o que fazer agora · <b>bolinhas</b>: os cliques deste slide, cheias as já mostradas ·
+        <b>relógio</b>: o tempo que falta nesta parte, verde no plano, amarelo no último minuto, vermelho atrasado;
+        começa no primeiro ▶, toque nele para começar ou zerar · no laptop, <b>Esc</b> mostra todos os slides
+      </div>
+      <button id="close-more">fechar</button>
+    </div>
+  </div>
 
 <script>
-  const STATE_POLL_MS = 400;
+  const STATE_POLL_MS = 250;
   const FONT_STEP = 2;
   let classStart = null;
   let latest = {};
-  let notesSize = 22;
+  let notesSize = 24;
+  let view = 'cues';
+
+  const $ = (id) => document.getElementById(id);
 
   function send(command) {
     if (command === 'next' && classStart === null) classStart = Date.now();
     if (navigator.vibrate) navigator.vibrate(15);
     fetch('/comando', { method: 'POST', body: command }).catch(showDisconnected);
+    // the deck takes the command within ~150 ms: ask for its state right after, not at the next poll
+    [180, 400].forEach((delay) => setTimeout(followTheDeck, delay));
   }
 
-  function twoDigits(number) {
-    return String(number).padStart(2, '0');
+  function minutesAndSeconds(minutes) {
+    const seconds = Math.round(Math.abs(minutes) * 60);
+    return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')}`;
   }
 
-  function minutesSinceStart() {
+  function elapsedMinutes() {
     return classStart === null ? 0 : (Date.now() - classStart) / 60000;
   }
 
   function showClock() {
-    const clock = document.getElementById('clock');
-    const seconds = Math.floor(minutesSinceStart() * 60);
-    clock.textContent = `${twoDigits(Math.floor(seconds / 60))}:${twoDigits(seconds % 60)}`;
-    clock.className = '';
-    if (classStart === null || !latest.plannedEndMinute) return;
-    const left = latest.plannedEndMinute - minutesSinceStart();
-    clock.className = left < 0 ? 'late' : 'on-time';
-    clock.style.color = left >= 0 && left < 1 ? 'var(--cue)' : '';
+    const timer = $('timer');
+    if (classStart === null || !latest.plannedEndMinute) {
+      timer.className = '';
+      $('part-left').textContent = '--:--';
+      $('bar').firstElementChild.style.width = '0';
+      $('total').textContent = 'começa no 1º ▶';
+      return;
+    }
+    const elapsed = elapsedMinutes();
+    const left = latest.plannedEndMinute - elapsed;
+    const length = Math.max(latest.plannedEndMinute - latest.plannedStartMinute, 0.01);
+    const used = Math.min(Math.max((elapsed - latest.plannedStartMinute) / length, 0), 1);
+    timer.className = left < 0 ? 'late' : left < 1 ? 'close' : 'on-time';
+    $('part-left').textContent = left < 0 ? `+${minutesAndSeconds(left)} atrasado` : `${minutesAndSeconds(left)} nesta parte`;
+    $('bar').firstElementChild.style.width = `${(left < 0 ? 1 : used) * 100}%`;
+    $('total').textContent = `total ${minutesAndSeconds(elapsed)} de ${latest.classMinutes}:00`;
   }
 
   function restartClock() {
-    classStart = classStart === null ? Date.now() : (confirm('Zerar o relógio?') ? null : classStart);
+    if (classStart === null) classStart = Date.now();
+    else if (confirm('Zerar o relógio?')) classStart = null;
     showClock();
   }
-
-  let view = 'cues';
 
   function splitNotes(html) {
     const holder = document.createElement('div');
@@ -175,19 +226,18 @@
   }
 
   function showNotes(force) {
-    const notesBox = document.getElementById('notes');
+    const notesBox = $('notes');
     const raw = latest.notes || '';
     if (!force && notesBox.dataset.raw === raw && notesBox.dataset.view === view) return;
     const parts = splitNotes(raw);
-    const text = view === 'cues' ? (parts.cues || parts.script) : parts.script;
-    notesBox.innerHTML = text;
+    notesBox.innerHTML = view === 'cues' ? (parts.cues || parts.script) : parts.script;
     notesBox.className = view === 'cues' && parts.cues ? 'cues-view' : '';
     notesBox.dataset.raw = raw;
     notesBox.dataset.view = view;
     notesBox.scrollTop = 0;
-    document.getElementById('cues').innerHTML = parts.actions;
-    document.getElementById('show-cues').classList.toggle('on', view === 'cues');
-    document.getElementById('show-script').classList.toggle('on', view === 'script');
+    $('actions').innerHTML = parts.actions;
+    $('show-cues').classList.toggle('on', view === 'cues');
+    $('show-script').classList.toggle('on', view === 'script');
   }
 
   function choose(newView) {
@@ -195,33 +245,65 @@
     showNotes(true);
   }
 
+  // the miniatures: the deck itself, read-only (aula.html?espelho), scaled to fit and moved by the tablet
+  function fitScreens() {
+    document.querySelectorAll('.screen').forEach((screen) => {
+      screen.querySelector('iframe').style.transform = `scale(${screen.clientWidth / 1280})`;
+    });
+  }
+
+  function moveMirror(frame, h, v, f) {
+    const deck = frame.contentWindow && frame.contentWindow.Reveal;
+    if (!deck || !deck.isReady()) return;
+    const now = deck.getIndices();
+    if (now.h !== h || (now.v || 0) !== v || (now.f === undefined ? -1 : now.f) !== f) deck.slide(h, v, f);
+  }
+
+  function showMirrors(state) {
+    const current = $('current-frame');
+    if (!current.src) {
+      current.src = 'aula.html?espelho';
+      $('next-frame').src = 'aula.html?espelho';
+    }
+    moveMirror(current, state.indexh, state.indexv, state.indexf);
+    const last = state.number >= state.total;
+    $('next-screen').style.visibility = last ? 'hidden' : 'visible';
+    if (!last) moveMirror($('next-frame'), state.indexh + 1, 0, -1);
+    $('current').classList.toggle('black', state.paused);
+  }
+
+  function showSteps(state) {
+    $('dots').innerHTML = Array.from({ length: state.steps || 0 },
+      (_, index) => `<span class="${index < state.shown ? 'shown' : ''}"></span>`).join('');
+  }
+
   function showState(state) {
     latest = state;
     if (!state.total) {
-      document.getElementById('part').textContent = 'abra a aula no navegador do laptop';
+      $('part').textContent = 'abra a aula no navegador do laptop';
       return;
     }
-    document.getElementById('part').innerHTML = state.part
-      ? `<b>Parte ${state.part} de ${state.parts}</b> · ${state.partName}` : `<b>${state.partName}</b>`;
-    document.getElementById('position').textContent = `slide ${state.number} de ${state.total}`;
-    document.getElementById('plan').textContent = `plano: esta parte até ${state.plannedEndMinute} min de ${state.classMinutes}`;
-    document.getElementById('title').textContent = state.title || '(sem título)';
-    if (document.getElementById('notes').dataset.raw !== state.notes) view = 'cues';
+    $('part').innerHTML = state.part ? `<b>Parte ${state.part} de ${state.parts}</b> · ${state.partName}` : `<b>${state.partName}</b>`;
+    $('title').textContent = state.title || '(sem título)';
+    $('position').textContent = state.number <= state.talkTotal
+      ? `slide ${state.number} de ${state.talkTotal}` : 'extras, para as perguntas';
+    if ($('notes').dataset.raw !== state.notes) view = 'cues';
     showNotes(false);
-    document.getElementById('steps').textContent = state.stepsLeftHere ? 'ainda há passos neste slide: ▶ revela' : '';
-    document.getElementById('next').innerHTML = state.next ? `depois: <b>${state.next}</b>` : 'último slide';
-    document.getElementById('black').classList.toggle('on', state.paused);
+    showSteps(state);
+    $('next').innerHTML = state.next ? `depois<b>${state.next}</b>` : 'último slide';
+    $('black').classList.toggle('on', state.paused);
+    showMirrors(state);
     showClock();
   }
 
   function showDisconnected() {
-    document.getElementById('connection').textContent = 'sem conexão com o laptop: confira a rede e o apresentar.py';
+    $('connection').textContent = 'sem conexão com o laptop: confira a rede e o apresentar.py';
   }
 
   async function followTheDeck() {
     try {
       const state = await (await fetch('/estado')).json();
-      document.getElementById('connection').textContent = '';
+      $('connection').textContent = '';
       showState(state);
     } catch (error) {
       showDisconnected();
@@ -233,15 +315,32 @@
     document.documentElement.style.setProperty('--notes-size', `${notesSize}px`);
   }
 
-  document.getElementById('forward').addEventListener('click', () => send('next'));
-  document.getElementById('back').addEventListener('click', () => send('prev'));
-  document.getElementById('black').addEventListener('click', () => send('black'));
-  document.getElementById('first').addEventListener('click', () => send('first'));
-  document.getElementById('clock').addEventListener('click', restartClock);
-  document.getElementById('show-cues').addEventListener('click', () => choose('cues'));
-  document.getElementById('show-script').addEventListener('click', () => choose('script'));
-  document.getElementById('smaller').addEventListener('click', () => resizeNotes(-FONT_STEP));
-  document.getElementById('bigger').addEventListener('click', () => resizeNotes(FONT_STEP));
+  function openMore(open) {
+    $('more').classList.toggle('open', open);
+  }
+
+  $('forward').addEventListener('click', () => send('next'));
+  $('back').addEventListener('click', () => send('prev'));
+  $('black').addEventListener('click', () => send('black'));
+  $('first').addEventListener('click', () => {
+    if (confirm('Voltar ao primeiro slide?')) { send('first'); openMore(false); }
+  });
+  $('timer').addEventListener('click', restartClock);
+  $('show-cues').addEventListener('click', () => choose('cues'));
+  $('show-script').addEventListener('click', () => choose('script'));
+  $('smaller').addEventListener('click', () => resizeNotes(-FONT_STEP));
+  $('bigger').addEventListener('click', () => resizeNotes(FONT_STEP));
+  $('more-button').addEventListener('click', () => openMore(true));
+  $('close-more').addEventListener('click', () => openMore(false));
+  $('more').addEventListener('click', (event) => { if (event.target.id === 'more') openMore(false); });
+  ['current-frame', 'next-frame'].forEach((id) => $(id).addEventListener('load', () => {
+    // a miniature that just loaded waits for reveal, then takes the current position
+    const wait = setInterval(() => {
+      const deck = $(id).contentWindow.Reveal;
+      if (deck && deck.isReady()) { clearInterval(wait); showMirrors(latest); }
+    }, 200);
+  }));
+  new ResizeObserver(fitScreens).observe(document.body);
   setInterval(followTheDeck, STATE_POLL_MS);
   setInterval(showClock, 1000);
   followTheDeck();

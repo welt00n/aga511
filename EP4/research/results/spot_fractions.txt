@@ -1,0 +1,11 @@
+# spot_fractions.py
+# 2026-11-28 17:15 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+Photons leave from points drawn uniformly on the surface, so the share blocked by the spots must be the
+umbras' area plus 40% of the penumbras' (a penumbra lets 60% through). The run of the 2048² image has
+1.56e13 distinct photons (every chunk once), so the comparison has its full statistical power.
+
+3 spots, umbra 0.05 rad, penumbra 0.1 rad, escape probability 0.6:
+  the umbras cover 0.187461% of the surface, the penumbras 0.561914%
+  predicted blocked: 0.412227%
+  counted: 64,503,134,475 of 15,647,443,627,071 photons = 0.412228%, +0.80 sigma from the prediction

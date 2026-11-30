@@ -9,14 +9,23 @@
 <script src="deck.js"></script>
 <script src="remote.js"></script>
 <script>
+  // ?espelho: the tablet's read-only miniature of the deck; it follows the tablet, not the keyboard
+  const MIRROR = new URLSearchParams(location.search).has('espelho');
+  if (MIRROR) document.documentElement.classList.add('mirror');
   Reveal.initialize({
     width: 1280,
     height: 720,
     margin: 0.04,
     center: false,
-    hash: true,
+    hash: !MIRROR,
+    controls: false,
+    progress: !MIRROR,
     slideNumber: 'c/t',
-    transition: 'fade',
+    showSlideNumber: 'print',
+    keyboard: !MIRROR,
+    touch: !MIRROR,
+    autoPlayMedia: MIRROR ? false : null,
+    transition: MIRROR ? 'none' : 'fade',
     transitionSpeed: 'fast',
     plugins: [RevealNotes, RevealHighlight, RevealMath.KaTeX],
     katex: {

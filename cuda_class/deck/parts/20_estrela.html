@@ -1,0 +1,332 @@
+<section class="divider" data-part="2">
+  <p class="promise">O modelo do enunciado pelo método de Monte Carlo, quantos fótons uma imagem precisa, e a física conferida.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O princípio de Monte Carlo</h2>
+  <div class="columns">
+    <div class="side"><!-- diagram inverse --><svg class="d big-labels" viewBox="0 0 500 400" width="500">
+      <line class="line" x1="60.0" y1="330.0" x2="470.0" y2="330.0" marker-end="url(#arrow)"/>
+      <line class="line" x1="60.0" y1="330.0" x2="60.0" y2="35.0" marker-end="url(#arrow)"/>
+      <line class="line-muted dashed" x1="60.0" y1="70.0" x2="440.0" y2="70.0"/>
+      <path class="line-muted" d="M60 304.0 H134.4 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="134.4" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="304.0" x2="60.0" y2="304.0"/>
+      <path class="line-muted" d="M60 278.0 H169.1 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="169.1" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="278.0" x2="60.0" y2="278.0"/>
+      <path class="line-muted" d="M60 252.0 H198.0 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="198.0" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="252.0" x2="60.0" y2="252.0"/>
+      <path class="line-muted" d="M60 226.0 H224.5 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="224.5" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="226.0" x2="60.0" y2="226.0"/>
+      <path class="line-muted" d="M60 200.0 H250.0 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="250.0" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="200.0" x2="60.0" y2="200.0"/>
+      <path class="line-muted" d="M60 174.0 H275.5 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="275.5" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="174.0" x2="60.0" y2="174.0"/>
+      <path class="line-muted" d="M60 122.0 H330.9 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="330.9" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="122.0" x2="60.0" y2="122.0"/>
+      <path class="line-muted" d="M60 96.0 H365.6 V330" opacity="0.6"/>
+      <circle class="dot-device" cx="365.6" cy="330" r="5"/>
+      <line class="line" x1="52.0" y1="96.0" x2="60.0" y2="96.0"/>
+      <path class="line-device" d="M60.0 330.0 L64.8 329.9 L69.5 329.5 L74.2 328.9 L79.0 328.1 L83.8 327.1 L88.5 325.8 L93.2 324.4 L98.0 322.7 L102.8 320.9 L107.5 318.8 L112.2 316.6 L117.0 314.2 L121.8 311.6 L126.5 308.9 L131.2 306.0 L136.0 303.0 L140.8 299.8 L145.5 296.4 L150.2 293.0 L155.0 289.4 L159.8 285.7 L164.5 281.8 L169.2 277.9 L174.0 273.8 L178.8 269.7 L183.5 265.5 L188.2 261.1 L193.0 256.7 L197.8 252.3 L202.5 247.7 L207.2 243.1 L212.0 238.5 L216.8 233.8 L221.5 229.0 L226.2 224.2 L231.0 219.4 L235.8 214.6 L240.5 209.7 L245.2 204.9 L250.0 200.0 L254.7 195.1 L259.5 190.3 L264.2 185.4 L269.0 180.6 L273.8 175.8 L278.5 171.0 L283.2 166.2 L288.0 161.5 L292.8 156.9 L297.5 152.3 L302.2 147.7 L307.0 143.3 L311.8 138.9 L316.5 134.5 L321.2 130.3 L326.0 126.2 L330.8 122.1 L335.5 118.2 L340.2 114.3 L345.0 110.6 L349.8 107.0 L354.5 103.6 L359.2 100.2 L364.0 97.0 L368.8 94.0 L373.5 91.1 L378.2 88.4 L383.0 85.8 L387.8 83.4 L392.5 81.2 L397.2 79.1 L402.0 77.3 L406.8 75.6 L411.5 74.2 L416.2 72.9 L421.0 71.9 L425.8 71.1 L430.5 70.5 L435.2 70.1 L440.0 70.0" stroke-width="3.5"/>
+      <path class="line-host" d="M60 148.0 H302.0 V321" marker-end="url(#arrow-host)"/>
+      <circle class="dot-host" cx="302.0" cy="330" r="6"/>
+      <line class="line-host" x1="52.0" y1="148.0" x2="60.0" y2="148.0"/>
+      <text class="bold host-ink end" x="46.0" y="155.0">ξ</text>
+      <text class="bold host-ink mid" x="302.0" y="360.0">x<tspan dy="5" font-size="12">s</tspan><tspan dy="-5">​</tspan></text>
+      <text class="small end muted" x="46.0" y="336.0">0</text>
+      <text class="small end muted" x="46.0" y="76.0">1</text>
+      <text class="bold device-ink end" x="436.0" y="116.0">P(x)</text>
+      <text class="small" x="480.0" y="336.0">x</text>
+      <text class="small muted" x="72.0" y="38.0">ξ uniforme em [0, 1]</text>
+      <text class="small muted mid" x="250.0" y="394.0">os x se acumulam onde p(x) é grande</text>
+    </svg><!-- end diagram --></div>
+    <div class="main">
+      <p>Se \(x\) tem densidade \(p(x)\), a cumulativa</p>
+      <p class="formula">\(P(x) = \displaystyle\int_a^x p(x')\,dx'\)</p>
+      <p>é <strong>uniforme em [0, 1]</strong>: \(\wp(P)\,dP = p\,dx = dP\).</p>
+      <div class="fragment">
+        <p>Para sortear \(x\): sorteio \(\xi\) uniforme e resolvo</p>
+        <p class="formula">\(\xi = P(x_s)\)</p>
+      </div>
+      <p class="punch fragment">A estrela inteira é sorteada assim: 5 números por fóton, 6 na penumbra.</p>
+    </div>
+  </div>
+  <p class="source">enunciado (EP2/docs/02 - projeto.pdf), slides 3–5</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Um ponto na superfície</h2>
+  <div class="columns">
+    <div class="side"><!-- diagram zones --><svg class="d big-labels" viewBox="0 0 520 460" width="490">
+      <circle class="star-fill" cx="200" cy="235" r="180"/>
+      <line class="line-muted dashed" x1="200.0" y1="415.0" x2="200.0" y2="27.0" marker-end="url(#arrow-muted)"/>
+      <text class="small muted" x="210.0" y="33.0">z</text>
+      <path class="line-muted dashed" d="M21.3 213.0 A178.7 39.3 0 0 1 378.7 213.0"/>
+      <path class="line-muted dashed" d="M21.3 257.0 A178.7 39.3 0 0 1 378.7 257.0"/>
+      <path class="device" d="M21.3 213.0 A178.7 39.3 0 0 0 378.7 213.0 A180 180 0 0 1 378.7 257.0 A178.7 39.3 0 0 1 21.3 257.0 A180 180 0 0 1 21.3 213.0 Z" opacity="0.92"/>
+      <line class="line-muted dashed" x1="384.0" y1="235.0" x2="398.0" y2="235.0"/>
+      <path class="line" d="M400 213.0 H406 V257.0 H400"/>
+      <text class="bold" x="416.0" y="231.0">Δz</text>
+      <text class="small" x="416.0" y="253.0">área 2πR Δz</text>
+      <path class="line-muted dashed" d="M121.5 73.0 A78.5 17.3 0 0 1 278.5 73.0"/>
+      <path class="line-muted dashed" d="M64.1 117.0 A135.9 29.9 0 0 1 335.9 117.0"/>
+      <path class="device" d="M121.5 73.0 A78.5 17.3 0 0 0 278.5 73.0 A180 180 0 0 1 335.9 117.0 A135.9 29.9 0 0 1 64.1 117.0 A180 180 0 0 1 121.5 73.0 Z" opacity="0.92"/>
+      <line class="line-muted dashed" x1="317.1" y1="95.0" x2="398.0" y2="95.0"/>
+      <path class="line" d="M400 73.0 H406 V117.0 H400"/>
+      <text class="bold" x="416.0" y="91.0">Δz</text>
+      <text class="small" x="416.0" y="113.0">área 2πR Δz</text>
+      <text class="small muted mid" x="260.0" y="449.0">mesma altura, mesma área: z uniforme é a esfera uniforme</text>
+    </svg><!-- end diagram --></div>
+    <div class="main">
+      <p class="formula">\(z = 2\xi_1 - 1, \qquad \phi = 2\pi\xi_2\)</p>
+      <p class="formula">\(x = \sqrt{1 - z^2}\,\cos\phi, \qquad y = \sqrt{1 - z^2}\,\sin\phi\)</p>
+      <p>Por que \(z\) uniforme? <strong>Arquimedes</strong>: a zona entre \(z\) e \(z + dz\) tem área \(2\pi R\,dz\), qualquer que seja \(z\).</p>
+      <p class="note fragment">No código, \(\sqrt{1 - z^2}\) é \(\sqrt{(1 - z)(1 + z)}\): perto dos polos, em FP32, \(1 - z^2\) perde quase todos os algarismos por cancelamento, e o produto não perde.</p>
+    </div>
+  </div>
+  <p class="source">enunciado, slide 19 · EP4/engine/physics/photon.cuh: sample_surface_point · real.cuh: sine_from_cosine</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O escurecimento de limbo: o sorteio de \(\mu\)</h2>
+  <div class="columns">
+    <div class="main">
+      <p class="formula">\(\dfrac{I(\mu)}{I_0} = 1 + a\mu, \qquad p(\mu) \propto \mu\,I(\mu) = \mu + a\mu^2\)</p>
+      <p class="note">o fator \(\mu\): quem olha de lado vê a área projetada, \(\mu\,dA\)</p>
+      <div class="fragment">
+        <p class="formula">\(p(\mu) = \underbrace{\dfrac{3}{3 + 2a}}_{w}\,2\mu + \underbrace{\dfrac{2a}{3 + 2a}}_{1 - w}\,3\mu^2\)</p>
+        <p>uma <strong>mistura</strong>: escolho o ramo (\(\xi_\text{ramo} &lt; w\)) e inverto: \(\mu = \sqrt{\xi_\mu}\) ou \(\sqrt[3]{\xi_\mu}\)</p>
+      </div>
+    </div>
+    <div class="side"><!-- diagram mixture --><svg class="d big-labels" viewBox="0 0 520 360" width="470">
+      <path class="device" d="M70.0 300.0 L70.0 300.0 L75.3 298.0 L80.7 296.0 L86.0 294.0 L91.3 292.0 L96.7 290.0 L102.0 288.0 L107.3 286.0 L112.7 284.0 L118.0 282.0 L123.3 280.0 L128.7 278.0 L134.0 276.0 L139.3 274.0 L144.7 272.0 L150.0 270.0 L155.3 268.0 L160.7 266.0 L166.0 264.0 L171.3 262.0 L176.7 260.0 L182.0 258.0 L187.3 256.0 L192.7 254.0 L198.0 252.0 L203.3 250.0 L208.7 248.0 L214.0 246.0 L219.3 244.0 L224.7 242.0 L230.0 240.0 L235.3 238.0 L240.7 236.0 L246.0 234.0 L251.3 232.0 L256.7 230.0 L262.0 228.0 L267.3 226.0 L272.7 224.0 L278.0 222.0 L283.3 220.0 L288.7 218.0 L294.0 216.0 L299.3 214.0 L304.7 212.0 L310.0 210.0 L315.3 208.0 L320.7 206.0 L326.0 204.0 L331.3 202.0 L336.7 200.0 L342.0 198.0 L347.3 196.0 L352.7 194.0 L358.0 192.0 L363.3 190.0 L368.7 188.0 L374.0 186.0 L379.3 184.0 L384.7 182.0 L390.0 180.0 L390.0 300.0 Z"/>
+      <path class="host" d="M70.0 300.0 L75.3 298.0 L80.7 295.9 L86.0 293.7 L91.3 291.5 L96.7 289.2 L102.0 286.8 L107.3 284.4 L112.7 281.9 L118.0 279.3 L123.3 276.7 L128.7 274.0 L134.0 271.2 L139.3 268.4 L144.7 265.5 L150.0 262.5 L155.3 259.5 L160.7 256.4 L166.0 253.2 L171.3 250.0 L176.7 246.7 L182.0 243.3 L187.3 239.9 L192.7 236.4 L198.0 232.8 L203.3 229.2 L208.7 225.5 L214.0 221.7 L219.3 217.9 L224.7 214.0 L230.0 210.0 L235.3 206.0 L240.7 201.9 L246.0 197.7 L251.3 193.5 L256.7 189.2 L262.0 184.8 L267.3 180.4 L272.7 175.9 L278.0 171.3 L283.3 166.7 L288.7 162.0 L294.0 157.2 L299.3 152.4 L304.7 147.5 L310.0 142.5 L315.3 137.5 L320.7 132.4 L326.0 127.2 L331.3 122.0 L336.7 116.7 L342.0 111.3 L347.3 105.9 L352.7 100.4 L358.0 94.8 L363.3 89.2 L368.7 83.5 L374.0 77.7 L379.3 71.9 L384.7 66.0 L390.0 60.0 L390.0 180.0 L384.7 182.0 L379.3 184.0 L374.0 186.0 L368.7 188.0 L363.3 190.0 L358.0 192.0 L352.7 194.0 L347.3 196.0 L342.0 198.0 L336.7 200.0 L331.3 202.0 L326.0 204.0 L320.7 206.0 L315.3 208.0 L310.0 210.0 L304.7 212.0 L299.3 214.0 L294.0 216.0 L288.7 218.0 L283.3 220.0 L278.0 222.0 L272.7 224.0 L267.3 226.0 L262.0 228.0 L256.7 230.0 L251.3 232.0 L246.0 234.0 L240.7 236.0 L235.3 238.0 L230.0 240.0 L224.7 242.0 L219.3 244.0 L214.0 246.0 L208.7 248.0 L203.3 250.0 L198.0 252.0 L192.7 254.0 L187.3 256.0 L182.0 258.0 L176.7 260.0 L171.3 262.0 L166.0 264.0 L160.7 266.0 L155.3 268.0 L150.0 270.0 L144.7 272.0 L139.3 274.0 L134.0 276.0 L128.7 278.0 L123.3 280.0 L118.0 282.0 L112.7 284.0 L107.3 286.0 L102.0 288.0 L96.7 290.0 L91.3 292.0 L86.0 294.0 L80.7 296.0 L75.3 298.0 L70.0 300.0 Z"/>
+      <path class="line" d="M70.0 300.0 L75.3 298.0 L80.7 295.9 L86.0 293.7 L91.3 291.5 L96.7 289.2 L102.0 286.8 L107.3 284.4 L112.7 281.9 L118.0 279.3 L123.3 276.7 L128.7 274.0 L134.0 271.2 L139.3 268.4 L144.7 265.5 L150.0 262.5 L155.3 259.5 L160.7 256.4 L166.0 253.2 L171.3 250.0 L176.7 246.7 L182.0 243.3 L187.3 239.9 L192.7 236.4 L198.0 232.8 L203.3 229.2 L208.7 225.5 L214.0 221.7 L219.3 217.9 L224.7 214.0 L230.0 210.0 L235.3 206.0 L240.7 201.9 L246.0 197.7 L251.3 193.5 L256.7 189.2 L262.0 184.8 L267.3 180.4 L272.7 175.9 L278.0 171.3 L283.3 166.7 L288.7 162.0 L294.0 157.2 L299.3 152.4 L304.7 147.5 L310.0 142.5 L315.3 137.5 L320.7 132.4 L326.0 127.2 L331.3 122.0 L336.7 116.7 L342.0 111.3 L347.3 105.9 L352.7 100.4 L358.0 94.8 L363.3 89.2 L368.7 83.5 L374.0 77.7 L379.3 71.9 L384.7 66.0 L390.0 60.0" stroke-width="3"/>
+      <line class="line" x1="70.0" y1="300.0" x2="415.0" y2="300.0" marker-end="url(#arrow)"/>
+      <line class="line" x1="70.0" y1="300.0" x2="70.0" y2="30.0" marker-end="url(#arrow)"/>
+      <text class="small bold device-ink" x="400.0" y="246.0">w · 2μ</text>
+      <text class="small bold host-ink" x="400.0" y="126.0">(1 − w) · 3μ²</text>
+      <text class="small mid" x="70.0" y="324.0">0</text>
+      <text class="small mid" x="390.0" y="324.0">1</text>
+      <text class="tiny mid muted" x="70.0" y="344.0">rasante</text>
+      <text class="tiny mid muted" x="390.0" y="344.0">normal</text>
+      <text class="small mid" x="230.0" y="344.0">μ = cos θ</text>
+      <text class="small muted" x="82.0" y="30.0">p(μ) com a = 1: w = 0,6</text>
+    </svg><!-- end diagram --></div>
+  </div>
+  <pre class="fragment" style="font-size: 0.55em"><code class="language-cpp" data-trim data-noescape>
+real xi_mu = uniform(rng);
+real xi_branch = uniform(rng);
+return xi_branch &lt; scene-&gt;linear_branch_probability ? real_sqrt(xi_mu) : real_cbrt(xi_mu);
+</code></pre>
+  <p class="punch fragment">Exata, e sempre dois números: o consumo por fóton é fixo.</p>
+  <p class="source">o relatório do EP2, p. 2–3 · scene.cu: build_scene (w = 3/(3 + 2a)) · photon.cuh: sample_emission_mu</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A direção de emissão</h2>
+  <div class="columns">
+    <div class="side"><!-- diagram basis --><svg class="d big-labels" viewBox="0 0 520 430" width="480">
+      <path class="line" d="M167.4 130.8 A200 200 0 0 1 347.0 364.7"/>
+      <line class="line-muted dashed" x1="150.0" y1="330.0" x2="291.4" y2="188.6"/>
+      <circle class="dot-ink" cx="150" cy="330" r="4"/>
+      <text class="tiny mid muted" x="150.0" y="354.0">centro</text>
+      <ellipse class="line-muted dashed" cx="378.3" cy="101.7" rx="86.0" ry="24" transform="rotate(45 378.3 101.7)"/>
+      <line class="line" x1="291.4" y1="188.6" x2="408.1" y2="71.9" marker-end="url(#arrow)"/>
+      <line class="line" x1="291.4" y1="188.6" x2="358.6" y2="255.8" marker-end="url(#arrow)"/>
+      <line class="line-host" x1="291.4" y1="188.6" x2="439.1" y2="162.5" stroke-width="3.5" marker-end="url(#arrow-host)"/>
+      <path class="line-thin" d="M326.8 153.2 A50 50 0 0 1 340.7 179.9"/>
+      <circle fill="white" stroke="#1b1b1b" stroke-width="2" cx="291.4" cy="188.6" r="8"/>
+      <circle class="dot-ink" cx="291.4" cy="188.6" r="3"/>
+      <text class="bold end" x="275.4" y="210.6">P</text>
+      <text class="small bold" x="416.1" y="67.9">n̂ (normal)</text>
+      <text class="small bold" x="366.6" y="271.8">ê<tspan dy="5" font-size="12">θ</tspan><tspan dy="-5">​</tspan> (sul)</text>
+      <text class="bold host-ink" x="447.1" y="168.5">ŝ</text>
+      <text class="small" x="357.5" y="162.3">θ′</text>
+      <text class="small end" x="305.5" y="36.9">φ′ = 2πξ</text>
+      <text class="small muted" x="20.0" y="420.0">em P, ê<tspan dy="5" font-size="12">φ</tspan><tspan dy="-5">​</tspan> (leste) sai do papel</text>
+    </svg><!-- end diagram --></div>
+    <div class="main">
+      <p class="formula">\(\hat s = \mu'\,\hat n + \sin\theta'\,(\cos\phi'\,\hat e_\theta + \sin\phi'\,\hat e_\phi)\)</p>
+      <p class="note">com \(\phi' = 2\pi\xi\) e \(\sin\theta' = \sqrt{1 - \mu'^2}\); no ponto, \(r = \sqrt{1 - z^2}\)</p>
+      <div class="fragment">
+        <p>em componentes, os cossenos diretores do enunciado, termo a termo:</p>
+        <div class="formula" style="font-size: 0.82em">\[\begin{aligned} u_0 &amp;= -\sin\theta'\sin\phi\sin\phi' + \cos\phi\,(\sin\theta'\,z\cos\phi' + \mu' r)\\ v_0 &amp;= \phantom{-}\sin\theta'\cos\phi\sin\phi' + \sin\phi\,(\sin\theta'\,z\cos\phi' + \mu' r)\\ w_0 &amp;= \mu' z - r\sin\theta'\cos\phi' \end{aligned}\]</div>
+      </div>
+      <p class="note fragment">o parêntese comum é uma variável só no código (<code>radial</code>); a base é ortonormal, então \(\hat s\) já sai unitário</p>
+    </div>
+  </div>
+  <p class="source">enunciado, slides 20 e 22 · photon.cuh: sample_emission_direction</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>As manchas: umbra e penumbra</h2>
+  <div class="columns">
+    <div class="side"><!-- diagram spot --><svg class="d big-labels" viewBox="0 0 500 430" width="460">
+      <path class="star-fill" d="M3.6 195.3 A300 300 0 0 1 476.4 195.3 Z" style="stroke: none"/>
+      <path class="line" d="M3.6 195.3 A300 300 0 0 1 476.4 195.3"/>
+      <path d="M64.5 129.3 A306 306 0 0 1 415.5 129.3" fill="none" stroke="#b79f6e" stroke-width="10"/>
+      <path d="M150.5 87.4 A306 306 0 0 1 329.5 87.4" fill="none" stroke="#6b5a3a" stroke-width="10"/>
+      <line class="line-muted" x1="240.0" y1="380.0" x2="240.0" y2="80.0"/>
+      <line class="line-muted" x1="240.0" y1="380.0" x2="412.1" y2="134.3"/>
+      <path class="line-thin" d="M240.0 310.0 A70 70 0 0 1 280.2 322.7"/>
+      <line class="line-host" x1="240.0" y1="80.0" x2="412.1" y2="134.3" stroke-width="3"/>
+      <circle class="dot-ink" cx="240.0" cy="80.0" r="5"/>
+      <circle class="dot-host" cx="412.1" cy="134.3" r="6"/>
+      <circle class="dot-ink" cx="240" cy="380" r="4"/>
+      <text class="bold end" x="230.0" y="106.0">ĉ</text>
+      <text class="bold host-ink" x="424.1" y="138.3">P</text>
+      <text class="small bold host-ink mid" x="317.0" y="135.7">|P − ĉ|</text>
+      <text class="small" x="269.7" y="298.3">α</text>
+      <text class="small muted" x="252.0" y="386.0">O</text>
+      <text class="small bold mid" x="240.0" y="58.0">umbra</text>
+      <text class="small bold mid" x="98.0" y="88.8">penumbra</text>
+      <text class="small" x="40.0" y="250.0">umbra: não sai</text>
+      <text class="small" x="40.0" y="274.0">penumbra: sai com 0,6</text>
+      <text class="small bold" x="40.0" y="298.0">corda² = 2(1 − cos α)</text>
+      <text class="tiny muted end" x="480.0" y="420.0">ângulos fora de escala</text>
+    </svg><!-- end diagram --></div>
+    <div class="main">
+      <ul>
+        <li><strong>umbra</strong> (0,05 rad): o fóton não sai</li>
+        <li><strong>penumbra</strong> (0,10 rad): sai com probabilidade 0,6</li>
+        <li>\(\angle(P, \hat c) &lt; \alpha \iff |P - \hat c|^2 &lt; 2(1 - \cos\alpha)\): nenhum arco-cosseno por fóton</li>
+        <li>3 manchas, postas pela <strong>semente</strong>, sem sobreposição</li>
+      </ul>
+      <div class="big-stat fragment">
+        <div><b>0,412227%</b><span>previsto: as umbras + 40% das penumbras</span></div>
+        <div><b>0,412228%</b><span>bloqueado na imagem de 2048², 1,56·10¹³ fótons: +0,80σ</span></div>
+      </div>
+    </div>
+  </div>
+  <p class="source">scene.cu: place_spots, chord_squared · photon.cuh: escapes_spots · EP4/research/spot_fractions.py</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Os observadores: caixas de mesmo ângulo sólido</h2>
+  <div class="columns">
+    <div class="side figure"><video data-autoplay muted loop playsinline style="height: 540px; width: auto" src="videos/observers_around.mp4"></video></div>
+    <div class="main">
+      <p class="formula">\(\Omega_\text{caixa} = \dfrac{4\pi}{N_\mu N_\phi}\)</p>
+      <p class="formula">\(i_\mu = \left\lfloor \dfrac{w + 1}{2}\,N_\mu \right\rfloor, \qquad i_\phi = \left\lfloor \dfrac{\operatorname{atan2}(v, u)}{2\pi}\,N_\phi \right\rfloor\)</p>
+      <ul>
+        <li class="fragment"><strong>a estrela não gira</strong>: as \(N_\phi\) caixas de uma latitude são os quadros, e o azimute de escape é a fase</li>
+        <li class="fragment">\(N_\mu\) é o ímpar mais perto de \(N_\phi/\pi\): 95 com 300 quadros, e o equador no centro de uma caixa</li>
+        <li class="fragment">a caixa borra, a 1024²: 10,7 px na rotação; em latitude, 10,8 px no equador e 105 px no polo</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">enunciado, slides 23–24 · photon.cuh: observer_bin · options.cu: nmu_from_frames · lab/blur.py · main.py make → observers_around.mp4</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O parâmetro de impacto e o pixel</h2>
+  <div class="columns">
+    <div class="main">
+      <ol>
+        <li>gira em torno de \(z\) por \(\phi\): o observador vai para o plano \(x'z'\)</li>
+        <li>gira em torno de \(y'\) por \(90^\circ - \arccos w\): \(x''\) aponta para o observador</li>
+      </ol>
+      <div class="fragment">
+        <p class="formula">\(y'' = -s_\phi\,x + c_\phi\,y, \qquad z'' = -(c_\phi\,x + s_\phi\,y)\,c_\theta + z\,s_\theta\)</p>
+        <p class="note">com \(c_\phi = u/\sqrt{1 - w^2}\), \(s_\phi = v/\sqrt{1 - w^2}\), \(c_\theta = w\), \(s_\theta = \sqrt{1 - w^2}\); no polo, \(z'' = -x\), \(y'' = y\)</p>
+      </div>
+      <p class="formula fragment" style="font-size: 0.85em">\(i_x = \left\lfloor \dfrac{y'' + 1}{2}\,\text{tamanho} \right\rfloor, \qquad i_y = \left\lfloor \dfrac{z'' + 1}{2}\,\text{tamanho} \right\rfloor\)</p>
+      <p class="note fragment">as rotações são o código em Fortran do enunciado, linha por linha; o pixel ficou como exercício</p>
+    </div>
+    <div class="side"><!-- diagram sky --><svg class="d big-labels" viewBox="0 0 420 410" width="380">
+      <rect class="paper" x="70" y="40" width="260" height="260"/>
+      <circle class="star-fill" cx="200.0" cy="170.0" r="130.0"/>
+      <path class="line-muted" d="M102.5 40V300 M135.0 40V300 M167.5 40V300 M200.0 40V300 M232.5 40V300 M265.0 40V300 M297.5 40V300 M70 72.5H330 M70 105.0H330 M70 137.5H330 M70 170.0H330 M70 202.5H330 M70 235.0H330 M70 267.5H330" opacity="0.7"/>
+      <rect class="device-solid" x="232.5" y="72.5" width="32.5" height="32.5" opacity="0.85"/>
+      <line class="line-thin" x1="58.0" y1="170.0" x2="355.0" y2="170.0" marker-end="url(#arrow)"/>
+      <line class="line-thin" x1="200.0" y1="312.0" x2="200.0" y2="15.0" marker-end="url(#arrow)"/>
+      <circle class="dot-host" cx="245.5" cy="98.5" r="5"/>
+      <line class="line-thin" x1="251.5" y1="92.5" x2="338.0" y2="62.0"/>
+      <text class="small bold host-ink" x="342.0" y="62.0">(y″, z″)</text>
+      <text class="bold" x="360.0" y="176.0">y″</text>
+      <text class="bold" x="208.0" y="24.0">z″</text>
+      <text class="small mid" x="70.0" y="324.0">−1</text>
+      <text class="small mid" x="330.0" y="324.0">1</text>
+      <text class="small mid" x="200.0" y="352.0">o plano do céu: o disco no quadrado [−1, 1]²</text>
+      <text class="small mid muted" x="200.0" y="374.0">o pixel (i<tspan dy="5" font-size="12">x</tspan><tspan dy="-5">​</tspan>, i<tspan dy="5" font-size="12">y</tspan><tspan dy="-5">​</tspan>) = (5, 6), num quadro de 8 × 8</text>
+      <text class="small mid muted" x="200.0" y="396.0">x″ aponta para o observador</text>
+    </svg><!-- end diagram --></div>
+  </div>
+  <p class="source">enunciado, slides 25–27 · photon.cuh: pixel_index</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A imagem: uma contagem por fóton</h2>
+  <div class="columns">
+    <div class="side"><!-- diagram stack --><svg class="d big-labels" viewBox="0 0 440 400" width="400">
+      <rect class="paper" x="128" y="82" width="190" height="190"/>
+      <rect class="paper" x="106" y="104" width="190" height="190"/>
+      <rect class="paper" x="84" y="126" width="190" height="190"/>
+      <rect class="paper" x="62" y="148" width="190" height="190"/>
+      <rect class="paper" x="40" y="170" width="190" height="190"/>
+      <circle class="star-fill" cx="135.0" cy="265.0" r="85.0"/>
+      <path class="line-muted" d="M59.0 170V360 M78.0 170V360 M97.0 170V360 M116.0 170V360 M135.0 170V360 M154.0 170V360 M173.0 170V360 M192.0 170V360 M211.0 170V360 M40 189.0H230 M40 208.0H230 M40 227.0H230 M40 246.0H230 M40 265.0H230 M40 284.0H230 M40 303.0H230 M40 322.0H230 M40 341.0H230" opacity="0.55"/>
+      <rect class="device-solid" x="154.0" y="227.0" width="19.0" height="19.0"/>
+      <text class="bold device-ink" x="179.0" y="223.0">+1</text>
+      <line class="line-muted" x1="240.0" y1="354.0" x2="328.0" y2="266.0" marker-end="url(#arrow-muted)"/>
+      <text class="small mid" x="135.0" y="388.0">quadro 0</text>
+      <text class="small mid muted" x="223.0" y="70.0">quadro 299</text>
+      <text class="small" x="340.0" y="232.0">os quadros:</text>
+      <text class="small" x="340.0" y="254.0">o azimute</text>
+      <text class="small muted" x="40.0" y="30.0">um observador = uma pilha (× 4)</text>
+    </svg><!-- end diagram --></div>
+    <div class="main">
+      <p>superfície \((\xi_1, \xi_2)\) → direção \((\xi_\mu, \xi_\text{ramo}, \xi_{\phi'})\) → manchas \((\xi_\text{pen})\) → observador → pixel</p>
+      <ul>
+        <li>cada fóton soma 1 a <code>image[observador][quadro][iy][ix]</code></li>
+        <li>inteiros de 32 bits: 1024² × 300 quadros × 4 observadores × 4 B = <strong>5,03 GB</strong>; a 2048², <strong>20,1 GB</strong></li>
+      </ul>
+      <p class="punch fragment">Uma soma de inteiros não depende da ordem: é o que deixa a GPU dar a imagem da CPU, bit a bit.</p>
+    </div>
+  </div>
+  <p class="source">enunciado, slide 27 · photon.cuh: trace_photon · run/image.cu · gpu/gpu_image.cu</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Quantos fótons? A relação sinal-ruído</h2>
+  <p>a contagem de um pixel é de Poisson: \(\text{SNR} = n/\sqrt{n} = \sqrt{n}\), e a média \(n\) se prevê:</p>
+  <p class="formula">\(n(\mu) = \dfrac{N}{N_\mu N_\phi}\cdot\dfrac{4}{\text{tamanho}^2}\cdot\dfrac{1 + a\mu}{\pi\,(1 + 2a/3)}\)</p>
+  <p class="formula fragment">\(N = \text{SNR}^2\,N_\mu N_\phi\,\dfrac{\pi}{4}\,\text{tamanho}^2\left(1 + \dfrac{2a}{3}\right)\)</p>
+  <div class="big-stat fragment">
+    <div><b>1,565·10¹³</b><span>fótons para SNR 10 na borda, a 2048²</span></div>
+    <div><b>14,0</b><span>SNR medida no centro; prevista 14,1</span></div>
+    <div><b>11,7</b><span>no anel de 0,90 a 0,95 do raio; prevista 11,7</span></div>
+  </div>
+  <p class="fragment">a escada de 10⁹ a 10¹³ fótons, a 1024²: medida = prevista em menos de 0,6%</p>
+  <p class="punch fragment">Metade do ruído custa quatro vezes os fótons.</p>
+  <p class="source">lab/snr.py (main.py make --snr) · runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10 · runs/make/2026-11-23_04-02-09-ladder-1024-…</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A física conferida: o EP4 contra o EP2</h2>
+  <div class="figure"><img src="figures/ep2_comparison.png" width="1180" alt="EP4 e EP2: as duas imagens, os resíduos e o histograma"></div>
+  <ul>
+    <li>a mesma estrela <strong>sem manchas</strong>, números independentes (EP2: <code>rand()</code>; EP4: Philox), os quadros somados</li>
+    <li>por pixel, \((a - b)^2/(a + b)\) vale 1 em média: \(\chi^2/\text{gl} = 1{,}0033\) em 10 350 pixels (+0,24σ)</li>
+  </ul>
+  <p class="punch fragment">O EP4 reproduz o EP2: a superfície, o limbo, a direção, os observadores e o pixel. As manchas conferem pela fração bloqueada.</p>
+  <p class="source">registro de 22/11: runs/checks/2026-11-22_11-29-37-ep2-cpu64 (código 72b86b63cbf7); a comparação saiu do código nesse dia</p>
+  <aside class="notes"></aside>
+</section>

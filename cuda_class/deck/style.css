@@ -137,7 +137,7 @@
   margin-top: 0.45em;
 }
 
-.note { font-size: 0.68em; color: var(--muted); }
+.note { font-size: 0.76em; color: var(--muted); }
 .formula { text-align: center; font-size: 1.05em; margin: 0.5em 0 0.7em; }
 
 /* ---------------------------------------------------------------- dividers and agenda */
@@ -187,6 +187,8 @@
 .d text { font-family: "Segoe UI", "Helvetica Neue", Arial, sans-serif; fill: var(--ink); font-size: 19px; }
 .d text.small { font-size: 15px; }
 .d text.tiny { font-size: 13px; }
+.d.big-labels text.small { font-size: 17px; }  /* the star's diagrams (make_star_diagrams.py): read from the back row */
+.d.big-labels text.tiny { font-size: 14.5px; }
 .d text.big { font-size: 24px; }
 .d text.muted { fill: var(--muted); }
 .d text.bold { font-weight: 700; }
@@ -237,12 +239,16 @@
 .reveal table.compact td, .reveal table.compact th { padding: 0.25em 0.6em; }
 
 /* the chapter, small, above every slide of a chapter; the hook back to the concept on project slides */
+/* the tablet's miniature (aula.html?espelho): the steps still to come show faintly, for the presenter only */
+.mirror .reveal .slides section .fragment:not(.visible) { opacity: 0.22 !important; visibility: visible !important; }
+
 .reveal .slides section[data-chapter]::before {
   content: attr(data-chapter);
   position: absolute;
-  top: -15px;
+  top: -19px;
   left: 0;
-  font-size: 0.42em;
+  font-size: 0.5em;
+  font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: var(--muted);
@@ -280,6 +286,9 @@
 .cards { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; margin-top: 0.4em; }
 .cards > div { background: var(--device-fill); border-left: 6px solid var(--device); border-radius: 8px; padding: 12px 18px; font-size: 0.72em; }
 .cards > div b { display: block; font-size: 1.25em; color: var(--accent); margin-bottom: 0.15em; }
+.cards.roadmap { grid-template-columns: repeat(3, 1fr); margin-top: 0.8em; }
+.cards.roadmap > div { font-size: 0.74em; line-height: 1.35; min-height: 6.4em; }
+.cards.roadmap em { display: block; margin-top: 0.4em; font-style: normal; font-size: 0.85em; color: var(--muted); }
 .reveal section.on-photo h2, .reveal section.on-photo p, .reveal section.on-photo li { text-shadow: 0 0 12px #fff, 0 0 4px #fff; }
 .photo-side.right > figure { order: 2; flex-basis: 40%; }
 .photo-side.right > figure img { max-height: 400px; }

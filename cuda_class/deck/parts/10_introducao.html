@@ -1,0 +1,53 @@
+<section class="divider" data-part="1">
+  <p class="promise">O pedido do professor, do EP2 ao EP4, e as perguntas deste trabalho.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O projeto: a imagem de uma estrela com manchas</h2>
+  <div class="columns">
+    <div class="side figure">
+      <video data-autoplay muted loop playsinline width="470" src="videos/observers_grid.mp4"></video>
+    </div>
+    <div class="main">
+      <ul>
+        <li>lançar <strong>fótons</strong> da superfície e registrá-los nos <strong>observadores</strong>, pelo método de Monte Carlo</li>
+        <li>a estrela: <strong>escurecimento de limbo</strong> e <strong>manchas</strong></li>
+        <li>observadores em várias inclinações, e um <strong>vídeo</strong> da rotação</li>
+        <li class="fragment">o procedimento: um ponto na superfície → uma direção → um observador → repetir até a relação sinal-ruído bastar</li>
+      </ul>
+    </div>
+  </div>
+  <p class="source">enunciado (EP2/docs/02 - projeto.pdf), slides 14–16 · main.py make → observers_grid.mp4</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Do EP2 ao EP4</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>EP2: sequencial, em C</h3>
+      <ul>
+        <li>imagens de 100 × 100 pixels, 50 × 50 observadores</li>
+        <li>~10¹¹ fótons em um dia de CPU</li>
+        <li>cada fóton é independente: <strong>extremamente paralelizável</strong></li>
+      </ul>
+    </div>
+    <div class="half fragment">
+      <h3>EP4: a mesma física, na GPU</h3>
+      <ul>
+        <li>C++ e CUDA: a <strong>referência sequencial</strong> e a <strong>GPU</strong>, do mesmo código</li>
+        <li>1024², 300 quadros; a 2048², <strong>1,56·10¹³ fótons em 1 h 43 min</strong></li>
+        <li>RTX 5070 Laptop (36 SMs) e <span class="a30">A30</span> do IAG (56 SMs)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="cards fragment">
+    <div><b>1. Está certo?</b>a GPU dá a imagem da referência: bit a bit, ou estatisticamente</div>
+    <div><b>2. Quão rápido?</b>fótons por segundo, em cada precisão e em cada GPU</div>
+    <div><b>3. Como escala?</b>as leis de Amdahl e de Gustafson, medidas nos SMs</div>
+    <div><b>4. Quanto custa?</b>fótons, que decidem o ruído; memória, que decide os passes</div>
+  </div>
+  <p class="source">o relatório do EP2, p. 4 · runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10</p>
+  <aside class="notes"></aside>
+</section>

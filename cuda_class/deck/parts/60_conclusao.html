@@ -1,0 +1,214 @@
+<section class="divider" data-part="6">
+  <p class="promise">As respostas às quatro perguntas, e o que fica deste trabalho.</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>As quatro perguntas, respondidas</h2>
+  <div class="cards">
+    <div><b>1. Está certo?</b>FP64: GPU = CPU e laptop = <span class="a30">A30</span>, bit a bit; a física = a do EP2 (χ²/gl 1,0033); as manchas e a SNR, como previstas</div>
+    <div class="fragment"><b>2. Quão rápido?</b>FP32: 1,1·10¹⁰ fótons/s (laptop), 8,6·10⁹ (A30); 2048² em 1 h 43 min, contra ~21 dias numa thread (previsto)</div>
+    <div class="fragment"><b>3. Como escala?</b>os fótons, 36,3× em 36 SMs (55,7× em ciclos na A30); a execução inteira, 19,3×: a parte serial é salvar a imagem</div>
+    <div class="fragment"><b>4. Quanto custa?</b>\(N \propto \text{SNR}^2 N_\mu N_\phi\, \text{tamanho}^2\); a memória decide os passes, e cada passe traça tudo de novo</div>
+  </div>
+  <p class="source">os capítulos 1 a 4 do TCD; runs/measure, runs/make, runs/compare, research/</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Três decisões, três lições</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>as decisões</h3>
+      <ul>
+        <li>o fóton como <strong>função pura</strong>: a mesma na CPU e na GPU</li>
+        <li><strong>um fluxo por pedaço</strong>: qualquer divisão, a mesma imagem</li>
+        <li><strong>contagens inteiras</strong>: qualquer ordem, a mesma soma</li>
+      </ul>
+    </div>
+    <div class="half">
+      <h3>as lições</h3>
+      <ol>
+        <li class="fragment">A GPU vence quando o trabalho são muitos pedaços independentes.</li>
+        <li class="fragment">Primeiro a correção: os mesmos bits na CPU e na GPU.</li>
+        <li class="fragment">Amdahl decide: ache a parte serial, meça a execução inteira, e diga contra o quê cada aceleração foi medida.</li>
+      </ol>
+    </div>
+  </div>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Os limites</h2>
+  <ul>
+    <li><strong>a resolução é a das caixas</strong>: ~11 px de borrão no equador, 105 no polo, a 1024²; nitidez de pixel pediria outro algoritmo</li>
+    <li class="fragment"><strong>a parte serial é a imagem</strong>: salvar 5 GB, 4 a 5 s no laptop, 6 a 35 s no disco compartilhado da <span class="a30">A30</span></li>
+    <li class="fragment"><strong>a A30</strong>: o \(N\) foi escolhido para o laptop, e a imagem de 2048² não terminou lá: o tempo dela é uma previsão</li>
+    <li class="fragment"><strong>FP32</strong>: as imagens de duas máquinas são estatisticamente iguais, não idênticas</li>
+    <li class="fragment">não feito: uma bateria externa (TestU01, PractRand) sobre os nossos fluxos</li>
+  </ul>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Cada número sai de um comando</h2>
+  <pre class="terminal"><code class="nohighlight" data-trim data-noescape>
+<span class="dim"># EP4/ (o motor em C++/CUDA, o laboratório em Python)</span>
+python main.py test                      <span class="dim"># ~1 min: o gerador, a divisão, a GPU = a CPU</span>
+python main.py make --snr 10             <span class="dim"># as imagens e os vídeos, N escolhido pela SNR</span>
+python main.py measure                   <span class="dim"># ~1,5 h: validação, velocidade, kernel, ocupação,</span>
+                                         <span class="dim">#   escala, custos → relatório PDF</span>
+python main.py compare A B               <span class="dim"># duas máquinas lado a lado (o laptop e a A30)</span>
+python research/philox_streams.py        <span class="dim"># cada investigação: um script e o seu resultado</span>
+  </code></pre>
+  <ul class="note">
+    <li>cada execução guarda as opções, a máquina, o compilador e o hash do código do motor</li>
+    <li>o TCD explica cada número, e diz de qual comando ele sai</li>
+  </ul>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <p class="statement">Obrigado!<small>Perguntas?</small></p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <p class="statement">Extras<small>para as perguntas</small></p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A saída real: os mesmos números na CPU e na GPU</h2>
+  <pre class="terminal"><code class="nohighlight" data-trim data-noescape>
+<span class="dim">$ engine/build/star_gpu64 --test-rng</span>
+PHILOX_TEST_0=<span class="pass">PASS</span> GOT=6627e8d5,e169c58d,bc57ac4c,9b00dbd8
+PHILOX_TEST_1=<span class="pass">PASS</span> GOT=408f276d,41c83b0e,a20bc7c6,6d5451fd
+PHILOX_TEST_2=<span class="pass">PASS</span> GOT=d16cfe09,94fdcceb,5001e420,24126ea1
+SEED_42_CHUNK_0=9ceaf053,77f5493b,12bf50ad,5742b3d7,fcdb2127,53ba6cfd,838f5a6e,744e06fb
+GPU_SEED_42_CHUNK_0=9ceaf053,77f5493b,12bf50ad,5742b3d7,fcdb2127,53ba6cfd,838f5a6e,744e06fb
+GPU_RNG_CHUNK=0 BITS=<span class="pass">SAME_AS_CPU</span> UNIFORMS=<span class="pass">SAME_AS_CPU</span>
+GPU_RNG_CHUNK=1 BITS=<span class="pass">SAME_AS_CPU</span> UNIFORMS=<span class="pass">SAME_AS_CPU</span>
+GPU_RNG_CHUNK=1000003 BITS=<span class="pass">SAME_AS_CPU</span> UNIFORMS=<span class="pass">SAME_AS_CPU</span>
+GPU_RNG_CHUNK=4294967301 BITS=<span class="pass">SAME_AS_CPU</span> UNIFORMS=<span class="pass">SAME_AS_CPU</span>
+PHILOX_TESTS=<span class="pass">PASS</span>
+  </code></pre>
+  <p class="note">As duas linhas do meio: os 8 primeiros números do pedaço 0, na CPU e na GPU. O pedaço 4 294 967 301 = 2³² + 5 passa do limite de uma palavra de 32 bits.</p>
+  <p class="source">main.py test → "rng cpu", "rng gpu" (chama o motor com --test-rng) · random/gpu_rng_test.cu</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>A imagem é um histograma de fótons</h2>
+  <div class="columns top">
+    <div class="half">
+      <h3>o jeito do guia: <span class="host-ink">não usamos</span></h3>
+      <svg class="d" viewBox="0 0 540 250" width="540">
+        <rect class="device" x="10" y="10" width="150" height="60"/><text class="small mid" x="85" y="45">bloco 0</text>
+        <rect class="device" x="190" y="10" width="150" height="60"/><text class="small mid" x="265" y="45">bloco 1</text>
+        <rect class="good" x="10" y="100" width="150" height="50"/><text class="small mid" x="85" y="130">hist. compartilhado</text>
+        <rect class="good" x="190" y="100" width="150" height="50"/><text class="small mid" x="265" y="130">hist. compartilhado</text>
+        <line class="line-muted" x1="85" y1="70" x2="85" y2="96" marker-end="url(#arrow-muted)"/><line class="line-muted" x1="265" y1="70" x2="265" y2="96" marker-end="url(#arrow-muted)"/>
+        <rect class="host" x="60" y="190" width="230" height="50"/><text class="small mid" x="175" y="220">histograma global</text>
+        <path class="line" d="M85 150L150 186M265 150L210 186" marker-end="url(#arrow)"/>
+        <text class="small muted" x="360" y="120">cada bloco conta</text><text class="small muted" x="360" y="140">numa cópia na</text><text class="small muted" x="360" y="160">compartilhada; no fim,</text><text class="small muted" x="360" y="180">soma na global</text>
+      </svg>
+    </div>
+    <div class="half">
+      <h3>o nosso: direto na imagem, na global</h3>
+      <pre style="font-size: 0.5em"><code class="language-cpp" data-trim data-noescape>
+__device__ void count_photon_atomic(
+        PixelCount *counts, unsigned long long pixel) {
+    atomicAdd(&amp;counts[pixel], 1u);   // direto na global
+}
+      </code></pre>
+      <ul class="note">
+        <li><strong>não cabe</strong>: 1024² × 300 quadros × 4 observadores = 1,26·10⁹ contagens (5 GB); a compartilhada tem ~100 KB</li>
+        <li><strong>nem precisa</strong>: o truque evita fila no mesmo endereço; com 1,26 bilhão de pixels, dois fótons quase nunca disputam o mesmo</li>
+      </ul>
+    </div>
+  </div>
+  <p class="concept fragment">E as contagens são <strong>inteiras</strong>: somadas em qualquer ordem, dão o mesmo número. Atômicos em ponto flutuante dependem da ordem (guia 5.6.8). É uma das razões de a imagem sair <strong>bit a bit</strong>.</p>
+  <p class="source">EP4/engine/gpu/gpu_image.cuh; guia CUDA 2.3.3.8 (histogramas), 5.6.8 (ordem dos atômicos)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Onde mora cada coisa</h2>
+  <svg class="d" viewBox="0 0 1180 390" width="1180">
+    <rect class="gray" x="40" y="20" width="520" height="70"/><text class="mid bold" x="300" y="50">memória constante: a estrela</text><text class="small mid" x="300" y="74">manchas, limbo, bins · 18 048 bytes · todos leem o mesmo</text>
+    <g>
+      <rect class="device" x="40" y="150" width="120" height="80"/><text class="small mid" x="100" y="185">fóton</text><text class="tiny mid" x="100" y="205">registradores</text>
+      <rect class="device" x="173" y="150" width="120" height="80"/><text class="small mid" x="233" y="185">fóton</text><text class="tiny mid" x="233" y="205">registradores</text>
+      <rect class="device" x="306" y="150" width="120" height="80"/><text class="small mid" x="366" y="185">fóton</text><text class="tiny mid" x="366" y="205">registradores</text>
+      <rect class="device" x="440" y="150" width="120" height="80"/><text class="small mid" x="500" y="185">fóton</text><text class="tiny mid" x="500" y="205">registradores</text>
+    </g>
+    <path class="line-muted" d="M100 90V146M233 90V146M366 90V146M500 90V146" marker-end="url(#arrow-muted)"/>
+    <rect class="gray" x="40" y="300" width="520" height="60"/><text class="mid" x="300" y="328">fila de pedaços</text><text class="small mid mono" x="300" y="350">atomicAdd(&amp;próximo, 1)</text>
+    <path class="line-muted" d="M100 300V234M233 300V234M366 300V234M500 300V234" marker-end="url(#arrow-muted)"/>
+    <rect class="host" x="660" y="20" width="490" height="340"/>
+    <text class="mid bold" x="905" y="52">memória global: a imagem</text>
+    <text class="small mid" x="905" y="76">observadores × quadros × 1024² contagens · 5 GB</text>
+    <path class="line-muted" d="M700 100H1110M700 140H1110M700 180H1110M700 220H1110M700 260H1110M700 300H1110M700 100V340M760 100V340M820 100V340M880 100V340M940 100V340M1000 100V340M1060 100V340M1110 100V340M700 340H1110"/>
+    <path class="line-host" d="M560 190C610 190 620 160 760 160M560 200C620 210 700 260 880 240" marker-end="url(#arrow-host)"/>
+    <text class="small host-ink" x="590" y="290">atomicAdd(pixel, 1)</text>
+  </svg>
+  <p class="note">A estrela é copiada no começo de cada passe (a tabela das latitudes guardadas muda). A imagem volta para a CPU um observador de cada vez, por um buffer fixado.</p>
+  <p class="source">gpu/gpu_kernel.cuh (gpu_scene), gpu/gpu.cu, gpu/gpu_image.cu · main.py measure → parts/kernel.json (resources)</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O nível 6: fótons diferentes, a mesma estrela</h2>
+  <div class="figure"><img src="figures/independent_comparison.png" alt="GPU contra CPU com fótons independentes: imagens, resíduos e histograma"></div>
+  <ul>
+    <li>mesma semente, pedaços diferentes: CPU [0, 97 656), GPU [97 656, 195 313)</li>
+    <li>resíduos \((a-b)/\sqrt{a+b}\) em blocos de 8×8 pixels: \(\chi^2/\text{gl} = 0{,}990\) com 51 899 graus de liberdade (−1,6σ)</li>
+  </ul>
+  <p class="source">main.py measure → validation/independent-gpu64/comparison.png, parts/validation.json</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>Por quê: tirar registradores custa instruções</h2>
+  <table class="compact">
+    <thead><tr><th>FP64, registradores</th><th>80</th><th>72</th><th>64</th><th>56</th><th>48</th><th>40</th></tr></thead>
+    <tbody>
+      <tr><td>ocupação</td><td>0,50</td><td>0,58</td><td>0,67</td><td>0,75</td><td>0,83</td><td>1,00</td></tr>
+      <tr><td>bytes derramados</td><td>0</td><td>0</td><td>24</td><td>84</td><td>164</td><td>344</td></tr>
+      <tr><td>instruções</td><td>1,000</td><td>1,015</td><td>1,035</td><td>1,070</td><td>1,090</td><td>1,131</td></tr>
+      <tr><td>ciclos</td><td>1,000</td><td><strong>0,999</strong></td><td>1,001</td><td>1,049</td><td>1,072</td><td>1,097</td></tr>
+    </tbody>
+  </table>
+  <ul>
+    <li class="fragment"><strong>antes de derramar:</strong> o compilador recalcula valores em vez de guardá-los (FP32 a 55 registradores, 0 bytes derramados: +4,7% de instruções, +1,1% de ciclos)</li>
+    <li class="fragment"><strong>depois:</strong> cada valor derramado é uma escrita e uma leitura na memória "local", que mora na memória do device, atrás da L1</li>
+    <li class="fragment">mais warps só pagariam se o SM ficasse parado esperando; aqui não fica</li>
+  </ul>
+  <p class="source">main.py measure → parts/occupancy.json (rows: instructions_vs_uncapped, spill_bytes, cycles_vs_baseline)</p>
+  <aside class="notes">A ocupação em si não custa nada; tirar registradores custa. Não há sincronização envolvida: o kernel não tem __syncthreads, e os derramamentos são por thread.</aside>
+</section>
+
+<section>
+  <h2>As fases da execução, em 1 SM e em 36 SMs</h2>
+  <div class="figure"><img src="figures/fases.png" style="max-height: 410px; max-width: 100%" alt="Fases de uma execução do EP4, 1 SM e 36 SMs"></div>
+  <ul>
+    <li class="fragment">em 1 SM, os fótons são 97% do tempo; em 36 SMs, só <strong>52%</strong></li>
+    <li class="fragment">salvar 5 GB leva 4,3 a 4,9 s, com 1 SM ou com 36: <strong>calcular é barato; mover dados não é</strong></li>
+  </ul>
+  <p class="source">main.py measure → parts/scaling.json (phases); o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">FP64, N = 4·10⁹. 1 SM: 216,9 s de fótons em 223,5 s, salvar 4,9 s. 36 SMs: preparar 0,7 s, fótons 6,0 s, copiar de volta 0,4 s, salvar 4,3 s; total 11,5 s. O que não encolhe com os SMs é a parte serial: guardar esta figura para Amdahl.</aside>
+</section>
+
+<section>
+  <h2>Uma comparação justa: a unidade é o SM</h2>
+  <ul>
+    <li>"a GPU é 100× mais rápida que a CPU": uma GPU inteira contra <strong>um</strong> núcleo de um código sequencial</li>
+    <li class="fragment">é o erro clássico (Lee et al., ISCA 2010: "Debunking the 100X GPU vs. CPU myth")</li>
+    <li class="fragment">aqui: a GPU contra ela mesma, um SM e depois todos, com o mesmo código e o mesmo \(N\)</li>
+    <li class="fragment">a CPU serve para outra coisa: conferir que a GPU dá a resposta certa</li>
+    <li class="fragment">e sempre dizer contra o quê cada aceleração foi medida: fótons ou execução inteira, segundos ou ciclos</li>
+  </ul>
+  <p class="source">main.py measure → parts/speed.json (um SM e todos os SMs)</p>
+  <aside class="notes">36,3× em FP64 de um SM para 36: é uma comparação que se defende. Comparar com um núcleo da CPU daria um número maior e sem sentido.</aside>
+</section>
