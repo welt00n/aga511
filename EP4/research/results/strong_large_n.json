@@ -1,0 +1,212 @@
+{
+  "photons": 100000000000,
+  "precision": 32,
+  "sms": [
+    1,
+    2,
+    3,
+    4,
+    6,
+    9,
+    12,
+    18,
+    24,
+    36
+  ],
+  "runs": {
+    "1": [
+      {
+        "photons_time": 322.060344,
+        "whole_time": 337.372061,
+        "save_time": 12.424144,
+        "cycles": 896579401754
+      },
+      {
+        "photons_time": 321.841192,
+        "whole_time": 328.329456,
+        "save_time": 5.128156,
+        "cycles": 887835070946
+      }
+    ],
+    "2": [
+      {
+        "photons_time": 163.363254,
+        "whole_time": 172.785028,
+        "save_time": 7.490548,
+        "cycles": 452213761495
+      },
+      {
+        "photons_time": 158.98221,
+        "whole_time": 165.961887,
+        "save_time": 5.771286,
+        "cycles": 443761274153
+      }
+    ],
+    "3": [
+      {
+        "photons_time": 107.28143,
+        "whole_time": 114.552285,
+        "save_time": 5.843495,
+        "cycles": 298230053529
+      },
+      {
+        "photons_time": 105.067538,
+        "whole_time": 112.857008,
+        "save_time": 6.210216,
+        "cycles": 294784566632
+      }
+    ],
+    "4": [
+      {
+        "photons_time": 79.294606,
+        "whole_time": 86.984262,
+        "save_time": 6.205563,
+        "cycles": 222222272895
+      },
+      {
+        "photons_time": 78.770898,
+        "whole_time": 85.894425,
+        "save_time": 5.469116,
+        "cycles": 221109435347
+      }
+    ],
+    "6": [
+      {
+        "photons_time": 52.559406,
+        "whole_time": 59.786334,
+        "save_time": 5.585012,
+        "cycles": 147454452362
+      },
+      {
+        "photons_time": 52.62851,
+        "whole_time": 58.680444,
+        "save_time": 4.752082,
+        "cycles": 147454651910
+      }
+    ],
+    "9": [
+      {
+        "photons_time": 35.081737,
+        "whole_time": 42.815042,
+        "save_time": 6.434753,
+        "cycles": 98288674996
+      },
+      {
+        "photons_time": 35.065468,
+        "whole_time": 41.394943,
+        "save_time": 4.866271,
+        "cycles": 98289948512
+      }
+    ],
+    "12": [
+      {
+        "photons_time": 26.378606,
+        "whole_time": 33.408489,
+        "save_time": 5.71362,
+        "cycles": 73743414804
+      },
+      {
+        "photons_time": 26.380447,
+        "whole_time": 34.224414,
+        "save_time": 6.557569,
+        "cycles": 73740659768
+      }
+    ],
+    "18": [
+      {
+        "photons_time": 17.581307,
+        "whole_time": 24.954778,
+        "save_time": 5.692264,
+        "cycles": 49151394971
+      },
+      {
+        "photons_time": 17.631947,
+        "whole_time": 24.192418,
+        "save_time": 5.338189,
+        "cycles": 49150461061
+      }
+    ],
+    "24": [
+      {
+        "photons_time": 13.269614,
+        "whole_time": 20.644541,
+        "save_time": 5.955625,
+        "cycles": 36865406520
+      },
+      {
+        "photons_time": 13.301925,
+        "whole_time": 19.911077,
+        "save_time": 5.144809,
+        "cycles": 36864970238
+      }
+    ],
+    "36": [
+      {
+        "photons_time": 11.490453,
+        "whole_time": 18.848393,
+        "save_time": 5.5763,
+        "cycles": 24618532944
+      },
+      {
+        "photons_time": 10.860631,
+        "whole_time": 18.210379,
+        "save_time": 5.741657,
+        "cycles": 24614266087
+      }
+    ]
+  },
+  "median": {
+    "1": {
+      "photons_time": 321.950768,
+      "whole_time": 332.8507585,
+      "save_time": 8.77615
+    },
+    "2": {
+      "photons_time": 161.172732,
+      "whole_time": 169.3734575,
+      "save_time": 6.630917
+    },
+    "3": {
+      "photons_time": 106.174484,
+      "whole_time": 113.7046465,
+      "save_time": 6.0268555
+    },
+    "4": {
+      "photons_time": 79.032752,
+      "whole_time": 86.4393435,
+      "save_time": 5.8373395
+    },
+    "6": {
+      "photons_time": 52.593958,
+      "whole_time": 59.233389,
+      "save_time": 5.168547
+    },
+    "9": {
+      "photons_time": 35.0736025,
+      "whole_time": 42.104992499999994,
+      "save_time": 5.650512
+    },
+    "12": {
+      "photons_time": 26.3795265,
+      "whole_time": 33.8164515,
+      "save_time": 6.1355945
+    },
+    "18": {
+      "photons_time": 17.606627,
+      "whole_time": 24.573598,
+      "save_time": 5.5152265
+    },
+    "24": {
+      "photons_time": 13.2857695,
+      "whole_time": 20.277808999999998,
+      "save_time": 5.550217
+    },
+    "36": {
+      "photons_time": 11.175542,
+      "whole_time": 18.529386000000002,
+      "save_time": 5.6589785
+    }
+  },
+  "whole_run_speedup": 17.963399245932916,
+  "p_two_ends": 0.9713121418134222
+}

@@ -142,6 +142,64 @@ def amdahl_figure(machine, name, title, photons_label, clock_title, clock_limits
     save(fig, name)
 
 
+def large_n_figure(title, clock_title, clock_limits):
+    """The strong sweep at N = 10¹¹ in FP32 (EP4/research/strong_large_n.py, 2026-12-01), drawn like the Amdahl figures:
+    the speedups in seconds and in cycles, the whole run with its Amdahl fit, and the clock during the photons."""
+    with open(os.path.join(EP4, "research", "results", "strong_large_n.json")) as file:
+        sweep = json.load(file)
+    sms = sweep["sms"]
+    largest = max(sms)
+
+    def median(n, key):
+        values = sorted(run[key] for run in sweep["runs"][str(n)])
+        middle = len(values) // 2
+        return values[middle] if len(values) % 2 else (values[middle - 1] + values[middle]) / 2
+
+    photons = {n: median(n, "photons_time") for n in sms}
+    whole = {n: median(n, "whole_time") for n in sms}
+    cycles = {n: median(n, "cycles") for n in sms}
+    # Amdahl's law fitted to the whole run's times, T(n) = serial + parallel/n, as lab/scaling_laws.fit_amdahl does
+    inverse = [1 / n for n in sms]
+    count, sum_x, sum_xx = len(sms), sum(inverse), sum(x * x for x in inverse)
+    sum_y, sum_xy = sum(whole[n] for n in sms), sum(x * whole[n] for x, n in zip(inverse, sms))
+    parallel = (count * sum_xy - sum_x * sum_y) / (count * sum_xx - sum_x ** 2)
+    serial = (sum_y - parallel * sum_x) / count
+    p = parallel / (serial + parallel)
+    fig, (ax, clock_ax) = plt.subplots(1, 2, figsize=(16, 5.8), gridspec_kw={"width_ratios": [1.55, 1]})
+    ghz = [cycles[n] / photons[n] / 1e9 for n in sms]
+    clock_ax.plot(sms, ghz, "o-", color=BLUE, label="FP32")
+    clock_ax.annotate(f"{comma(ghz[-1], 2)} GHz", (sms[-1], ghz[-1]), xytext=(8, -6), textcoords="offset points",
+                      fontsize=15, color=BLUE, fontweight="bold")
+    clock_ax.set_xlim(0, largest * 1.3)
+    clock_ax.set_ylim(*clock_limits)
+    clock_ax.set_title(clock_title)
+    clock_ax.set_xlabel("SMs")
+    clock_ax.set_ylabel("o clock durante os fótons (GHz)")
+    clock_ax.yaxis.set_major_formatter(COMMA_TICKS)
+    ax.plot([1, largest], [1, largest], "--", color=GRAY, linewidth=1.8, label="ideal")
+    series = [({n: cycles[1] / cycles[n] for n in sms}, "fótons, em ciclos", GREEN),
+              ({n: photons[1] / photons[n] for n in sms}, "fótons, em segundos", BLUE),
+              ({n: whole[1] / whole[n] for n in sms}, "execução inteira", ORANGE)]
+    for speedup, label, color in series:
+        values = [speedup[n] for n in sms]
+        ax.plot(sms, values, "o-", color=color, label=label)
+        ax.annotate(f"{comma(values[-1])}×", (sms[-1], values[-1]), xytext=(10, -6), textcoords="offset points",
+                    fontsize=15, color=color, fontweight="bold")
+    curve = [n / 4 for n in range(4, 4 * largest + 1)]
+    ax.plot(curve, [1 / ((1 - p) + p / n) for n in curve], ":", color=ORANGE, linewidth=1.8,
+            label=f"Amdahl, p = {comma(p, 3)}")
+    ax.set_xlim(0, largest * 1.16)
+    ax.set_ylim(0, largest * 1.12)
+    ax.set_title(title)
+    ax.set_xlabel("SMs (N = 10¹¹, FP32, 1024², 4 observadores)")
+    ax.set_ylabel("aceleração sobre 1 SM")
+    ax.legend(loc="upper left")
+    fig.subplots_adjust(wspace=0.28)
+    save(fig, "amdahl_n_grande")
+    return {"p": p, "serial_s": serial, "photons": photons, "whole": whole, "ghz": dict(zip(sms, ghz)),
+            "cycles_speedup": series[0][0], "photons_speedup": series[1][0], "whole_speedup": series[2][0]}
+
+
 def phases_figure():
     phases = load("laptop", "scaling")["strong-fp64"]["phases"]
     fig, ax = plt.subplots(figsize=(11, 3.8))
@@ -268,6 +326,11 @@ if __name__ == "__main__":
                   "O clock em FP64, durante os fótons", (2.5, 3.0))
     amdahl_figure("A30", "amdahl_a30", "A30: a execução inteira para no disco", "N = 3·10⁹",
                   "O clock em FP64 cai 13% com os SMs", (1.2, 1.5))
+    large = large_n_figure("Laptop, FP32, N = 10¹¹: os ciclos escalam, o clock não", "O clock em FP32 cai 20% com os 36 SMs",
+                           (2.0, 3.0))
+    print(f"  N = 10¹¹: p = {large['p']:.4f}, serial {large['serial_s']:.2f} s, at 36 SMs: cycles "
+          f"{large['cycles_speedup'][36]:.2f}×, photons {large['photons_speedup'][36]:.2f}×, whole "
+          f"{large['whole_speedup'][36]:.2f}×, clock {large['ghz'][1]:.3f} → {large['ghz'][36]:.3f} GHz")
     phases_figure()
     problem_size_figure()
     costs_figure()

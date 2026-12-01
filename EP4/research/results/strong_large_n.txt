@@ -1,0 +1,40 @@
+# strong_large_n.py
+# 2026-12-01 01:43 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+N = 1e+11, FP32, 1024², 300 frames, 4 observers, seed 42; 2 repeats, medians.
+
+  repeat 1,  1 SMs: photons   322.06 s, whole run   337.37 s, save 12.42 s
+  repeat 1,  2 SMs: photons   163.36 s, whole run   172.79 s, save  7.49 s
+  repeat 1,  3 SMs: photons   107.28 s, whole run   114.55 s, save  5.84 s
+  repeat 1,  4 SMs: photons    79.29 s, whole run    86.98 s, save  6.21 s
+  repeat 1,  6 SMs: photons    52.56 s, whole run    59.79 s, save  5.59 s
+  repeat 1,  9 SMs: photons    35.08 s, whole run    42.82 s, save  6.43 s
+  repeat 1, 12 SMs: photons    26.38 s, whole run    33.41 s, save  5.71 s
+  repeat 1, 18 SMs: photons    17.58 s, whole run    24.95 s, save  5.69 s
+  repeat 1, 24 SMs: photons    13.27 s, whole run    20.64 s, save  5.96 s
+  repeat 1, 36 SMs: photons    11.49 s, whole run    18.85 s, save  5.58 s
+  repeat 2,  1 SMs: photons   321.84 s, whole run   328.33 s, save  5.13 s
+  repeat 2,  2 SMs: photons   158.98 s, whole run   165.96 s, save  5.77 s
+  repeat 2,  3 SMs: photons   105.07 s, whole run   112.86 s, save  6.21 s
+  repeat 2,  4 SMs: photons    78.77 s, whole run    85.89 s, save  5.47 s
+  repeat 2,  6 SMs: photons    52.63 s, whole run    58.68 s, save  4.75 s
+  repeat 2,  9 SMs: photons    35.07 s, whole run    41.39 s, save  4.87 s
+  repeat 2, 12 SMs: photons    26.38 s, whole run    34.22 s, save  6.56 s
+  repeat 2, 18 SMs: photons    17.63 s, whole run    24.19 s, save  5.34 s
+  repeat 2, 24 SMs: photons    13.30 s, whole run    19.91 s, save  5.14 s
+  repeat 2, 36 SMs: photons    10.86 s, whole run    18.21 s, save  5.74 s
+
+| SMs | photons (s) | whole run (s) | photons speedup | whole-run speedup | serial share of the run |
+|---|---|---|---|---|---|
+| 1 | 321.95 | 332.85 | 1.00 | 1.00 | 0.033 |
+| 2 | 161.17 | 169.37 | 2.00 | 1.97 | 0.048 |
+| 3 | 106.17 | 113.70 | 3.03 | 2.93 | 0.066 |
+| 4 | 79.03 | 86.44 | 4.07 | 3.85 | 0.086 |
+| 6 | 52.59 | 59.23 | 6.12 | 5.62 | 0.112 |
+| 9 | 35.07 | 42.10 | 9.18 | 7.91 | 0.167 |
+| 12 | 26.38 | 33.82 | 12.20 | 9.84 | 0.220 |
+| 18 | 17.61 | 24.57 | 18.29 | 13.55 | 0.284 |
+| 24 | 13.29 | 20.28 | 24.23 | 16.41 | 0.345 |
+| 36 | 11.18 | 18.53 | 28.81 | 17.96 | 0.397 |
+
+  whole run, 1 → 36 SMs: 18.0×; Amdahl's p from the two ends = 0.9713

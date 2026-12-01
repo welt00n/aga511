@@ -511,7 +511,23 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
   <aside class="notes">
 <div class="cues"><p>azul: fótons, quase ideal · laranja: execução inteira → teto 38×</p><p>verde: em ciclos, sem o clock</p><p>pontilhado: Amdahl, p = 0,974</p><p>à direita: o clock durante os fótons</p><p>FP64 ~2,88 GHz: segundos = ciclos</p></div>
 <div class="script"><p>Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.</p><p>Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.</p><p>À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem.</p></div>
-<div class="actions"><p>Se perguntarem do FP32: com os 36 SMs o clock cai para 2,73 GHz, pelo limite de potência, e 36,3 vezes em ciclos viram 35,3 em segundos.</p><p>Se perguntarem como passa de 36: 36,1 em ciclos é 36 dentro de 0,3%, a precisão de três repetições, não é superlinear; 36,3 em segundos é 36,1 vezes a razão dos clocks, 2,878 sobre 2,867.</p><p>Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.</p></div>
+<div class="actions"><p>Se perguntarem como passa de 36: 36,1 em ciclos é 36 dentro de 0,3%, a precisão de três repetições, não é superlinear; 36,3 em segundos é 36,1 vezes a razão dos clocks, 2,878 sobre 2,867.</p><p>Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.</p></div>
+</aside>
+</section>
+
+<section data-chapter="as análises">
+  <h2>Amdahl em FP32, com \(N = 10^{11}\)</h2>
+  <div class="figure"><img src="figures/amdahl_n_grande.png" style="max-height: 400px" alt="Laptop, FP32, N = 10¹¹: a escala forte em ciclos e em segundos, a execução inteira com Amdahl, e o clock durante os fótons"></div>
+  <ul style="font-size: 0.85em; margin-top: 0.3em">
+    <li class="fragment">fótons em ciclos: <strong>36,2×</strong> em 36 SMs: o trabalho escala</li>
+    <li class="fragment">em segundos, <strong>28,8×</strong>: com os 36 SMs, o <em>clock</em> cai de 2,77 para 2,20 GHz, e 36,2 × 2,20/2,77 = 28,8: <strong>a diferença é toda do <em>clock</em></strong>, o limite de potência do laptop</li>
+    <li class="fragment">execução inteira: 18,0×; Amdahl ajustado nos pontos dá \(p = 0{,}981\), e o de 36 SMs fica abaixo da curva, pelo <em>clock</em></li>
+  </ul>
+  <p class="source">research/strong_large_n.py (2026-12-01, 2 repetições, medianas); a causa: research/clock_reasons.py; o gráfico: tcd/make_figures.py</p>
+  <aside class="notes">
+<div class="cues"><p>FP32, N = 10¹¹ (medido nesta madrugada, 2 repetições)</p><p>ciclos: 36,2× · segundos: 28,8×</p><p>clock 2,77 → 2,20 GHz só com os 36 SMs</p><p>36,2 × 2,20/2,77 = 28,8: o limite de potência</p><p>execução inteira 18,0×; Amdahl p = 0,981</p></div>
+<div class="script"><p>O mesmo teste em FP32, com 10¹¹ fótons, 25 vezes o N do FP64: num SM, cinco minutos e meio por execução.</p><p>Verde, em ciclos: 36,2 vezes em 36 SMs, em cima do ideal. O trabalho escala.</p><p>Azul, em segundos: 28,8. À direita, o porquê: até 24 SMs o clock fica em 2,8 gigahertz; com os 36, cai para 2,2. E 36,2 vezes 2,20 sobre 2,77 dá os 28,8. A diferença é toda do clock: em FP32, com todos os SMs, o laptop bate no limite de potência.</p><p>A execução inteira, 18 vezes: Amdahl ajustado nos pontos dá p = 0,981, e o ponto de 36 SMs fica abaixo da curva, pelo mesmo clock.</p></div>
+<div class="actions"><p>Um clique por item.</p><p>Se perguntarem da causa: research/clock_reasons.py, em 22/11: FP32 em 36 SMs ativa o power cap, e o limite varia de 85 a 115 W (Dynamic Boost). Nesta medida a causa não foi registrada; o clock caiu mais que em 22/11 (2,73 GHz com N = 5·10¹⁰).</p><p>Se perguntarem do p = 0,980 do próximo slide: o mesmo N, medido em 22/11 só nas duas pontas, com o clock mais alto em 36 SMs; o ajuste de hoje, com todos os pontos, dá 0,981.</p></div>
 </aside>
 </section>
 
@@ -1540,7 +1556,7 @@ if (!is_allowed(sm_id(), sm_work)) return;
 <script src="lib/reveal/plugin/notes/notes.js"></script>
 <script src="lib/reveal/plugin/highlight/highlight.js"></script>
 <script src="lib/reveal/plugin/math/math.js"></script>
-<script>window.PART_MINUTES_PLAN = [1, 2, 4, 3, 5, 9, 3];</script>
+<script>window.PART_MINUTES_PLAN = [1, 2, 4, 3, 5, 10, 3];</script>
 <script src="deck.js?v=1796096522"></script>
 <script src="remote.js?v=1796068852"></script>
 <script>

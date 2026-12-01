@@ -136,6 +136,18 @@
 </section>
 
 <section>
+  <h2>Amdahl em FP32, com \(N = 10^{11}\)</h2>
+  <div class="figure"><img src="figures/amdahl_n_grande.png" style="max-height: 400px" alt="Laptop, FP32, N = 10¹¹: a escala forte em ciclos e em segundos, a execução inteira com Amdahl, e o clock durante os fótons"></div>
+  <ul style="font-size: 0.85em; margin-top: 0.3em">
+    <li class="fragment">fótons em ciclos: <strong>36,2×</strong> em 36 SMs: o trabalho escala</li>
+    <li class="fragment">em segundos, <strong>28,8×</strong>: com os 36 SMs, o <em>clock</em> cai de 2,77 para 2,20 GHz, e 36,2 × 2,20/2,77 = 28,8: <strong>a diferença é toda do <em>clock</em></strong>, o limite de potência do laptop</li>
+    <li class="fragment">execução inteira: 18,0×; Amdahl ajustado nos pontos dá \(p = 0{,}981\), e o de 36 SMs fica abaixo da curva, pelo <em>clock</em></li>
+  </ul>
+  <p class="source">research/strong_large_n.py (2026-12-01, 2 repetições, medianas); a causa: research/clock_reasons.py; o gráfico: tcd/make_figures.py</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
   <h2>Quanto maior \(N\), mais perto do ideal</h2>
   <div class="trend">
     <img src="figures/p_de_n.png" alt="A fração paralela p de Amdahl em função de N, nos fótons e na execução inteira, no laptop e na A30" style="width: 660px; max-width: 55%; height: auto">

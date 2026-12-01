@@ -82,9 +82,22 @@ A parte serial, salvar a imagem, é fixa: com N pequeno ela pesa; numa imagem de
 Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.
 Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.
 À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem.
-▶ Se perguntarem do FP32: com os 36 SMs o clock cai para 2,73 GHz, pelo limite de potência, e 36,3 vezes em ciclos viram 35,3 em segundos.
 ▶ Se perguntarem como passa de 36: 36,1 em ciclos é 36 dentro de 0,3%, a precisão de três repetições, não é superlinear; 36,3 em segundos é 36,1 vezes a razão dos clocks, 2,878 sobre 2,867.
 ▶ Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.
+
+## Amdahl em FP32
+• FP32, N = 10¹¹ (medido nesta madrugada, 2 repetições)
+• ciclos: 36,2× · segundos: 28,8×
+• clock 2,77 → 2,20 GHz só com os 36 SMs
+• 36,2 × 2,20/2,77 = 28,8: o limite de potência
+• execução inteira 18,0×; Amdahl p = 0,981
+O mesmo teste em FP32, com 10¹¹ fótons, 25 vezes o N do FP64: num SM, cinco minutos e meio por execução.
+Verde, em ciclos: 36,2 vezes em 36 SMs, em cima do ideal. O trabalho escala.
+Azul, em segundos: 28,8. À direita, o porquê: até 24 SMs o clock fica em 2,8 gigahertz; com os 36, cai para 2,2. E 36,2 vezes 2,20 sobre 2,77 dá os 28,8. A diferença é toda do clock: em FP32, com todos os SMs, o laptop bate no limite de potência.
+A execução inteira, 18 vezes: Amdahl ajustado nos pontos dá p = 0,981, e o ponto de 36 SMs fica abaixo da curva, pelo mesmo clock.
+▶ Um clique por item.
+▶ Se perguntarem da causa: research/clock_reasons.py, em 22/11: FP32 em 36 SMs ativa o power cap, e o limite varia de 85 a 115 W (Dynamic Boost). Nesta medida a causa não foi registrada; o clock caiu mais que em 22/11 (2,73 GHz com N = 5·10¹⁰).
+▶ Se perguntarem do p = 0,980 do próximo slide: o mesmo N, medido em 22/11 só nas duas pontas, com o clock mais alto em 36 SMs; o ajuste de hoje, com todos os pontos, dá 0,981.
 
 ## Quanto maior N
 • cada ponto: 1 SM e todos, mesmo N → S → p

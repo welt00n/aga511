@@ -3,7 +3,7 @@
 # keep every slide in its place. One slide per line, "part: the start of its title" (as in the notes' "## " lines).
 # "minutos:" is the plan of the tablet's clock, one number per part (abertura, then parts 1 to 6).
 
-minutos: 1, 2, 4, 3, 5, 9, 3
+minutos: 1, 2, 4, 3, 5, 10, 3
 
 10_introducao: O projeto
 
