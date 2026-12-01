@@ -326,3 +326,16 @@
 .hook-facts .ladder b { font-size: 1.35em; white-space: nowrap; }
 .hook-facts .ladder span { font-size: 0.7em; }
 .two-gpus .big-stat b { font-size: 1.55em; white-space: nowrap; }
+
+/* "O lançamento e a ocupação": the division in four steps, side by side */
+.cards.steps-4 { grid-template-columns: repeat(4, 1fr); gap: 12px; margin-top: 0.3em; }
+.cards.steps-4 > div { font-size: 0.7em; line-height: 1.35; padding: 10px 14px; }
+
+/* "O lançamento e a ocupação": how full the SM is, as a bar */
+.fill-bars { margin: 0.5em 0 0.1em; display: grid; gap: 12px; }
+.fill-row { display: grid; grid-template-columns: 250px 1fr 340px; align-items: center; gap: 20px; font-size: 0.74em; }
+.fill-label b, .fill-label small { display: block; }
+.fill-label small { color: var(--muted); font-size: 0.85em; }
+.fill-bar { display: block; height: 38px; background: var(--gray-fill); border: 2px solid #b9b8b3; border-radius: 8px; overflow: hidden; }
+.fill-bar > span { display: block; height: 100%; background: var(--device); }
+.fill-bars .note { margin: 0.1em 0 0; }

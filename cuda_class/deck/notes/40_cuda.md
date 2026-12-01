@@ -44,15 +44,21 @@ Mantive a constante. A lição é a do projeto inteiro: predizer, e medir, nas d
 ▶ Clique: a conclusão.
 
 ## O lançamento e a ocupação
-• a API de ocupação escolhe o bloco pelos registradores
-• 80 registradores → 24 warps → 768 threads → 0,50 (laptop)
-• 102 → 16 warps → 512 → 0,25 (A30)
+• SM: 65 536 registradores, 4 quartos de 16 384
+• warp: 32 × 80 = 2 560
+• 16 384 ÷ 2 560 = 6 por quarto → 24 warps = 768 threads
+• de 48 possíveis: ocupação 0,50 · A30: 16 de 64, 0,25
+• a ocupação sai dos registradores
 Quantas threads cabem num SM? Quem decide são os registradores.
-Um SM tem 65 536 registradores, divididos em quatro quartos, um por agendador de warps. Em FP64 no laptop, o kernel usa 80 registradores por thread; um warp de 32 threads usa 2 560; cabem 6 warps por quarto, 24 por SM. A API de ocupação da CUDA faz essa conta e escolhe um bloco de 768 threads, um por SM: metade dos 48 warps que o SM poderia manter, ocupação 0,50.
-A grade é um bloco por SM, em todos os SMs, lançada como cooperativa: todos os blocos estão na GPU ao mesmo tempo.
-E se mais ocupação deixa o kernel mais rápido, isso é outra pergunta, que as análises respondem: no laptop não, na A30 sim.
-▶ Clique: a grade. Clique: a ponte para as análises.
-
+Um SM tem 65 536 registradores, divididos em quatro quartos de 16 384, um por escalonador de warps.
+O compilador diz que cada thread do nosso kernel, em FP64 no laptop, precisa de 80 registradores. Um warp são 32 threads: 2 560 registradores.
+Num quarto, 16 384 dividido por 2 560 dá 6,4: cabem 6 warps, e o sétimo não cabe inteiro.
+Quatro quartos, 24 warps: 768 threads, que é o bloco que a API de ocupação da CUDA escolhe, um por SM. O SM aguentaria 48 warps: está pela metade, ocupação 0,50.
+As barras mostram o quanto o SM está cheio: o laptop, pela metade. Na A30, o kernel usa 102 registradores, que viram 104: cabem 4 por quarto, 16 de 64, um quarto cheio, ocupação 0,25. E a conta é por quarto porque um warp cabe inteiro num quarto: dividir o SM inteiro daria 25, e não 24.
+A grade é um bloco por SM, em todos os SMs, lançada como cooperativa: todos os blocos na GPU ao mesmo tempo.
+A ocupação sai dos registradores. Se mais ocupação deixa o kernel mais rápido, isso é outra pergunta, que as análises respondem: no laptop não, na A30 sim.
+▶ Um clique por passo (2, 3, 4), depois as barras, a linha do FP32, e a frase.
+▶ Se perguntarem do 72: os registradores são dados de 8 em 8; 67 arredonda para 72.
 ## A máscara de SMs
 • cada bloco lê %smid; fora da máscara, termina na hora
 • o lançamento é o mesmo; só muda onde o trabalho é feito

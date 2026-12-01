@@ -127,21 +127,20 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
 
 <section>
   <h2>O lançamento e a ocupação</h2>
-  <p>a API de ocupação escolhe o bloco pelos registradores: 65&nbsp;536 por SM, em 4 quartos; um warp de 80 registradores usa 2&nbsp;560 → 6 warps por quarto → <strong>24 warps</strong></p>
-  <table class="compact">
-    <thead><tr><th>GPU</th><th>precisão</th><th>registradores</th><th>warps por SM</th><th>threads por bloco</th><th>ocupação</th></tr></thead>
-    <tbody>
-      <tr><td>laptop (máx. 48 warps)</td><td>FP64</td><td class="number">80</td><td class="number">24</td><td class="number">768</td><td class="number">0,50</td></tr>
-      <tr><td>laptop</td><td>FP32</td><td class="number">67</td><td class="number">28</td><td class="number">896</td><td class="number">0,58</td></tr>
-      <tr><td><span class="a30">A30</span> (máx. 64 warps)</td><td>FP64</td><td class="number">102</td><td class="number">16</td><td class="number">512</td><td class="number">0,25</td></tr>
-      <tr><td><span class="a30">A30</span></td><td>FP32</td><td class="number">76</td><td class="number">24</td><td class="number">768</td><td class="number">0,38</td></tr>
-    </tbody>
-  </table>
-  <ul class="fragment">
-    <li>a grade: 1 bloco por SM × todos os SMs, lançada como cooperativa: todos os blocos na GPU ao mesmo tempo</li>
-  </ul>
+  <div class="cards steps-4">
+    <div><b>1 · o SM</b>65&nbsp;536 registradores, em <strong>4 quartos</strong> de 16&nbsp;384, um por escalonador</div>
+    <div class="fragment"><b>2 · um warp</b>32 threads × <strong>80</strong> registradores (o compilador decide) = <strong>2&nbsp;560</strong></div>
+    <div class="fragment"><b>3 · um quarto</b>16&nbsp;384 ÷ 2&nbsp;560 = 6,4: cabem <strong>6 warps</strong>; o 7º não cabe inteiro</div>
+    <div class="fragment"><b>4 · o SM inteiro</b>4 × 6 = <strong>24 warps</strong> = 768 threads; o SM aguenta 48: ocupação <strong>0,50</strong></div>
+  </div>
+  <div class="fill-bars fragment">
+    <div class="fill-row"><span class="fill-label"><b>laptop, FP64</b><small>80 registradores</small></span><span class="fill-bar"><span style="width: 50%"></span></span><span class="fill-value"><b>24 de 48 warps</b> · ocupação 0,50</span></div>
+    <div class="fill-row"><span class="fill-label"><b><span class="a30">A30</span>, FP64</b><small>102 → 104 registradores</small></span><span class="fill-bar"><span style="width: 25%"></span></span><span class="fill-value"><b>16 de 64 warps</b> · ocupação 0,25</span></div>
+    <p class="note">um warp cabe inteiro num quarto: por isso 6 por quarto, 24 no SM, e não 65&nbsp;536 ÷ 2&nbsp;560 = 25</p>
+  </div>
+  <p class="fragment" style="font-size: 0.72em; margin-top: 0.2em">FP32: 67 → 72 registradores (de 8 em 8) → 28 warps, 0,58 no laptop; na <span class="a30">A30</span>, 76 → 80 → 24 de 64, 0,38 · a grade: 1 bloco por SM, em todos os SMs, lançada como cooperativa</p>
   <p class="punch fragment">A ocupação sai dos registradores. Se ela acelera o kernel é outra pergunta: as análises.</p>
-  <p class="source">gpu/gpu_launch.cuh: choose_launch · main.py measure → parts/kernel.json (resources), laptop e A30</p>
+  <p class="source">gpu/gpu_launch.cuh: choose_launch (a API de ocupação da CUDA faz esta conta) · main.py measure → parts/kernel.json (resources), laptop e A30</p>
   <aside class="notes"></aside>
 </section>
 
