@@ -12,6 +12,7 @@ import os
 import re
 import shutil
 import subprocess
+import urllib.request
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(HERE)
@@ -47,7 +48,17 @@ def print_copy(html, cut_at):
                                                "    pdfMaxPagesPerSlide: 1,", 1)
 
 
+def server_is_up():
+    try:
+        urllib.request.urlopen(f"{SERVER}/deck/aula.html", timeout=5).close()
+        return True
+    except OSError:
+        return False
+
+
 def main():
+    if not server_is_up():
+        raise SystemExit(f"no server at {SERVER}: run, in cuda_class/, python3 -m http.server 8792 --bind 127.0.0.1")
     os.makedirs(OUT, exist_ok=True)
     for deck, page, cut_at, pdf in PRINTS:
         folder = os.path.join(HERE, deck)
@@ -59,6 +70,8 @@ def main():
         with open(source, "w", encoding="utf-8") as file:
             file.write(html)
         target = os.path.join(OUT, pdf)
+        if os.path.exists(target):
+            os.remove(target)  # so a print that fails leaves no old PDF behind to be mistaken for a new one
         try:
             subprocess.run([EDGE, "--headless", "--disable-gpu", "--no-pdf-header-footer",
                             "--run-all-compositor-stages-before-draw", "--virtual-time-budget=30000",
@@ -66,6 +79,8 @@ def main():
                            capture_output=True, check=True, timeout=300)
         finally:
             os.remove(source)
+        if not os.path.exists(target) or os.path.getsize(target) < 100_000:
+            raise SystemExit(f"pdf/{pdf} was not printed: is the server at {SERVER} serving cuda_class/?")
         slides = len(re.findall(r"<section", html))
         print(f"pdf/{pdf}: {slides} slides, {os.path.getsize(target) / 1e6:.1f} MB")
 
