@@ -1,6 +1,6 @@
 ## divisor
 • Parte 2 de 6
-Parte 2: a estrela. O modelo do enunciado pelo método de Monte Carlo, quantos fótons uma imagem precisa, e a física conferida.
+Parte 2: a estrela. O modelo do enunciado pelo método de Monte Carlo, e quantos fótons uma imagem precisa.
 
 ## O princípio de Monte Carlo
 • P(x) é uniforme em [0, 1]
@@ -89,14 +89,3 @@ E n se prevê em três passos: a fração dos fótons que cada caixa recebe, o b
 E a escada de 10⁹ a 10¹³ fótons concorda com a previsão em menos de 0,6% em todos os degraus.
 O custo do método fica claro: metade do ruído custa quatro vezes os fótons.
 ▶ Clique: a fórmula de N. Clique: os números. Clique: a escada. Clique: a conclusão.
-
-## A física conferida
-• EP4 × EP2: sem manchas, números independentes
-• χ²/gl = 1,0033 em 10 350 pixels (+0,24σ)
-• as manchas: pela fração bloqueada
-Fechando o capítulo: o EP4 foi escrito do zero; ele reproduz a física do EP2?
-Os dois programas usam geradores diferentes, o rand() no EP2 e o Philox no EP4, então os fótons são outros, e as imagens só podem concordar estatisticamente. Os dois simularam a mesma estrela sem manchas, porque cada um sortearia manchas em lugares diferentes. Sem manchas todos os quadros são iguais, então somei os quadros.
-Para duas contagens de Poisson com a mesma média, (a − b)² sobre (a + b) vale um em média. Somando nos pixels, o qui-quadrado por grau de liberdade deu 1,0033, em 10 350 pixels: 0,24 sigma de um. Os resíduos, no terceiro painel, são ruído; o histograma é a normal.
-Então o EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel. E as manchas, que ficaram de fora desse teste, bloqueiam exatamente a sua área: 0,412228% dos fótons, contra 0,412227% previstos.
-▶ Se perguntarem se dá para repetir: a comparação saiu do código no mesmo dia; desde então a referência é o EP4 sequencial, e o número é o registro dessa última execução.
-▶ Clique: a conclusão.

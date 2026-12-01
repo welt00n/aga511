@@ -86,11 +86,21 @@
     #connection { font-size: 15px; color: var(--late); }
     #connection:empty { display: none; }
 
-    /* the buttons */
-    footer { display: grid; grid-template-columns: 1fr 2.6fr 1fr 0.7fr; gap: 10px; }
-    footer button { font-size: 20px; font-weight: 700; border: none; border-radius: 12px; height: 84px; background: var(--panel); }
-    footer button:active { filter: brightness(1.5); }
-    #forward { background: var(--accent); font-size: 34px; }
+    /* the buttons: in landscape, back and next are tall rails on the two edges, under the thumbs; in portrait, a row
+       at the bottom */
+    body { grid-template-columns: 96px 1fr 1fr 124px;
+           grid-template-areas: "back header header forward" "back main main forward" "back black more forward"; }
+    header { grid-area: header; }
+    main { grid-area: main; }
+    #back { grid-area: back; }
+    #forward { grid-area: forward; }
+    #black { grid-area: black; }
+    #more-button { grid-area: more; }
+    .nav { font-size: 20px; font-weight: 700; border: none; border-radius: 12px; background: var(--panel); }
+    .nav:active { filter: brightness(1.5); }
+    #back, #forward { font-size: 44px; }
+    #forward { background: var(--accent); }
+    #black, #more-button { height: 56px; }
     #black.on { background: var(--cue); color: #111111; }
     #more-button { font-size: 28px; }
 
@@ -106,6 +116,10 @@
 
     /* portrait: the slide on top, the notes below it, the buttons at the bottom */
     @media (orientation: portrait) {
+      body { grid-template-columns: 1fr 2.6fr 1fr 0.7fr;
+             grid-template-areas: "header header header header" "main main main main" "back forward black more"; }
+      #back, #forward, #black, #more-button { height: 84px; }
+      #back, #forward { font-size: 34px; }
       main { grid-template-columns: 1fr; grid-template-rows: auto 1fr; }
       #slide-side { order: -1; }
       #next-row { display: none; }
@@ -143,12 +157,10 @@
       </div>
     </section>
   </main>
-  <footer>
-    <button id="back" aria-label="voltar">◀</button>
-    <button id="forward" aria-label="avançar">▶</button>
-    <button id="black">tela preta</button>
-    <button id="more-button" aria-label="mais">⋯</button>
-  </footer>
+  <button class="nav" id="back" aria-label="voltar">◀</button>
+  <button class="nav" id="forward" aria-label="avançar">▶</button>
+  <button class="nav" id="black">tela preta</button>
+  <button class="nav" id="more-button" aria-label="mais">⋯</button>
   <div id="more">
     <div class="sheet">
       <div class="row">
@@ -173,6 +185,7 @@
   let latest = {};
   let notesSize = 24;
   let view = 'cues';
+  try { if (localStorage.getItem('tablet-view') === 'script') view = 'script'; } catch (error) {}
 
   const $ = (id) => document.getElementById(id);
 
@@ -241,7 +254,9 @@
   }
 
   function choose(newView) {
+    // the choice stays from slide to slide, and across a reload of this page
     view = newView;
+    try { localStorage.setItem('tablet-view', view); } catch (error) {}
     showNotes(true);
   }
 
@@ -287,7 +302,6 @@
     $('title').textContent = state.title || '(sem título)';
     $('position').textContent = state.number <= state.talkTotal
       ? `slide ${state.number} de ${state.talkTotal}` : 'extras, para as perguntas';
-    if ($('notes').dataset.raw !== state.notes) view = 'cues';
     showNotes(false);
     showSteps(state);
     $('next').innerHTML = state.next ? `depois<b>${state.next}</b>` : 'último slide';

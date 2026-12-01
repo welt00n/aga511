@@ -1,5 +1,5 @@
 <section class="divider" data-part="2">
-  <p class="promise">O modelo do enunciado pelo método de Monte Carlo, quantos fótons uma imagem precisa, e a física conferida.</p>
+  <p class="promise">O modelo do enunciado pelo método de Monte Carlo, e quantos fótons uma imagem precisa.</p>
   <aside class="notes"></aside>
 </section>
 
@@ -316,17 +316,5 @@ return xi_branch &lt; scene-&gt;linear_branch_probability ? real_sqrt(xi_mu) : r
   <p class="fragment">a escada de 10⁹ a 10¹³ fótons, a 1024²: medida = prevista em menos de 0,6%</p>
   <p class="punch fragment">Metade do ruído custa quatro vezes os fótons.</p>
   <p class="source">lab/snr.py (main.py make --snr) · runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10 · runs/make/2026-11-23_04-02-09-ladder-1024-…</p>
-  <aside class="notes"></aside>
-</section>
-
-<section>
-  <h2>A física conferida: o EP4 contra o EP2</h2>
-  <div class="figure"><img src="figures/ep2_comparison.png" width="1180" alt="EP4 e EP2: as duas imagens, os resíduos e o histograma"></div>
-  <ul>
-    <li>a mesma estrela <strong>sem manchas</strong>, números independentes (EP2: <code>rand()</code>; EP4: Philox), os quadros somados</li>
-    <li>por pixel, \((a - b)^2/(a + b)\) vale 1 em média: \(\chi^2/\text{gl} = 1{,}0033\) em 10 350 pixels (+0,24σ)</li>
-  </ul>
-  <p class="punch fragment">O EP4 reproduz o EP2: a superfície, o limbo, a direção, os observadores e o pixel. As manchas conferem pela fração bloqueada.</p>
-  <p class="source">registro de 22/11: runs/checks/2026-11-22_11-29-37-ep2-cpu64 (código 72b86b63cbf7); a comparação saiu do código nesse dia</p>
   <aside class="notes"></aside>
 </section>

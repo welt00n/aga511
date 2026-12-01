@@ -4,6 +4,9 @@ Newest first. Each run's page is its `summary.md`.
 
 | started | kind | run | result | headline |
 |---|---|---|---|---|
+| 2026-11-30 17:34:50 | make | [ladder-1024-f300-gpu32-n1e09-n1e13](make/2026-11-30_17-34-50-ladder-1024-f300-gpu32-n1e09-n1e13/summary.md) | done | 5 rungs, N = 1e+09 … 1e+13: SNR at the limb 0.19 … 18.7 |
+| 2026-11-30 17:16:11 | make | [1024-f300-gpu32-snr10](make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/summary.md) | done | N = 3.91e+12 photons in 768 s (1e+10 photons/s); SNR center 14.1 (predicted 14.1), limb 11.7 (predicted 11.7) |
+| 2026-11-30 15:05:28 | test | [Welton](test/2026-11-30_15-05-28-Welton/summary.md) | passed | all 12 tests passed |
 | 2026-11-25 23:55:45 | test | [Welton](test/2026-11-25_23-55-45-Welton/summary.md) | passed | all 12 tests passed |
 | 2026-11-23 21:28:27 | test | [Welton](test/2026-11-23_21-28-27-Welton/summary.md) | passed | all 12 tests passed |
 | 2026-11-23 21:25:43 | compare | [Welton-vs-pituna](compare/2026-11-23_21-25-43-Welton-vs-pituna/summary.md) | done | NVIDIA GeForce RTX 5070 Laptop GPU vs NVIDIA A30: see the report |

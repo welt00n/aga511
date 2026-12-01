@@ -290,16 +290,15 @@ por uma umbra ou uma penumbra, e é registrado na caixa de um observador
 e num pixel. A versão sequencial, numa thread da CPU, é a referência. Na
 versão em CUDA, cada thread traça pedaços de fótons, cada pedaço com o
 seu próprio fluxo do gerador Philox, e a imagem é a mesma da CPU, bit a
-bit, em precisão dupla. A física foi conferida contra o EP2 (<span
-class="math inline">\(\chi^2/\text{gl} = 1{,}0033\)</span>), as manchas
-pela fração de fótons bloqueados, e a relação sinal-ruído contra a
-previsão de Poisson, com diferença menor que 0,6%. Numa GPU de laptop
-com 36 SMs, os fótons aceleram 36,3 vezes sobre um SM, em FP64; a
-execução inteira, 19,3 vezes, porque salvar a imagem não acelera, como
-prevê a lei de Amdahl. Na A30, com 56 SMs, limitar os registradores
-reduz em 14% os ciclos em FP64, e no laptop não reduz: o gargalo é
-outro. A imagem final, de 2048 × 2048 pixels, 300 quadros e quatro
-observadores, usou <span class="math inline">\(1{,}56 \times
+bit, em precisão dupla. As manchas foram conferidas pela fração de
+fótons bloqueados, e a relação sinal-ruído pela previsão de Poisson, com
+diferença menor que 0,6%; a comparação com o EP2 está num apêndice. Numa
+GPU de laptop com 36 SMs, os fótons aceleram 36,3 vezes sobre um SM, em
+FP64; a execução inteira, 19,3 vezes, porque salvar a imagem não
+acelera, como prevê a lei de Amdahl. Na A30, com 56 SMs, limitar os
+registradores reduz em 14% os ciclos em FP64, e no laptop não reduz: o
+gargalo é outro. A imagem final, de 2048 × 2048 pixels, 300 quadros e
+quatro observadores, usou <span class="math inline">\(1{,}56 \times
 10^{13}\)</span> fótons e levou 1 h 43 min no laptop.</p>
 <p><strong>Palavras-chave:</strong> método de Monte Carlo; escurecimento
 de limbo; manchas estelares; GPU; CUDA; lei de Amdahl.</p>
@@ -350,10 +349,6 @@ class="toc-section-number">1.8</span> A imagem</a></li>
 id="toc-quantos-fótons-a-relação-sinal-ruído"><span
 class="toc-section-number">1.9</span> Quantos fótons: a relação
 sinal-ruído</a></li>
-<li><a href="#a-física-conferida-o-ep4-contra-o-ep2"
-id="toc-a-física-conferida-o-ep4-contra-o-ep2"><span
-class="toc-section-number">1.10</span> A física conferida: o EP4 contra
-o EP2</a></li>
 </ul></li>
 <li><a href="#a-implementação-sequencial"
 id="toc-a-implementação-sequencial"><span
@@ -436,8 +431,10 @@ class="toc-section-number">4.5</span> Dentro do kernel</a></li>
 class="toc-section-number">4.6</span> A ocupação</a></li>
 <li><a href="#a-escala-forte" id="toc-a-escala-forte"><span
 class="toc-section-number">4.7</span> A escala forte</a></li>
-<li><a href="#pn-e-a-escala-fraca" id="toc-pn-e-a-escala-fraca"><span
-class="toc-section-number">4.8</span> p(N) e a escala fraca</a></li>
+<li><a href="#pn-a-fração-paralela-cresce-com-n"
+id="toc-pn-a-fração-paralela-cresce-com-n"><span
+class="toc-section-number">4.8</span> p(N): a fração paralela cresce com
+N</a></li>
 <li><a href="#a-a30" id="toc-a-a30"><span
 class="toc-section-number">4.9</span> A A30</a></li>
 <li><a href="#os-custos" id="toc-os-custos"><span
@@ -468,6 +465,10 @@ comandos</a></li>
 mapa do código</a></li>
 <li><a href="#c.-os-scripts-de-pesquisa"
 id="toc-c.-os-scripts-de-pesquisa">C. Os scripts de pesquisa</a></li>
+<li><a href="#d.-o-ep4-contra-o-ep2" id="toc-d.-o-ep4-contra-o-ep2">D. O
+EP4 contra o EP2</a></li>
+<li><a href="#e.-a-escala-fraca" id="toc-e.-a-escala-fraca">E. A escala
+fraca</a></li>
 </ul></li>
 </ul>
 </nav>
@@ -501,7 +502,7 @@ paralelizável.</p>
 <p>O EP4 leva a mesma física à GPU, com CUDA. O programa foi reescrito
 como um motor em C++ e CUDA, com duas versões do mesmo código: uma
 sequencial, numa única thread da CPU, que é a referência, e uma em CUDA,
-para a GPU. O algoritmo é o do EP2, conferido contra ele (seção 1.10).
+para a GPU. O algoritmo é o do EP2, conferido contra ele (apêndice D).
 Um laboratório em Python constrói o motor, roda os experimentos e
 analisa os resultados. Tudo foi medido em duas GPUs: a do meu laptop
 (NVIDIA RTX 5070 Laptop, 36 SMs) e a A30 do IAG (56 SMs).</p>
@@ -517,8 +518,8 @@ referência sequencial: bit a bit quando isso é possível, e
 estatisticamente quando não é.</li>
 <li><strong>Quão rápido?</strong> Fótons por segundo em cada precisão e
 em cada GPU, e por quê.</li>
-<li><strong>Como o tempo escala com o número de SMs?</strong> As leis de
-Amdahl e de Gustafson medidas, e onde está a parte serial.</li>
+<li><strong>Como o tempo escala com o número de SMs?</strong> A lei de
+Amdahl medida, e onde está a parte serial.</li>
 <li><strong>Quanto custa uma imagem?</strong> Em fótons, que decidem o
 ruído e a resolução, e em memória, que decide quantas vezes os fótons
 são traçados.</li>
@@ -1164,52 +1165,6 @@ class="math inline">\(10^{13}\)</span></td>
 O custo do método fica claro: para reduzir o ruído à metade são precisos
 quatro vezes mais fótons, e cada caixa a mais, em latitude ou em
 quadros, divide os fótons de cada imagem.</p>
-<h2 data-number="1.10" id="a-física-conferida-o-ep4-contra-o-ep2"><span
-class="header-section-number">1.10</span> A física conferida: o EP4
-contra o EP2</h2>
-<p>O EP4 foi escrito do zero, então a primeira pergunta é se ele
-reproduz a física do EP2. Os dois programas usam geradores diferentes (o
-EP2, <code>rand()</code>; o EP4, o Philox), então os fótons são outros,
-e as imagens só podem concordar estatisticamente.</p>
-<p><strong>O método.</strong> Os dois simulam a mesma estrela sem
-manchas, porque cada programa sortearia as manchas com os seus próprios
-números e as estrelas seriam outras. Os observadores são os mesmos, as
-caixas da grade do EP2. Sem manchas, todos os quadros mostram a mesma
-estrela, então eles são somados para ter mais fótons por pixel. Para
-duas contagens de Poisson independentes <span
-class="math inline">\(a\)</span> e <span
-class="math inline">\(b\)</span> com a mesma média, <span
-class="math inline">\((a - b)^2/(a + b)\)</span> vale em média 1. A soma
-sobre os pixels, nos pixels com <span class="math inline">\(a + b \ge
-20\)</span>, onde a aproximação vale, dá o <span
-class="math inline">\(\chi^2\)</span>, e <span
-class="math inline">\(\chi^2\)</span> por grau de liberdade perto de 1
-significa a mesma física.</p>
-<p><strong>O resultado.</strong> <span
-class="math inline">\(\chi^2/\text{gl} = 1{,}0033\)</span> em 10 350
-pixels, a +0,24<span class="math inline">\(\sigma\)</span> de 1, com
-<span class="math inline">\(10^7\)</span> fótons, imagens de 200², 150
-quadros e 4 observadores, o EP4 sequencial em FP64
-(<code>EP4/runs/checks/2026-11-22_11-29-37-ep2-cpu64</code>, código
-<code>72b86b63cbf7</code>). O EP4 reproduz o EP2 na superfície, no
-limbo, na direção, nos observadores e no pixel (figura 10). As manchas,
-que ficaram de fora desse teste, são conferidas pela fração de fótons
-bloqueados (seção 1.5).</p>
-<figure>
-<img src="figures/ep2_comparison.png" style="width:100.0%"
-alt="A comparação com o EP2, no gráfico do próprio teste (com rótulos em inglês). Da esquerda para a direita: as imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo (a - b)/\sqrt{a + b} de cada pixel, em unidades de \sigma, sem estrutura no disco; e o histograma dos resíduos, sobre a normal padrão. Os picos do histograma vêm de as contagens serem inteiras e pequenas." />
-<figcaption aria-hidden="true">A comparação com o EP2, no gráfico do
-próprio teste (com rótulos em inglês). Da esquerda para a direita: as
-imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo
-<span class="math inline">\((a - b)/\sqrt{a + b}\)</span> de cada pixel,
-em unidades de <span class="math inline">\(\sigma\)</span>, sem
-estrutura no disco; e o histograma dos resíduos, sobre a normal padrão.
-Os picos do histograma vêm de as contagens serem inteiras e
-pequenas.</figcaption>
-</figure>
-<p>A comparação com o EP2 saiu do código no mesmo dia: desde então, a
-referência de todo o trabalho é o EP4 sequencial (capítulo 2). O
-resultado acima é o registro dessa última execução.</p>
 <h1 data-number="2" id="a-implementação-sequencial"><span
 class="header-section-number">2</span> A implementação sequencial</h1>
 <p>Este capítulo descreve o programa como ele roda numa única thread da
@@ -1492,7 +1447,7 @@ da monitoração; a causa ficou em aberto. Em média, um fóton custa cerca
 de 120 ns.</p>
 <p>Numa execução pequena, com <span class="math inline">\(10^7\)</span>
 fótons, imagens de 200², 150 quadros e 4 observadores (a do EP4 contra o
-EP2, seção 1.10), as fases foram: preparar, 0,043 s; zerar, 0,007 s; os
+EP2, apêndice D), as fases foram: preparar, 0,043 s; zerar, 0,007 s; os
 fótons, 1,251 s; salvar, 0,138 s. Quase todo o tempo é o dos fótons, e
 ele cresce linearmente com <span class="math inline">\(N\)</span>. Na
 mesma configuração, o programa do EP2 fez 5,43 milhões de fótons por
@@ -1677,7 +1632,7 @@ class="math inline">\(2^{64} - 1\)</span>) contra o pedaço 0: <span
 class="math inline">\(0{,}004 \pm 0{,}011\)</span>.</li>
 </ul>
 <p><strong>Uma análise feita para este trabalho</strong>
-(<code>research/philox_streams.py</code>, figura 11) completa essas
+(<code>research/philox_streams.py</code>, figura 10) completa essas
 medidas em dois pontos. À esquerda, a correlação entre o número <span
 class="math inline">\(i\)</span> do pedaço <span
 class="math inline">\(c\)</span> e o número <span
@@ -1997,8 +1952,8 @@ precisão, num SM e em todos?</li>
 e o que muda com as variantes de compilação?</li>
 <li><strong>a ocupação</strong>: limitar os registradores acelera?</li>
 <li><strong>a escala</strong>: como o tempo cai com os SMs (escala
-forte), como fica com o trabalho proporcional aos SMs (escala fraca), e
-como a fração paralela muda com <span
+forte), como fica com o trabalho proporcional aos SMs (escala fraca,
+apêndice E), e como a fração paralela muda com <span
 class="math inline">\(N\)</span>?</li>
 <li><strong>os custos</strong>: quantos fótons, quanta memória e quanto
 tempo custa cada imagem?</li>
@@ -2029,7 +1984,7 @@ class="math inline">\(7{,}2 \times 10^{-4}\)</span> dos fótons mudam de
 pixel, contra um ruído de 0,14 por pixel; e a mesma imagem em FP64 no
 laptop e na A30, com <span class="math inline">\(2 \times
 10^{10}\)</span> fótons, em duas arquiteturas e com dois compiladores. A
-física foi conferida contra o EP2 (seção 1.10), e as manchas pela fração
+física foi conferida contra o EP2 (apêndice D), e as manchas pela fração
 bloqueada (seção 1.5).</p>
 <h2 data-number="4.3" id="os-fluxos-do-philox"><span
 class="header-section-number">4.3</span> Os fluxos do Philox</h2>
@@ -2134,7 +2089,7 @@ class="header-section-number">4.6</span> A ocupação</h2>
 boa prática a ocupação “tão alta quanto possível”, e limitar os
 registradores com <code>-maxrregcount</code> aumenta a ocupação. Medido,
 com a velocidade em ciclos para que o clock não atrapalhe
-(<code>parts/occupancy.json</code>, figura 12):</p>
+(<code>parts/occupancy.json</code>, figura 11):</p>
 <table>
 <thead>
 <tr>
@@ -2250,23 +2205,29 @@ laptop (<code>parts/scaling.json</code>).</p>
 </tr>
 </tbody>
 </table>
-<p>Os fótons escalam quase perfeitamente (figura 13). A execução
+<p>Os fótons escalam quase perfeitamente (figura 12). A execução
 inteira, não: o resto do tempo (preparar, copiar de volta e, sobretudo,
 salvar os 5 GB da imagem, 4,3 a 4,9 s) não muda com os SMs. Em 1 SM os
-fótons são 97% do tempo; em 36, 52% (figura 14). Pela lei de Amdahl
+fótons são 97% do tempo; em 36, 52% (figura 13). Pela lei de Amdahl
 (1967), <span class="math inline">\(S(n) = 1/(s + p/n)\)</span>, o
 ajuste da execução inteira dá <span class="math inline">\(p =
 0{,}974\)</span>, e o teto, com SMs sem fim, seria <span
-class="math inline">\(1/s \approx 38\)</span>. <strong>A parte serial de
-uma imagem de alta resolução é a própria imagem.</strong></p>
+class="math inline">\(1/s \approx 38\)</span>. <strong>A parte serial é
+salvar a imagem, e ela é fixa:</strong> com este <span
+class="math inline">\(N\)</span>, pequeno de propósito para que a
+execução em 1 SM termine em 4 minutos, ela pesa muito; numa imagem de
+verdade, quase nada (seção 4.10).</p>
 <figure>
-<img src="figures/amdahl_laptop.png" style="width:82.0%"
-alt="A escala forte no laptop, em FP64, com N = 4 \times 10^9: a aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela. As duas curvas dos fótons quase coincidem com a ideal." />
+<img src="figures/amdahl_laptop.png" style="width:100.0%"
+alt="A escala forte no laptop, em FP64, com N = 4 \times 10^9. À esquerda, a aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas dos fótons quase coincidem com a ideal. À direita, o clock dos SMs durante os fótons, em FP64 e em FP32: a aceleração em segundos é a em ciclos vezes f(n)/f(1)." />
 <figcaption aria-hidden="true">A escala forte no laptop, em FP64, com
-<span class="math inline">\(N = 4 \times 10^9\)</span>: a aceleração
-sobre 1 SM dos fótons, em ciclos e em segundos, e a da execução inteira,
-com a curva de Amdahl ajustada a ela. As duas curvas dos fótons quase
-coincidem com a ideal.</figcaption>
+<span class="math inline">\(N = 4 \times 10^9\)</span>. À esquerda, a
+aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da
+execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas
+dos fótons quase coincidem com a ideal. À direita, o clock dos SMs
+durante os fótons, em FP64 e em FP32: a aceleração em segundos é a em
+ciclos vezes <span
+class="math inline">\(f(n)/f(1)\)</span>.</figcaption>
 </figure>
 <figure>
 <img src="figures/fases.png" style="width:90.0%"
@@ -2276,14 +2237,23 @@ em 1 SM e em 36 SMs (laptop, FP64, <span class="math inline">\(N = 4
 \times 10^9\)</span>). Salvar a imagem leva o mesmo tempo nos dois
 casos: em 1 SM é uma fatia fina, em 36 SMs é 37% do total.</figcaption>
 </figure>
-<p><strong>O clock.</strong> Em FP64, o clock fica em cerca de 2,88 GHz
-de 1 a 36 SMs, e segundos e ciclos coincidem (36,3× e 36,1×). Em FP32,
-com 36 SMs, o clock cai para 2,73 GHz, no limite de potência: 35,3× em
-segundos, 36,3× em ciclos. É por isso que o ajuste de Amdahl dos fótons
-em FP32, em segundos, dá <span class="math inline">\(p\)</span> um pouco
-acima de 1: não é física, é o clock.</p>
-<h2 data-number="4.8" id="pn-e-a-escala-fraca"><span
-class="header-section-number">4.8</span> p(N) e a escala fraca</h2>
+<p><strong>O clock</strong> (figura 12, à direita). A aceleração em
+segundos é a em ciclos vezes a razão entre os clocks durante os fótons,
+<span class="math inline">\(f(n)/f(1)\)</span>. Em FP64, o clock fica
+perto de 2,88 GHz, e segundos e ciclos coincidem (36,3× e 36,1×); as
+quedas de até 7% em 2 e 3 SMs foram medidas e não investigadas. Em FP32,
+o clock de 1 SM, a referência, é 2,81 GHz; de 2 a 24 SMs fica entre 2,87
+e 2,90, e com os 36 cai para 2,73, no limite de potência
+(<code>research/clock_reasons.py</code>). Por isso, em segundos, os
+pontos de 2 a 24 SMs passam um pouco do ideal, e o de 36 fica abaixo:
+36,3× em ciclos, <span class="math inline">\(36{,}3 \times 2{,}73/2{,}81
+= 35{,}3\)</span>× em segundos. É também por isso que o ajuste de Amdahl
+dos fótons em FP32, em segundos, dá <span
+class="math inline">\(p\)</span> um pouco acima de 1: não é física, é o
+clock.</p>
+<h2 data-number="4.8" id="pn-a-fração-paralela-cresce-com-n"><span
+class="header-section-number">4.8</span> p(N): a fração paralela cresce
+com N</h2>
 <p><strong>A fração paralela cresce com <span
 class="math inline">\(N\)</span>.</strong> O mesmo <span
 class="math inline">\(N\)</span> em 1 e em 36 SMs, para três valores de
@@ -2295,7 +2265,7 @@ class="math inline">\(p = (1 - 1/S)/(1 - 1/36)\)</span> fica em 0,998 a
 class="math inline">\(10^{11}\)</span>) na execução inteira. A parte
 serial, salvar a imagem, é fixa; a paralela cresce com <span
 class="math inline">\(N\)</span>. Na A30, 0,911, 0,946 e 0,986 (figura
-15).</p>
+14).</p>
 <figure>
 <img src="figures/p_de_n.png" style="width:82.0%"
 alt="A fração paralela p, calculada da aceleração de 1 SM para todos com o mesmo N, em FP32, nas duas GPUs. Nos fótons, p fica perto de 1. Na execução inteira, p cresce com N, porque a parte serial, salvar a imagem, não cresce." />
@@ -2307,31 +2277,28 @@ de 1. Na execução inteira, <span class="math inline">\(p\)</span> cresce
 com <span class="math inline">\(N\)</span>, porque a parte serial,
 salvar a imagem, não cresce.</figcaption>
 </figure>
-<p><strong>A escala fraca</strong> cresce <span
-class="math inline">\(N\)</span> com os SMs, <span
-class="math inline">\(1{,}1 \times 10^8\)</span> fótons por SM em FP64
-no laptop: o tempo dos fótons fica constante, de 5,94 s em 1 SM a 5,98 s
-em 36, eficiência 0,993. A aceleração escalada, a de Gustafson (1988), é
-de 35,8 nos fótons. Na execução inteira, é de 19,0, porque salvar a
-imagem leva quase metade do tempo em todos os pontos. Na A30, em FP64, a
-eficiência dos fótons fica entre 0,99 e 1,06 de 1 a 56 SMs.</p>
 <h2 data-number="4.9" id="a-a30"><span
 class="header-section-number">4.9</span> A A30</h2>
 <p>Em 56 SMs, em FP64, os fótons aceleram 48,7 vezes (<span
 class="math inline">\(p = 0{,}9969\)</span>), e 55,7 vezes em ciclos: o
-clock durante os fótons cai de 1,44 GHz num SM para 1,26 GHz com todos.
-Mas a execução inteira acelera só 2,9 vezes (<span
+clock durante os fótons cai de 1,44 GHz num SM para 1,26 GHz com todos,
+e <span class="math inline">\(55{,}7 \times 1{,}255/1{,}436 =
+48{,}7\)</span>: a diferença inteira (figura 15, à direita). A causa
+dessa queda na A30 não foi medida; no laptop, a do FP32 é o limite de
+potência. Mas a execução inteira acelera só 2,9 vezes (<span
 class="math inline">\(p = 0{,}77\)</span>, teto <span
-class="math inline">\(1/s \approx 4\)</span>; figura 16). Com <span
+class="math inline">\(1/s \approx 4\)</span>; figura 15). Com <span
 class="math inline">\(3 \times 10^9\)</span> fótons, em 56 SMs os fótons
 levam 0,6 s, e salvar os 5 GB, 13 s.</p>
 <figure>
-<img src="figures/amdahl_a30.png" style="width:82.0%"
-alt="A escala forte na A30, em FP64, com N = 3 \times 10^9: os fótons escalam até os 56 SMs; a execução inteira para em 2,9 vezes, presa ao tempo de salvar a imagem no disco compartilhado." />
+<img src="figures/amdahl_a30.png" style="width:100.0%"
+alt="A escala forte na A30, em FP64, com N = 3 \times 10^9. À esquerda, os fótons escalam até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao tempo de salvar a imagem no disco compartilhado. À direita, o clock durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a diferença entre os 55,7× em ciclos e os 48,7× em segundos." />
 <figcaption aria-hidden="true">A escala forte na A30, em FP64, com <span
-class="math inline">\(N = 3 \times 10^9\)</span>: os fótons escalam até
-os 56 SMs; a execução inteira para em 2,9 vezes, presa ao tempo de
-salvar a imagem no disco compartilhado.</figcaption>
+class="math inline">\(N = 3 \times 10^9\)</span>. À esquerda, os fótons
+escalam até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao
+tempo de salvar a imagem no disco compartilhado. À direita, o clock
+durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a
+diferença entre os 55,7× em ciclos e os 48,7× em segundos.</figcaption>
 </figure>
 <p><strong>O disco.</strong> Na A30, a imagem é salva num disco
 compartilhado do IAG (<code>/dados</code>), e o tempo de salvar variou
@@ -2342,8 +2309,9 @@ gigabytes, e de 7 a 8 s depois
 a 4,9 s. A ressalva é dupla: o <span class="math inline">\(N\)</span>
 foi escolhido para o laptop, e na A30 ele é pequeno demais, porque os
 fótons acabam em menos de um segundo; e o tempo da execução inteira na
-A30 mede tanto o disco quanto a GPU. A escala fraca mostra o mesmo: a
-eficiência dos fótons é 1,0, e o que sobra é o disco.</p>
+A30 mede tanto o disco quanto a GPU. A escala fraca mostra o mesmo
+(apêndice E): a eficiência dos fótons é 1,0, e o que sobra é o
+disco.</p>
 <p><strong>O que não foi medido.</strong> A imagem de 2048² também foi
 lançada na A30, mas a execução foi interrompida antes do fim
 (<code>run.json</code>, estado <code>interrupted</code>). O tempo dela
@@ -2352,7 +2320,7 @@ velocidade medida.</p>
 <h2 data-number="4.10" id="os-custos"><span
 class="header-section-number">4.10</span> Os custos</h2>
 <p>Uma imagem custa em duas direções (<code>parts/costs.json</code>,
-<code>main.py measure</code>; figura 17):</p>
+<code>main.py measure</code>; figura 16):</p>
 <ul>
 <li><strong>a resolução</strong> (os quadros e as caixas de latitude)
 custa fótons: para uma SNR fixa, <span class="math inline">\(N \propto
@@ -2387,8 +2355,14 @@ prevista em FP64 é de 19,3 com <span class="math inline">\(4 \times
 10^9\)</span> fótons (medido: 19,3), 35,0 com <span
 class="math inline">\(10^{11}\)</span> e 36,1 com <span
 class="math inline">\(10^{12}\)</span>: a parte serial deixa de importar
-quando os fótons dominam (uma previsão do modelo, a partir das
-medidas).</p>
+quando os fótons dominam (uma previsão do modelo, a partir das medidas).
+Nas imagens de verdade, isso está medido: a 1024² com SNR 10 (<span
+class="math inline">\(N = 3{,}9 \times 10^{12}\)</span>, FP32, 7
+observadores, 2 passes), 770 s de fótons e 11 s do resto, 1,5% da
+execução; a 2048² (<span class="math inline">\(N = 1{,}56 \times
+10^{13}\)</span>, 4 passes), 5 586 s de fótons e 20 s do resto, 0,35%
+(<code>runs/make/2026-11-22_20-07-02-1024-f300-gpu32-snr10</code> e
+<code>runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10</code>).</p>
 <h2 data-number="4.11" id="os-resultados"><span
 class="header-section-number">4.11</span> Os resultados</h2>
 <p><strong>A imagem de 2048²</strong> (figura 1). <span
@@ -2433,11 +2407,10 @@ class="header-section-number">5.1</span> O que funcionou</h2>
 é idêntica à da CPU, bit a bit, e a do laptop é idêntica à da A30, em
 duas arquiteturas e com dois compiladores. Com fótons independentes, as
 duas concordam estatisticamente (<span
-class="math inline">\(\chi^2/\text{gl} = 0{,}990\)</span>). A física é a
-do EP2 (<span class="math inline">\(\chi^2/\text{gl} =
-1{,}0033\)</span>), as manchas bloqueiam exatamente a sua área
-(0,412228% contra 0,412227%), e a relação sinal-ruído é a prevista (14,0
-e 11,7 contra 14,1 e 11,7 na imagem de 2048²).</li>
+class="math inline">\(\chi^2/\text{gl} = 0{,}990\)</span>). A física
+reproduz a do EP2 (apêndice D), as manchas bloqueiam exatamente a sua
+área (0,412228% contra 0,412227%), e a relação sinal-ruído é a prevista
+(14,0 e 11,7 contra 14,1 e 11,7 na imagem de 2048²).</li>
 <li><strong>Quão rápido.</strong> Em FP32, <span
 class="math inline">\(1{,}1 \times 10^{10}\)</span> fótons por segundo
 no laptop e <span class="math inline">\(8{,}6 \times 10^9\)</span> na
@@ -2449,7 +2422,8 @@ A30; em FP64, <span class="math inline">\(6{,}7 \times 10^8\)</span> e
 36,3 vezes em 36 SMs (FP64, laptop) e 55,7 vezes em ciclos em 56 SMs
 (A30). A execução inteira escala menos, 19,3 vezes no laptop, porque
 salvar a imagem não encolhe com os SMs; e a fração paralela cresce com
-<span class="math inline">\(N\)</span>, como Gustafson prevê.</li>
+<span class="math inline">\(N\)</span>, porque a parte serial é
+fixa.</li>
 <li><strong>Quanto custa.</strong> Em fótons, <span
 class="math inline">\(N \propto \text{SNR}^2\,N_\mu
 N_\phi\,\text{tamanho}^2\)</span>; em memória, <span
@@ -2474,7 +2448,7 @@ dependem da ordem, com milhares de threads somando ao mesmo tempo.</li>
 trabalho são muitos pedaços independentes. Primeiro a correção, depois a
 velocidade: os mesmos bits na CPU e na GPU, antes de qualquer
 cronômetro. E Amdahl decide: é preciso achar a parte serial, que aqui é
-a própria imagem, medir a execução inteira, e dizer sempre contra o quê
+salvar a imagem, medir a execução inteira, e dizer sempre contra o quê
 cada aceleração foi medida.</p>
 <h2 data-number="5.2" id="os-limites"><span
 class="header-section-number">5.2</span> Os limites</h2>
@@ -2487,8 +2461,9 @@ nítidas ao nível do pixel pediriam outro algoritmo, em que cada fóton
 contribui com um peso para todos os observadores de uma vez, e não só
 para a caixa onde cai; isso ficou de fora deste trabalho.</li>
 <li><strong>A parte serial é a imagem.</strong> Salvar 5 GB leva de 4 a
-5 s no laptop e de 6 a 35 s no disco compartilhado da A30. Só um <span
-class="math inline">\(N\)</span> maior dilui esse custo.</li>
+5 s no laptop e de 6 a 35 s no disco compartilhado da A30. Esse custo é
+fixo, e um <span class="math inline">\(N\)</span> maior o dilui: numa
+imagem de verdade, ele é 1,5% (1024²) ou 0,35% (2048²) da execução.</li>
 <li><strong>As medidas da A30 têm duas ressalvas.</strong> O <span
 class="math inline">\(N\)</span> das medições foi escolhido para o
 laptop, e na A30 os fótons acabam em menos de um segundo; e o tempo da
@@ -2501,8 +2476,7 @@ muda, e alguns fótons mudam de pixel.</li>
 <li><strong>O que não foi testado.</strong> Uma bateria externa de
 testes estatísticos (o TestU01, de L’Ecuyer e Simard, 2007, ou o
 PractRand) sobre os fluxos do próprio EP4 pediria baixar e compilar
-essas bibliotecas, e horas de execução. A comparação com o EP2 saiu do
-código depois da última execução (seção 1.10).</li>
+essas bibliotecas, e horas de execução.</li>
 </ul>
 <h2 data-number="5.3" id="como-reproduzir-cada-número"><span
 class="header-section-number">5.3</span> Como reproduzir cada
@@ -2874,5 +2848,58 @@ nenhum resultado</td>
 </tr>
 </tbody>
 </table>
+<h2 class="unnumbered" id="d.-o-ep4-contra-o-ep2">D. O EP4 contra o
+EP2</h2>
+<p>O EP4 foi escrito do zero, então a primeira pergunta é se ele
+reproduz a física do EP2. Os dois programas usam geradores diferentes (o
+EP2, <code>rand()</code>; o EP4, o Philox), então os fótons são outros,
+e as imagens só podem concordar estatisticamente.</p>
+<p><strong>O método.</strong> Os dois simulam a mesma estrela sem
+manchas, porque cada programa sortearia as manchas com os seus próprios
+números e as estrelas seriam outras. Os observadores são os mesmos, as
+caixas da grade do EP2. Sem manchas, todos os quadros mostram a mesma
+estrela, então eles são somados para ter mais fótons por pixel. Para
+duas contagens de Poisson independentes <span
+class="math inline">\(a\)</span> e <span
+class="math inline">\(b\)</span> com a mesma média, <span
+class="math inline">\((a - b)^2/(a + b)\)</span> vale em média 1. A soma
+sobre os pixels, nos pixels com <span class="math inline">\(a + b \ge
+20\)</span>, onde a aproximação vale, dá o <span
+class="math inline">\(\chi^2\)</span>, e <span
+class="math inline">\(\chi^2\)</span> por grau de liberdade perto de 1
+significa a mesma física.</p>
+<p><strong>O resultado.</strong> <span
+class="math inline">\(\chi^2/\text{gl} = 1{,}0033\)</span> em 10 350
+pixels, a +0,24<span class="math inline">\(\sigma\)</span> de 1, com
+<span class="math inline">\(10^7\)</span> fótons, imagens de 200², 150
+quadros e 4 observadores, o EP4 sequencial em FP64
+(<code>EP4/research/ep2_comparison.py</code>). O EP4 reproduz o EP2 na
+superfície, no limbo, na direção, nos observadores e no pixel (figura
+17). As manchas, que ficaram de fora desse teste, são conferidas pela
+fração de fótons bloqueados (seção 1.5).</p>
+<figure>
+<img src="figures/ep2_comparison.png" style="width:100.0%"
+alt="A comparação com o EP2. Da esquerda para a direita: as imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo (a - b)/\sqrt{a + b} de cada pixel, em unidades de \sigma, sem estrutura no disco; e o histograma dos resíduos, sobre a normal padrão. Os picos do histograma vêm de as contagens serem inteiras e pequenas." />
+<figcaption aria-hidden="true">A comparação com o EP2. Da esquerda para
+a direita: as imagens do EP4 e do EP2 de um observador, somados os
+quadros; o resíduo <span class="math inline">\((a - b)/\sqrt{a +
+b}\)</span> de cada pixel, em unidades de <span
+class="math inline">\(\sigma\)</span>, sem estrutura no disco; e o
+histograma dos resíduos, sobre a normal padrão. Os picos do histograma
+vêm de as contagens serem inteiras e pequenas.</figcaption>
+</figure>
+<h2 class="unnumbered" id="e.-a-escala-fraca">E. A escala fraca</h2>
+<p>A lei de Amdahl fixa o problema e aumenta os SMs. A pergunta de
+Gustafson é a outra: se o problema cresce com os SMs, o tempo fica
+constante? Medido (<code>parts/scaling.json</code>, as partes
+<code>weak-fp64</code> e <code>weak-fp32</code>):</p>
+<p>A escala fraca cresce <span class="math inline">\(N\)</span> com os
+SMs, <span class="math inline">\(1{,}1 \times 10^8\)</span> fótons por
+SM em FP64 no laptop: o tempo dos fótons fica constante, de 5,94 s em 1
+SM a 5,98 s em 36, eficiência 0,993. Em 36 SMs, os fótons fazem 35,8
+vezes o trabalho de 1 SM no mesmo tempo, a aceleração escalada de
+Gustafson (1988); a execução inteira, 19,0 vezes, porque salvar a imagem
+leva quase metade do tempo em todos os pontos. Na A30, em FP64, a
+eficiência dos fótons fica entre 0,99 e 1,06 de 1 a 56 SMs.</p>
 </body>
 </html>

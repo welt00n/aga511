@@ -16,16 +16,19 @@ STAR_FILL = (38, 37, 35)
 
 
 def font(size):
+    # DejaVu Sans, as in the figures: the labels are in Portuguese (accents, superscripts), which Pillow's own
+    # default font cannot draw
     try:
-        return ImageFont.load_default(size=size)
-    except TypeError:
+        from matplotlib import font_manager
+        return ImageFont.truetype(font_manager.findfont("DejaVu Sans"), size)
+    except (ImportError, OSError):
         return ImageFont.load_default()
 
 
 def inclination_label(radians):
     degrees = math.degrees(radians)
-    side = (" (north pole-on)" if degrees < 10 else " (south pole-on)" if degrees > 170 else
-            " (equator-on)" if abs(degrees - 90) < 1 else "")
+    side = (" (polo norte)" if degrees < 10 else " (polo sul)" if degrees > 170 else
+            " (equador)" if abs(degrees - 90) < 1 else "")
     return f"i = {degrees:.0f}°{side}"
 
 

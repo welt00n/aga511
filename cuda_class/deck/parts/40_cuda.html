@@ -1,5 +1,5 @@
 <section class="divider" data-part="4">
-  <p class="promise">O kernel, os fluxos do Philox medidos, o lançamento e a ocupação, e a validação.</p>
+  <p class="promise">O kernel, o lançamento e a ocupação, e a validação.</p>
   <aside class="notes"></aside>
 </section>
 
@@ -93,17 +93,6 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
     </div>
   </div>
   <p class="source">pesquisa: EP4/research/chunk_streams.py → research/results/chunk_streams.txt (o contador, lido pelo próprio motor)</p>
-  <aside class="notes"></aside>
-</section>
-
-<section>
-  <h2>O Philox medido: pedaços independentes, na ordem da GPU</h2>
-  <div class="figure"><img src="figures/philox_streams.png" width="1100" alt="A correlação entre pedaços a distâncias de 1 a 4096, dentro de ±2σ, e os fótons por pedaço contra a binomial"></div>
-  <ul>
-    <li>24 distâncias, de 1 a 4096 pedaços: <strong>todas dentro de ±2σ</strong> do acaso; os fótons por pedaço seguem a binomial (\(\chi^2/\text{gl} = 0{,}94\))</li>
-    <li class="fragment">na ordem de um warp, 32 pedaços lado a lado, 3,4·10⁸ números: equidistribuição, pares, triplas, máximos, atrasos de 1 a 1024: <strong>nenhum teste falha</strong></li>
-  </ul>
-  <p class="source">pesquisa: EP4/research/philox_streams.py → research/results/philox_streams/ · Salmon et al., SC11: BigCrush</p>
   <aside class="notes"></aside>
 </section>
 

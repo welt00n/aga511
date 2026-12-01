@@ -1,0 +1,14 @@
+# ep2_comparison.py
+# 2026-11-30 17:21 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+EP4 (sequential CPU, FP64) against EP2, without spots, independent random numbers, frames summed.
+N = 1e+07, 200², 150 frames, nmu = 47, observers at 2.9349, 1.9182, 1.2683, 0.2067 rad, seed 42.
+
+  χ²/dof = 1.0033 over 10350 pixels (+0.24 σ from 1): the same physics within noise
+  photons per observer, EP4 vs EP2:
+    observer 0: 213176 vs 212651 (+0.80 σ)
+    observer 1: 212897 vs 212701 (+0.30 σ)
+    observer 2: 212711 vs 213273 (-0.86 σ)
+    observer 3: 213375 vs 213133 (+0.37 σ)
+
+  the figure: research/results/ep2_comparison/comparison.png

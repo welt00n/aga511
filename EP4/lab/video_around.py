@@ -41,7 +41,7 @@ def around_background(views, layout):
     draw.ellipse([ox - star, oy - star, ox + star, oy + star], fill=videos.STAR_FILL, outline=videos.INK, width=2)
     draw.ellipse([ox - star, oy - 0.28 * star, ox + star, oy + 0.28 * star], outline=videos.FAINT, width=1)
     draw.line([(ox, oy - 1.6 * star), (ox, oy + 1.6 * star)], fill=videos.FAINT, width=2)
-    draw.text((ox + 8, oy - 1.6 * star - 4), "rotation axis", fill=videos.FAINT, font=videos.font(20))
+    draw.text((ox + 8, oy - 1.6 * star - 4), "eixo de rotação", fill=videos.FAINT, font=videos.font(20))
     side = layout["side"]
     for view, (cx, cy) in zip(views, layout["centers"]):
         dx, dy = direction(view["inclination"])

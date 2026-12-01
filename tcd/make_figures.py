@@ -88,12 +88,33 @@ def occupancy_figures():
     save(fig, "ocupacao")
 
 
-def amdahl_figure(machine, name, title, photons_label):
+def clock_panel(ax, machine, title, limits):
+    """The SMs' clock during the photon phase, FP64 and FP32: why the photons' speedup in seconds falls below the one in
+    cycles. The speedup in seconds is the one in cycles times f(n)/f(1)."""
+    scaling = load(machine, "scaling")
+    for precision, color, style in (("fp64", BLUE, "o-"), ("fp32", ORANGE, "s--")):
+        strong = scaling[f"strong-{precision}"]
+        sms = strong["sms"]
+        ghz = [strong["sm_clock_during_photons_mhz"][str(n)] / 1000 for n in sms]
+        ax.plot(sms, ghz, style, color=color, label=f"FP{precision[2:]}")
+        ax.annotate(f"{comma(ghz[-1], 2)} GHz", (sms[-1], ghz[-1]), xytext=(8, -6), textcoords="offset points",
+                    fontsize=15, color=color, fontweight="bold")
+    ax.set_xlim(0, max(sms) * 1.3)
+    ax.set_ylim(*limits)
+    ax.set_title(title)
+    ax.set_xlabel("SMs")
+    ax.set_ylabel("o clock durante os fótons (GHz)")
+    ax.yaxis.set_major_formatter(COMMA_TICKS)
+    ax.legend(loc="lower left")
+
+
+def amdahl_figure(machine, name, title, photons_label, clock_title, clock_limits):
     strong = load(machine, "scaling")["strong-fp64"]
     sms = strong["sms"]
     largest = max(sms)
     p = strong["amdahl_whole_run"]["p"]
-    fig, ax = plt.subplots(figsize=(10, 5.6))
+    fig, (ax, clock_ax) = plt.subplots(1, 2, figsize=(16, 5.8), gridspec_kw={"width_ratios": [1.55, 1]})
+    clock_panel(clock_ax, machine, clock_title, clock_limits)
     ax.plot([1, largest], [1, largest], "--", color=GRAY, linewidth=1.8, label="ideal")
     series = [("speedup_cycles", "fótons, em ciclos", GREEN), ("speedup_photon_phase", "fótons, em segundos", BLUE),
               ("speedup_whole_run", "execução inteira", ORANGE)]
@@ -118,6 +139,7 @@ def amdahl_figure(machine, name, title, photons_label):
     ax.set_xlabel(f"SMs ({photons_label}, FP64, 1024², 4 observadores)")
     ax.set_ylabel("aceleração sobre 1 SM")
     ax.legend(loc="upper left")
+    fig.subplots_adjust(wspace=0.28)
     save(fig, name)
 
 
@@ -243,8 +265,10 @@ def ladder_figure():
 
 if __name__ == "__main__":
     occupancy_figures()
-    amdahl_figure("laptop", "amdahl_laptop", "Laptop: os fótons escalam, a execução inteira não", "N = 4·10⁹")
-    amdahl_figure("A30", "amdahl_a30", "A30: os fótons escalam, a execução inteira para no disco", "N = 3·10⁹")
+    amdahl_figure("laptop", "amdahl_laptop", "Laptop: os fótons escalam, a execução inteira não", "N = 4·10⁹",
+                  "O clock em 36 SMs: o FP32 cai", (2.5, 3.0))
+    amdahl_figure("A30", "amdahl_a30", "A30: a execução inteira para no disco", "N = 3·10⁹",
+                  "O clock cai com os SMs (FP64: −13%)", (1.2, 1.5))
     phases_figure()
     problem_size_figure()
     costs_figure()

@@ -18,9 +18,10 @@ def compare_independent(config, processor, precision, folder):
     chi2 = independent_images.chi2_between_independent_images(independent_images.in_blocks(gpu_image, block),
                                                               independent_images.in_blocks(cpu_image, block))
     passed = abs(chi2["sigma_from_1"]) < 3
-    independent_images.plot_independent_comparison(gpu_image, cpu_image, chi2, (f"GPU, chunks {gpu_chunks}",
-                                                                                f"CPU (sequential), chunks {cpu_chunks}"),
-                                                   "The GPU vs the sequential CPU, independent photons of the same star",
+    span = lambda chunks: "[" + ", ".join(f"{chunk:,}".replace(",", " ") for chunk in chunks) + ")"
+    independent_images.plot_independent_comparison(gpu_image, cpu_image, chi2, (f"GPU, pedaços {span(gpu_chunks)}",
+                                                                                f"CPU sequencial, pedaços {span(cpu_chunks)}"),
+                                                   "A GPU contra a CPU sequencial: fótons independentes da mesma estrela",
                                                    os.path.join(folder, "comparison.png"))
     results = [f"The same star (seed {config['seed']}: the same spots), different chunks: chunks {cpu_chunks} on the "
                f"CPU, {gpu_chunks} on the GPU. Each chunk is its own random stream, so the photons are independent.",

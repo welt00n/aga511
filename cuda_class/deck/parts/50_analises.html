@@ -123,15 +123,16 @@
     </tbody>
   </table>
   <p class="question fragment">antes da última linha: quanto deve dar a execução inteira?</p>
-  <p class="concept fragment"><strong>A parte serial de uma imagem de alta resolução é a própria imagem.</strong></p>
+  <p class="fragment" style="margin-top: 0.6em; font-size: 0.85em">\(N = 4\times10^{9}\) é pequeno de propósito: em 1 SM, cada execução leva 4 min. Numa imagem de verdade, 1024² com SNR 10 (\(N = 3{,}9\times10^{12}\), FP32), os fótons levam 770 s e o resto, 11 s: <strong>1,5%</strong>; a 2048², <strong>0,35%</strong>.</p>
+  <p class="concept fragment"><strong>A parte serial, salvar a imagem, é fixa: com \(N\) pequeno ela pesa; numa imagem de verdade, ela some.</strong></p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64: phases, speedup_photon_phase, speedup_whole_run)</p>
   <aside class="notes"></aside>
 </section>
 
 <section>
   <h2>O teste de Amdahl</h2>
-  <div class="figure"><img src="figures/amdahl_laptop.png" style="max-height: 500px" alt="A escala forte no laptop em FP64: os fótons e a execução inteira, com a curva de Amdahl"></div>
-  <p class="caption">em verde, os fótons em ciclos: o <em>clock</em> sai da conta · pontilhado: Amdahl com \(p = 0{,}974\), teto 38×</p>
+  <div class="figure"><img src="figures/amdahl_laptop.png" style="max-height: 480px" alt="A escala forte no laptop em FP64, com a curva de Amdahl, e o clock durante os fótons"></div>
+  <p class="caption">verde: os fótons em ciclos, sem o <em>clock</em> · pontilhado: Amdahl, teto 38× · à direita, o <em>clock</em>: em segundos = em ciclos × \(f(n)/f(1)\)</p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64); o gráfico: tcd/make_figures.py</p>
   <aside class="notes">FP64: o clock fica em ~2880 MHz até 36 SMs, então segundos e ciclos coincidem (36,3× e 36,1×). Em FP32, com 36 SMs, cai para 2730 MHz (limite de potência): 35,3× em segundos, 36,3× em ciclos. O teto da execução inteira é 38×, quantos SMs houver.</aside>
 </section>
@@ -147,7 +148,7 @@
         <li class="fragment"><strong>execução inteira</strong> (laranja): o tempo todo; \(p\) sobe de 0,921 a 0,980 no laptop (linha cheia), de 0,911 a 0,986 na A30 (tracejada)</li>
         <li class="fragment">a parte serial (salvar a imagem) é fixa; a paralela cresce com \(N\)</li>
       </ul>
-      <p class="punch fragment">Gustafson: com mais trabalho por execução, a parte serial pesa menos.</p>
+      <p class="punch fragment">Com mais trabalho por execução, a parte serial pesa menos.</p>
     </div>
   </div>
   <p class="source">main.py measure → parts/scaling.json (problem-size-fp32, só medidas); o gráfico: tcd/make_figures.py</p>
@@ -156,22 +157,13 @@
 
 <section>
   <h2>A A30: Amdahl em 56 SMs</h2>
-  <div class="columns top">
-    <div class="half figure">
-      <img src="figures/amdahl_a30.png" style="max-height: 440px" alt="A30: a escala forte em FP64, medida até 56 SMs">
-    </div>
-    <div class="half">
-      <ul>
-        <li>fótons, 56 SMs contra 1: <strong>48,7×</strong> (\(p = 0{,}9969\)); em ciclos, 55,7×</li>
-        <li class="fragment"><em>clock</em> durante os fótons: 1 440 MHz num SM, 1 255 MHz em todos</li>
-        <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); teto \(1/s \approx 4\)</li>
-        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar 5 GB <strong>13 s</strong>: o disco do IAG é compartilhado, e salvar levou de 6 a 35 s conforme a hora (laptop: 4,3 a 4,9 s)</li>
-        <li class="fragment">o N foi medido para o laptop; na A30 ele é pequeno demais: Gustafson pede N maior (fraca: eficiência 1,0)</li>
-      </ul>
-    </div>
-  </div>
+  <div class="figure"><img src="figures/amdahl_a30.png" style="max-height: 400px" alt="A30: a escala forte em FP64 até 56 SMs, e o clock durante os fótons"></div>
+  <ul style="font-size: 0.85em; margin-top: 0.3em">
+    <li class="fragment">fótons: <strong>48,7×</strong> em segundos, <strong>55,7×</strong> em ciclos; o <em>clock</em> cai de 1,44 para 1,26 GHz, e 55,7 × 1,255/1,436 = 48,7: <strong>a diferença é toda do <em>clock</em></strong></li>
+    <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); em 56 SMs, fótons 0,6 s, salvar 5 GB 13 s no disco compartilhado do IAG: com esse \(N\), pequeno para a A30, a medida é do disco, não da GPU</li>
+  </ul>
   <p class="source">main.py measure, na A30 → parts/scaling.json; o disco: research/a30_save_noise.py; o gráfico: tcd/make_figures.py</p>
-  <aside class="notes">Amdahl ao vivo. O trabalho escala quase perfeito (ciclos 55,7× em 56 SMs); o tempo dos fótons perde um pouco porque o clock cai quando todos os SMs trabalham. Mas a execução inteira é dominada por salvar a imagem: 0,6 s de fótons contra 13 s de disco. A cura não é mais SMs, é mais trabalho por execução (Gustafson): na escala fraca a eficiência fica em 1,0.</aside>
+  <aside class="notes">Amdahl ao vivo. O trabalho escala quase perfeito (ciclos 55,7× em 56 SMs); o tempo dos fótons perde um pouco porque o clock cai quando todos os SMs trabalham. Mas a execução inteira é dominada por salvar a imagem: 0,6 s de fótons contra 13 s de disco. A cura não é mais SMs, é mais fótons por execução.</aside>
 </section>
 
 <section>

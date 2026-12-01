@@ -5,7 +5,7 @@ The slides of the class as a web page (reveal.js), presented from the laptop, wi
 This is the deck for the talk of Tuesday 2026-12-01: **EP4 only**, in six parts that follow the chapters of the TCD ([`../../tcd`](../../tcd), outline in [`docs/ep4_plan.md`](../../docs/ep4_plan.md)): Introdução, A estrela, O código sequencial, O código em CUDA, As análises, Conclusão. The full deck of the first class (2026-11-24) is frozen in [`../deck_old`](../deck_old) for reference; it runs the same way.
 
 **Two versions, from the same sources** (`build_deck.py` writes both):
-- **`aula.html` and `roteiro.html`: the talk, 30 minutes** (the slot is 20; 30 were asked for). 39 slides, about 22 minutes of script, ~26 with clicks and pauses (the tablet's clock plan, `minutos:` in `corte_30.txt`). The 23 slides listed in [`corte_30.txt`](corte_30.txt) leave the talk and come after the Extras, under "Fora dos 30 minutos", for questions (Esc shows every slide).
+- **`aula.html` and `roteiro.html`: the talk, 30 minutes** (the slot is 20; 30 were asked for). 41 slides, about 22.5 minutes of script, ~28 with clicks and pauses (the tablet's clock plan, `minutos:` in `corte_30.txt`). The 21 slides listed in [`corte_30.txt`](corte_30.txt) leave the talk and come after the Extras, under "Fora dos 30 minutos", for questions (Esc shows every slide).
 - **`aula_completa.html` and `roteiro_completo.html`: every slide in its place** (62; 45 minutes of script, ~54 delivered; `PART_MINUTES` in `deck.js`), to hand in with the TCD.
 
 **The PDFs, to hand in:** [`../make_pdfs.py`](../make_pdfs.py) prints this deck's two versions, and the first class's deck (`../deck_old`: the opening, the Introdução, the Fundamentos and EP3), to `../pdf/`, one page per slide with every click's step shown and each video as its first frame. It needs a local web server on `cuda_class/` first: `python3 -m http.server 8792 --bind 127.0.0.1` there (the "decks" entry of `.claude/launch.json`).
@@ -27,7 +27,7 @@ Seven slides are kept after "Obrigado", in an Extras section of `parts/60_conclu
 - **the slide as the room sees it**, a live miniature (the deck itself, read-only: `aula.html?espelho`), with the steps still to come drawn faintly; below it, one dot per click on this slide, filled as they are shown; in landscape, the next slide too;
 - **pistas** (cues), big: a few words and numbers to glance at; **roteiro completo**: the full script, one tap away, if you lose the thread;
 - the yellow box: **▶ actions**, what to do now (click to reveal, ask the room, wait);
-- the part, the title, and "slide n de 31" (the talk, up to "Obrigado"; then "extras");
+- the part, the title, and "slide n de 33" (the talk, up to "Obrigado"; then "extras");
 - the clock: the time left in this part, big, with a bar (green, yellow in the last minute, red and "+m:ss atrasado" when late), and the total below; it starts at the first ▶ (tap it to start or reset);
 - buttons: back, next (big), black screen, and **⋯** for the rare ones: text size, back to the start (it asks first), and the help.
 

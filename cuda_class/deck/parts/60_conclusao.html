@@ -6,7 +6,7 @@
 <section>
   <h2>As quatro perguntas, respondidas</h2>
   <div class="cards">
-    <div><b>1. Está certo?</b>FP64: GPU = CPU e laptop = <span class="a30">A30</span>, bit a bit; a física = a do EP2 (χ²/gl 1,0033); as manchas e a SNR, como previstas</div>
+    <div><b>1. Está certo?</b>FP64: GPU = CPU e laptop = <span class="a30">A30</span>, bit a bit; as manchas e a SNR, como previstas</div>
     <div class="fragment"><b>2. Quão rápido?</b>FP32: 1,1·10¹⁰ fótons/s (laptop), 8,6·10⁹ (A30); 2048² em 1 h 43 min, contra ~21 dias numa thread (previsto)</div>
     <div class="fragment"><b>3. Como escala?</b>os fótons, 36,3× em 36 SMs (55,7× em ciclos na A30); a execução inteira, 19,3×: a parte serial é salvar a imagem</div>
     <div class="fragment"><b>4. Quanto custa?</b>\(N \propto \text{SNR}^2 N_\mu N_\phi\, \text{tamanho}^2\); a memória decide os passes, e cada passe traça tudo de novo</div>
@@ -42,7 +42,7 @@
   <h2>Os limites</h2>
   <ul>
     <li><strong>a resolução é a das caixas</strong>: ~11 px de borrão no equador, 105 no polo, a 1024²; nitidez de pixel pediria outro algoritmo</li>
-    <li class="fragment"><strong>a parte serial é a imagem</strong>: salvar 5 GB, 4 a 5 s no laptop, 6 a 35 s no disco compartilhado da <span class="a30">A30</span></li>
+    <li class="fragment"><strong>a parte serial é a imagem</strong>: salvar 5 GB, 4 a 5 s no laptop, 6 a 35 s no disco compartilhado da <span class="a30">A30</span>; numa imagem de verdade, 1,5% da execução (1024²) e 0,35% (2048²)</li>
     <li class="fragment"><strong>a A30</strong>: o \(N\) foi escolhido para o laptop, e a imagem de 2048² não terminou lá: o tempo dela é uma previsão</li>
     <li class="fragment"><strong>FP32</strong>: as imagens de duas máquinas são estatisticamente iguais, não idênticas</li>
     <li class="fragment">não feito: uma bateria externa (TestU01, PractRand) sobre os nossos fluxos</li>
@@ -61,10 +61,11 @@ python main.py measure                   <span class="dim"># ~1,5 h: validação
 python main.py compare A B               <span class="dim"># duas máquinas lado a lado (o laptop e a A30)</span>
 python research/philox_streams.py        <span class="dim"># cada investigação: um script e o seu resultado</span>
   </code></pre>
-  <ul class="note">
+  <ul>
     <li>cada execução guarda as opções, a máquina, o compilador e o hash do código do motor</li>
     <li>o TCD explica cada número, e diz de qual comando ele sai</li>
   </ul>
+  <p class="concept">Quem quiser refazer qualquer resultado roda o mesmo comando.</p>
   <aside class="notes"></aside>
 </section>
 
@@ -211,4 +212,27 @@ __device__ void count_photon_atomic(
   </ul>
   <p class="source">main.py measure → parts/speed.json (um SM e todos os SMs)</p>
   <aside class="notes">36,3× em FP64 de um SM para 36: é uma comparação que se defende. Comparar com um núcleo da CPU daria um número maior e sem sentido.</aside>
+</section>
+
+<section>
+  <h2>A física conferida: o EP4 contra o EP2</h2>
+  <div class="figure"><img src="figures/ep2_comparison.png" width="1180" alt="EP4 e EP2: as duas imagens, os resíduos e o histograma"></div>
+  <ul>
+    <li>a mesma estrela <strong>sem manchas</strong>, números independentes (EP2: <code>rand()</code>; EP4: Philox), os quadros somados</li>
+    <li>por pixel, \((a - b)^2/(a + b)\) vale 1 em média: \(\chi^2/\text{gl} = 1{,}0033\) em 10 350 pixels (+0,24σ)</li>
+  </ul>
+  <p class="punch fragment">O EP4 reproduz o EP2: a superfície, o limbo, a direção, os observadores e o pixel. As manchas conferem pela fração bloqueada.</p>
+  <p class="source">research/ep2_comparison.py (refeita em 30/11 com o código atual: o mesmo χ²) · a primeira, de 22/11: runs/checks/2026-11-22_11-29-37-ep2-cpu64</p>
+  <aside class="notes"></aside>
+</section>
+
+<section>
+  <h2>O Philox medido: pedaços independentes, na ordem da GPU</h2>
+  <div class="figure"><img src="figures/philox_streams.png" width="1100" alt="A correlação entre pedaços a distâncias de 1 a 4096, dentro de ±2σ, e os fótons por pedaço contra a binomial"></div>
+  <ul>
+    <li>24 distâncias, de 1 a 4096 pedaços: <strong>todas dentro de ±2σ</strong> do acaso; os fótons por pedaço seguem a binomial (\(\chi^2/\text{gl} = 0{,}94\))</li>
+    <li class="fragment">na ordem de um warp, 32 pedaços lado a lado, 3,4·10⁸ números: equidistribuição, pares, triplas, máximos, atrasos de 1 a 1024: <strong>nenhum teste falha</strong></li>
+  </ul>
+  <p class="source">pesquisa: EP4/research/philox_streams.py → research/results/philox_streams/ · Salmon et al., SC11: BigCrush</p>
+  <aside class="notes"></aside>
 </section>

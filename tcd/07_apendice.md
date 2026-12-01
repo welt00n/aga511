@@ -75,3 +75,19 @@ Cada investigação que não é um produto do laboratório virou um script em `E
 | `sm_limits.py` | o que um SM comporta: registradores, warps, blocos |
 | `binning_costs.py` | quanto as caixas borram a imagem, e quanto custa a nitidez |
 | `bit_for_bit_reference.py`, `refactor_*` | ferramentas: conferir que uma reorganização do código não mudou nenhum resultado |
+
+## D. O EP4 contra o EP2 {-}
+
+O EP4 foi escrito do zero, então a primeira pergunta é se ele reproduz a física do EP2. Os dois programas usam geradores diferentes (o EP2, `rand()`; o EP4, o Philox), então os fótons são outros, e as imagens só podem concordar estatisticamente.
+
+**O método.** Os dois simulam a mesma estrela sem manchas, porque cada programa sortearia as manchas com os seus próprios números e as estrelas seriam outras. Os observadores são os mesmos, as caixas da grade do EP2. Sem manchas, todos os quadros mostram a mesma estrela, então eles são somados para ter mais fótons por pixel. Para duas contagens de Poisson independentes $a$ e $b$ com a mesma média, $(a - b)^2/(a + b)$ vale em média 1. A soma sobre os pixels, nos pixels com $a + b \ge 20$, onde a aproximação vale, dá o $\chi^2$, e $\chi^2$ por grau de liberdade perto de 1 significa a mesma física.
+
+**O resultado.** $\chi^2/\text{gl} = 1{,}0033$ em 10 350 pixels, a +0,24$\sigma$ de 1, com $10^7$ fótons, imagens de 200², 150 quadros e 4 observadores, o EP4 sequencial em FP64 (`EP4/research/ep2_comparison.py`). O EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel (figura 17). As manchas, que ficaram de fora desse teste, são conferidas pela fração de fótons bloqueados (seção 1.5).
+
+![A comparação com o EP2. Da esquerda para a direita: as imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo $(a - b)/\sqrt{a + b}$ de cada pixel, em unidades de $\sigma$, sem estrutura no disco; e o histograma dos resíduos, sobre a normal padrão. Os picos do histograma vêm de as contagens serem inteiras e pequenas.](figures/ep2_comparison.png){width=100%}
+
+## E. A escala fraca {-}
+
+A lei de Amdahl fixa o problema e aumenta os SMs. A pergunta de Gustafson é a outra: se o problema cresce com os SMs, o tempo fica constante? Medido (`parts/scaling.json`, as partes `weak-fp64` e `weak-fp32`):
+
+A escala fraca cresce $N$ com os SMs, $1{,}1 \times 10^8$ fótons por SM em FP64 no laptop: o tempo dos fótons fica constante, de 5,94 s em 1 SM a 5,98 s em 36, eficiência 0,993. Em 36 SMs, os fótons fazem 35,8 vezes o trabalho de 1 SM no mesmo tempo, a aceleração escalada de Gustafson (1988); a execução inteira, 19,0 vezes, porque salvar a imagem leva quase metade do tempo em todos os pontos. Na A30, em FP64, a eficiência dos fótons fica entre 0,99 e 1,06 de 1 a 56 SMs.

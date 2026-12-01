@@ -1,6 +1,6 @@
 ## divisor
 • Parte 1 de 6
-Parte 1: Introdução. O pedido do professor, do EP2 ao EP4, e as perguntas deste trabalho.
+Parte 1: Introdução. O projeto, do EP2 ao EP4, e as perguntas deste trabalho.
 
 ## O projeto
 • fótons da superfície aos observadores, por Monte Carlo

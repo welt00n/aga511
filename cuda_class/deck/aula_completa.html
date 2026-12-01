@@ -29,7 +29,7 @@
   <p class="byline"><b>Welton</b><br>AGA 511 · Métodos Computacionais em Astronomia · IAG/USP<br>1º de dezembro de 2026</p>
   <aside class="notes">
 <div class="cues"><p>o EP4: a estrela com manchas, do modelo ao CUDA</p><p>a mesma estrutura do meu TCD</p></div>
-<div class="script"><p>Boa tarde. Hoje eu apresento o EP4: a simulação Monte Carlo de uma estrela com manchas, primeiro no papel, depois no código sequencial, depois na GPU, e por fim tudo o que eu medi.</p></div>
+<div class="script"><p>Bom dia. Hoje eu apresento o EP4: a simulação Monte Carlo de uma estrela com manchas, primeiro no papel, depois no código sequencial, depois na GPU, e por fim tudo o que eu medi.</p></div>
 <div class="actions"><p>Ligar o relógio do tablet com o primeiro ▶.</p></div>
 </aside>
 </section>
@@ -37,26 +37,26 @@
 <section>
   <h2>Roteiro</h2>
   <div class="cards roadmap">
-    <div><b>1 · Introdução</b>o pedido do professor, do EP2 ao EP4, e as quatro perguntas <em>TCD, introdução</em></div>
-    <div><b>2 · A estrela</b>o modelo físico, o Monte Carlo, e como conferimos a física <em>TCD, cap. 1</em></div>
+    <div><b>1 · Introdução</b>o projeto, do EP2 ao EP4, e as quatro perguntas <em>TCD, introdução</em></div>
+    <div><b>2 · A estrela</b>o modelo físico, o Monte Carlo, e quantos fótons <em>TCD, cap. 1</em></div>
     <div><b>3 · O código sequencial</b>o fóton como uma função pura, o Philox, um fluxo por pedaço <em>TCD, cap. 2</em></div>
-    <div><b>4 · O código em CUDA</b>o kernel, os fluxos do Philox medidos, a ocupação, a validação <em>TCD, cap. 3</em></div>
+    <div><b>4 · O código em CUDA</b>o kernel, a fila de pedaços, a ocupação, a validação <em>TCD, cap. 3</em></div>
     <div><b>5 · As análises</b>velocidade, ocupação, escala e a imagem de 2048², no laptop e na A30 <em>TCD, cap. 4</em></div>
-    <div><b>6 · Conclusão</b>as respostas às quatro perguntas, as lições e os limites <em>TCD, cap. 5</em></div>
+    <div><b>6 · Conclusão</b>as respostas às quatro perguntas, as lições, e cada número de um comando <em>TCD, cap. 5</em></div>
   </div>
   <p class="concept">Do problema físico ao código, e do código ao que medimos. Cada parte é um capítulo do meu TCD.</p>
   <aside class="notes">
 <div class="cues"><p>6 partes: introdução, estrela, sequencial, CUDA, análises, conclusão</p><p>a mesma ordem do TCD</p></div>
-<div class="script"><p>São seis partes. A introdução: o que o professor pediu. A estrela: o modelo físico e o Monte Carlo. O código sequencial. O mesmo código na GPU, em CUDA. As análises: tudo o que eu medi. E a conclusão.</p><p>É a mesma ordem do meu trabalho escrito: cada parte daqui é um capítulo de lá, com as mesmas figuras.</p></div>
+<div class="script"><p>São seis partes. A introdução: o projeto. A estrela: o modelo físico e o Monte Carlo. O código sequencial. O mesmo código na GPU, em CUDA. As análises: tudo o que eu medi. E a conclusão.</p><p>É a mesma ordem do meu trabalho escrito: cada parte daqui é um capítulo de lá, com as mesmas figuras.</p></div>
 <div class="actions"><p>Não ler a lista. Apontar as seis partes.</p></div>
 </aside>
 </section>
 <!-- ================================ 10_introducao -->
 <section class="divider" data-part="1">
-  <p class="promise">O pedido do professor, do EP2 ao EP4, e as perguntas deste trabalho.</p>
+  <p class="promise">O projeto, do EP2 ao EP4, e as perguntas deste trabalho.</p>
   <aside class="notes">
 <div class="cues"><p>Parte 1 de 6</p></div>
-<div class="script"><p>Parte 1: Introdução. O pedido do professor, do EP2 ao EP4, e as perguntas deste trabalho.</p></div>
+<div class="script"><p>Parte 1: Introdução. O projeto, do EP2 ao EP4, e as perguntas deste trabalho.</p></div>
 </aside>
 </section>
 
@@ -106,7 +106,7 @@
   <div class="cards fragment">
     <div><b>1. Está certo?</b>a GPU dá a imagem da referência: bit a bit, ou estatisticamente</div>
     <div><b>2. Quão rápido?</b>fótons por segundo, em cada precisão e em cada GPU</div>
-    <div><b>3. Como escala?</b>as leis de Amdahl e de Gustafson, medidas nos SMs</div>
+    <div><b>3. Como escala?</b>a lei de Amdahl, medida nos SMs, e o que muda com N</div>
     <div><b>4. Quanto custa?</b>fótons, que decidem o ruído; memória, que decide os passes</div>
   </div>
   <p class="source">o relatório do EP2, p. 4 · runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10</p>
@@ -118,10 +118,10 @@
 </section>
 <!-- ================================ 20_estrela -->
 <section class="divider" data-part="2">
-  <p class="promise">O modelo do enunciado pelo método de Monte Carlo, quantos fótons uma imagem precisa, e a física conferida.</p>
+  <p class="promise">O modelo do enunciado pelo método de Monte Carlo, e quantos fótons uma imagem precisa.</p>
   <aside class="notes">
 <div class="cues"><p>Parte 2 de 6</p></div>
-<div class="script"><p>Parte 2: a estrela. O modelo do enunciado pelo método de Monte Carlo, quantos fótons uma imagem precisa, e a física conferida.</p></div>
+<div class="script"><p>Parte 2: a estrela. O modelo do enunciado pelo método de Monte Carlo, e quantos fótons uma imagem precisa.</p></div>
 </aside>
 </section>
 
@@ -476,22 +476,6 @@ return xi_branch &lt; scene-&gt;linear_branch_probability ? real_sqrt(xi_mu) : r
 <div class="actions"><p>Clique: a fórmula de N. Clique: os números. Clique: a escada. Clique: a conclusão.</p></div>
 </aside>
 </section>
-
-<section data-chapter="o modelo e o Monte Carlo">
-  <h2>A física conferida: o EP4 contra o EP2</h2>
-  <div class="figure"><img src="figures/ep2_comparison.png" width="1180" alt="EP4 e EP2: as duas imagens, os resíduos e o histograma"></div>
-  <ul>
-    <li>a mesma estrela <strong>sem manchas</strong>, números independentes (EP2: <code>rand()</code>; EP4: Philox), os quadros somados</li>
-    <li>por pixel, \((a - b)^2/(a + b)\) vale 1 em média: \(\chi^2/\text{gl} = 1{,}0033\) em 10 350 pixels (+0,24σ)</li>
-  </ul>
-  <p class="punch fragment">O EP4 reproduz o EP2: a superfície, o limbo, a direção, os observadores e o pixel. As manchas conferem pela fração bloqueada.</p>
-  <p class="source">registro de 22/11: runs/checks/2026-11-22_11-29-37-ep2-cpu64 (código 72b86b63cbf7); a comparação saiu do código nesse dia</p>
-  <aside class="notes">
-<div class="cues"><p>EP4 × EP2: sem manchas, números independentes</p><p>χ²/gl = 1,0033 em 10 350 pixels (+0,24σ)</p><p>as manchas: pela fração bloqueada</p></div>
-<div class="script"><p>Fechando o capítulo: o EP4 foi escrito do zero; ele reproduz a física do EP2?</p><p>Os dois programas usam geradores diferentes, o rand() no EP2 e o Philox no EP4, então os fótons são outros, e as imagens só podem concordar estatisticamente. Os dois simularam a mesma estrela sem manchas, porque cada um sortearia manchas em lugares diferentes. Sem manchas todos os quadros são iguais, então somei os quadros.</p><p>Para duas contagens de Poisson com a mesma média, (a − b)² sobre (a + b) vale um em média. Somando nos pixels, o qui-quadrado por grau de liberdade deu 1,0033, em 10 350 pixels: 0,24 sigma de um. Os resíduos, no terceiro painel, são ruído; o histograma é a normal.</p><p>Então o EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel. E as manchas, que ficaram de fora desse teste, bloqueiam exatamente a sua área: 0,412228% dos fótons, contra 0,412227% previstos.</p></div>
-<div class="actions"><p>Se perguntarem se dá para repetir: a comparação saiu do código no mesmo dia; desde então a referência é o EP4 sequencial, e o número é o registro dessa última execução.</p><p>Clique: a conclusão.</p></div>
-</aside>
-</section>
 <!-- ================================ 30_sequencial -->
 <section class="divider" data-part="3">
   <p class="promise">O fóton como uma função pura, o Philox, e um fluxo de números por pedaço.</p>
@@ -709,10 +693,10 @@ typedef double real;
 </section>
 <!-- ================================ 40_cuda -->
 <section class="divider" data-part="4">
-  <p class="promise">O kernel, os fluxos do Philox medidos, o lançamento e a ocupação, e a validação.</p>
+  <p class="promise">O kernel, o lançamento e a ocupação, e a validação.</p>
   <aside class="notes">
 <div class="cues"><p>Parte 4 de 6</p></div>
-<div class="script"><p>Parte 4: o código em CUDA. O kernel, os fluxos do Philox medidos, o lançamento e a ocupação, e a validação.</p></div>
+<div class="script"><p>Parte 4: o código em CUDA. O kernel, o lançamento e a ocupação, e a validação.</p></div>
 </aside>
 </section>
 
@@ -818,21 +802,6 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
 <div class="cues"><p>contador de 128 bits: pedaço em cima, sorteio embaixo</p><p>chave fixa: contadores diferentes → saídas diferentes</p><p>cada pedaço tem 2⁶⁶ números; usa no máximo 5 138</p><p>medido: ninguém sai da sua subsequência; vizinhos sem correlação (< 5·10⁻⁵)</p></div>
 <div class="script"><p>Uma pergunta que sempre aparece: dois pedaços podem acabar usando os mesmos números?</p><p>O Philox é uma função: recebe um contador de 128 bits e a chave, que é a semente. O curand_init põe o pedaço c nos 64 bits de cima do contador; os sorteios dentro do pedaço contam nos 64 de baixo. Com a chave fixa, contadores diferentes dão saídas diferentes. Para invadir o vizinho, um pedaço teria de sortear 2 elevado a 66 números; ele sorteia no máximo 5 138.</p><p>E medi: em 102 mil pedaços de fótons reais, no começo, perto de 2 elevado a 32 e no fim da imagem de 2048, nenhum saiu da sua subsequência, e nenhum bloco de 128 bits se repetiu.</p></div>
 <div class="actions"><p>Clique: por construção. Clique: medido.</p><p>Se perguntarem por números de 32 bits repetidos: repetem, como em qualquer fonte perfeita, porque só existem 2³² valores (o efeito do aniversário: 521 517 repetições, a fonte perfeita dá 521 568 ± 722). Os blocos e os fluxos nunca repetem.</p></div>
-</aside>
-</section>
-
-<section data-chapter="CUDA">
-  <h2>O Philox medido: pedaços independentes, na ordem da GPU</h2>
-  <div class="figure"><img src="figures/philox_streams.png" width="1100" alt="A correlação entre pedaços a distâncias de 1 a 4096, dentro de ±2σ, e os fótons por pedaço contra a binomial"></div>
-  <ul>
-    <li>24 distâncias, de 1 a 4096 pedaços: <strong>todas dentro de ±2σ</strong> do acaso; os fótons por pedaço seguem a binomial (\(\chi^2/\text{gl} = 0{,}94\))</li>
-    <li class="fragment">na ordem de um warp, 32 pedaços lado a lado, 3,4·10⁸ números: equidistribuição, pares, triplas, máximos, atrasos de 1 a 1024: <strong>nenhum teste falha</strong></li>
-  </ul>
-  <p class="source">pesquisa: EP4/research/philox_streams.py → research/results/philox_streams/ · Salmon et al., SC11: BigCrush</p>
-  <aside class="notes">
-<div class="cues"><p>24 distâncias de 1 a 4096: todas dentro de ±2σ</p><p>fótons por pedaço: a binomial de fótons independentes</p><p>na ordem de um warp: nenhum teste falha</p></div>
-<div class="script"><p>Uma análise feita para este trabalho. À esquerda, a correlação entre o número i de um pedaço e o número i de outro pedaço a uma distância d, para 24 distâncias de 1 a 4096 pedaços, em 65 mil pedaços. A faixa cinza é o que o puro acaso dá, mais ou menos dois sigmas. Todos os 24 pontos estão dentro.</p><p>À direita, os fótons registrados em cada pedaço, nos 100 mil primeiros pedaços do motor, contra a distribuição binomial de fótons independentes. A curva passa em cima das barras.</p><p>E na ordem em que um warp consome os números, 32 pedaços lado a lado, 340 milhões de números passam numa bateria de testes clássicos. Nenhum falha.</p><p>E a qualidade do Philox em si, número a número, é a dos autores: ele passa na BigCrush, a bateria mais exigente do TestU01.</p></div>
-<div class="actions"><p>Clique: a ordem da GPU.</p></div>
 </aside>
 </section>
 
@@ -1136,24 +1105,25 @@ if (!is_allowed(sm_id(), sm_work)) return;
     </tbody>
   </table>
   <p class="question fragment">antes da última linha: quanto deve dar a execução inteira?</p>
-  <p class="concept fragment"><strong>A parte serial de uma imagem de alta resolução é a própria imagem.</strong></p>
+  <p class="fragment" style="margin-top: 0.6em; font-size: 0.85em">\(N = 4\times10^{9}\) é pequeno de propósito: em 1 SM, cada execução leva 4 min. Numa imagem de verdade, 1024² com SNR 10 (\(N = 3{,}9\times10^{12}\), FP32), os fótons levam 770 s e o resto, 11 s: <strong>1,5%</strong>; a 2048², <strong>0,35%</strong>.</p>
+  <p class="concept fragment"><strong>A parte serial, salvar a imagem, é fixa: com \(N\) pequeno ela pesa; numa imagem de verdade, ela some.</strong></p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64: phases, speedup_photon_phase, speedup_whole_run)</p>
   <aside class="notes">
-<div class="cues"><p>fótons: 216,9 s → 6,0 s (36,3×)</p><p>o resto não encolhe (salvar 5 GB)</p><p>pergunta: e a execução inteira?</p><p>19,3×</p></div>
-<div class="script"><p>Os resultados de Amdahl. Em FP64, com 4 bilhões de fótons e a imagem de 5 GB: os fótons levam 216,9 segundos num SM e 6,0 em 36. 36,3 vezes.</p><p>Mas preparar, copiar de volta e salvar 5 GB no disco não encolhem com os SMs.</p><p>Então, quanto deve dar a execução inteira?</p></div>
-<div class="actions"><p>Clique: o resto. Clique: a pergunta; esperar. Clique: 19,3×. Clique: a frase.</p></div>
+<div class="cues"><p>fótons: 216,9 s → 6,0 s (36,3×)</p><p>o resto não encolhe (salvar 5 GB)</p><p>pergunta: e a execução inteira?</p><p>19,3×</p><p>N = 4·10⁹: pequeno de propósito (1 SM: 4 min)</p><p>imagem de verdade: 1024² → 1,5%; 2048² → 0,35%</p></div>
+<div class="script"><p>Os resultados de Amdahl. Em FP64, com 4 bilhões de fótons e a imagem de 5 GB: os fótons levam 216,9 segundos num SM e 6,0 em 36. 36,3 vezes.</p><p>Mas preparar, copiar de volta e salvar 5 GB no disco não encolhem com os SMs.</p><p>Então, quanto deve dar a execução inteira?</p><p>Dezenove vezes. Mas atenção: 4 bilhões de fótons é pouco para a GPU, de propósito: num SM cada execução leva quatro minutos, e a medida repete cada ponto três vezes. Numa imagem de verdade, a 1024 com SNR 10, são 3,9 trilhões de fótons: 770 segundos de fótons e 11 do resto, 1,5%. A 2048, 0,35%.</p><p>A parte serial, salvar a imagem, é fixa: com N pequeno ela pesa; numa imagem de verdade, ela some.</p></div>
+<div class="actions"><p>Clique: o resto. Clique: a pergunta; esperar. Clique: 19,3×. Clique: N pequeno de propósito. Clique: a frase.</p></div>
 </aside>
 </section>
 
 <section data-chapter="as análises">
   <h2>O teste de Amdahl</h2>
-  <div class="figure"><img src="figures/amdahl_laptop.png" style="max-height: 500px" alt="A escala forte no laptop em FP64: os fótons e a execução inteira, com a curva de Amdahl"></div>
-  <p class="caption">em verde, os fótons em ciclos: o <em>clock</em> sai da conta · pontilhado: Amdahl com \(p = 0{,}974\), teto 38×</p>
+  <div class="figure"><img src="figures/amdahl_laptop.png" style="max-height: 480px" alt="A escala forte no laptop em FP64, com a curva de Amdahl, e o clock durante os fótons"></div>
+  <p class="caption">verde: os fótons em ciclos, sem o <em>clock</em> · pontilhado: Amdahl, teto 38× · à direita, o <em>clock</em>: em segundos = em ciclos × \(f(n)/f(1)\)</p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64); o gráfico: tcd/make_figures.py</p>
   <aside class="notes">
-<div class="cues"><p>azul: fótons, quase ideal · laranja: execução inteira → teto 38×</p><p>verde: em ciclos, sem o clock</p><p>pontilhado: Amdahl, p = 0,974</p><p>FP64 ~2880 MHz; FP32 em 36 SMs: 2730 (potência)</p></div>
-<div class="script"><p>Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.</p><p>Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul, porque em FP64 o clock fica em uns 2880 MHz.</p></div>
-<div class="actions"><p>Se perguntarem do FP32: com todos os SMs o clock cai para 2730 MHz, pelo limite de potência: 35,3 vezes em segundos, 36,3 em ciclos.</p></div>
+<div class="cues"><p>azul: fótons, quase ideal · laranja: execução inteira → teto 38×</p><p>verde: em ciclos, sem o clock</p><p>pontilhado: Amdahl, p = 0,974</p><p>à direita: o clock durante os fótons</p><p>FP64 ~2,88 GHz: segundos = ciclos · FP32 em 36 SMs: 2,73 GHz → 35,3× em vez de 36,3×</p></div>
+<div class="script"><p>Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.</p><p>Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.</p><p>À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem. Em FP32, com os 36 SMs, ele cai para 2,73, pelo limite de potência: 36,3 vezes em ciclos viram 35,3 em segundos.</p></div>
+<div class="actions"><p>Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.</p></div>
 </aside>
 </section>
 
@@ -1168,38 +1138,29 @@ if (!is_allowed(sm_id(), sm_work)) return;
         <li class="fragment"><strong>execução inteira</strong> (laranja): o tempo todo; \(p\) sobe de 0,921 a 0,980 no laptop (linha cheia), de 0,911 a 0,986 na A30 (tracejada)</li>
         <li class="fragment">a parte serial (salvar a imagem) é fixa; a paralela cresce com \(N\)</li>
       </ul>
-      <p class="punch fragment">Gustafson: com mais trabalho por execução, a parte serial pesa menos.</p>
+      <p class="punch fragment">Com mais trabalho por execução, a parte serial pesa menos.</p>
     </div>
   </div>
   <p class="source">main.py measure → parts/scaling.json (problem-size-fp32, só medidas); o gráfico: tcd/make_figures.py</p>
   <aside class="notes">
-<div class="cues"><p>cada ponto: 1 SM e todos, mesmo N → S → p</p><p>p dos fótons: ~0,999, sempre</p><p>p da execução inteira: 0,921 → 0,980 (2·10¹⁰ → 10¹¹); A30 0,911 → 0,986</p><p>cheia: laptop · tracejada: A30</p><p>serial fixa, paralela cresce: Gustafson</p></div>
-<div class="script"><p>Quanto maior N, mais perto do ideal. Cada ponto são duas execuções com o mesmo N, uma em um SM e outra em todos; da razão entre os tempos sai o p de Amdahl.</p><p>Em azul, o p só do laço dos fótons: 0,999, em qualquer N. Em laranja, o da execução inteira, que inclui salvar a imagem: sobe de 0,921 para 0,980 no laptop, a linha cheia; na A30, a tracejada, de 0,911 para 0,986.</p><p>A parte serial, salvar a imagem, é sempre a mesma; a paralela cresce com N. É a lição de Gustafson: com mais trabalho por execução, a parte serial pesa menos.</p></div>
+<div class="cues"><p>cada ponto: 1 SM e todos, mesmo N → S → p</p><p>p dos fótons: ~0,999, sempre</p><p>p da execução inteira: 0,921 → 0,980 (2·10¹⁰ → 10¹¹); A30 0,911 → 0,986</p><p>cheia: laptop · tracejada: A30</p><p>serial fixa, paralela cresce com N</p></div>
+<div class="script"><p>Quanto maior N, mais perto do ideal. Cada ponto são duas execuções com o mesmo N, uma em um SM e outra em todos; da razão entre os tempos sai o p de Amdahl.</p><p>Em azul, o p só do laço dos fótons: 0,999, em qualquer N. Em laranja, o da execução inteira, que inclui salvar a imagem: sobe de 0,921 para 0,980 no laptop, a linha cheia; na A30, a tracejada, de 0,911 para 0,986.</p><p>A parte serial, salvar a imagem, é sempre a mesma; a paralela cresce com N. Com mais trabalho por execução, a parte serial pesa menos.</p></div>
 <div class="actions"><p>Apontar a linha azul, depois a laranja. Um clique por item.</p><p>Se perguntarem por quê: T(1) = S + N/v₁, com S fixo; então p(N) = 1/(1 + S·v₁/N) → 1. Na estrela S ≈ 5,4 s (salvar a imagem), v₁ ≈ 3,1·10⁸/s: prevê 0,922 e 0,983; medido 0,921 e 0,980.</p></div>
 </aside>
 </section>
 
 <section data-chapter="as análises">
   <h2>A A30: Amdahl em 56 SMs</h2>
-  <div class="columns top">
-    <div class="half figure">
-      <img src="figures/amdahl_a30.png" style="max-height: 440px" alt="A30: a escala forte em FP64, medida até 56 SMs">
-    </div>
-    <div class="half">
-      <ul>
-        <li>fótons, 56 SMs contra 1: <strong>48,7×</strong> (\(p = 0{,}9969\)); em ciclos, 55,7×</li>
-        <li class="fragment"><em>clock</em> durante os fótons: 1 440 MHz num SM, 1 255 MHz em todos</li>
-        <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); teto \(1/s \approx 4\)</li>
-        <li class="fragment">em 56 SMs: fótons <strong>0,6 s</strong>, salvar 5 GB <strong>13 s</strong>: o disco do IAG é compartilhado, e salvar levou de 6 a 35 s conforme a hora (laptop: 4,3 a 4,9 s)</li>
-        <li class="fragment">o N foi medido para o laptop; na A30 ele é pequeno demais: Gustafson pede N maior (fraca: eficiência 1,0)</li>
-      </ul>
-    </div>
-  </div>
+  <div class="figure"><img src="figures/amdahl_a30.png" style="max-height: 400px" alt="A30: a escala forte em FP64 até 56 SMs, e o clock durante os fótons"></div>
+  <ul style="font-size: 0.85em; margin-top: 0.3em">
+    <li class="fragment">fótons: <strong>48,7×</strong> em segundos, <strong>55,7×</strong> em ciclos; o <em>clock</em> cai de 1,44 para 1,26 GHz, e 55,7 × 1,255/1,436 = 48,7: <strong>a diferença é toda do <em>clock</em></strong></li>
+    <li class="fragment">execução inteira: só <strong>2,9×</strong> (\(p = 0{,}77\)); em 56 SMs, fótons 0,6 s, salvar 5 GB 13 s no disco compartilhado do IAG: com esse \(N\), pequeno para a A30, a medida é do disco, não da GPU</li>
+  </ul>
   <p class="source">main.py measure, na A30 → parts/scaling.json; o disco: research/a30_save_noise.py; o gráfico: tcd/make_figures.py</p>
   <aside class="notes">
-<div class="cues"><p>fótons: 48,7× em 56 SMs; em ciclos 55,7×</p><p>clock: 1 440 → 1 255 MHz</p><p>execução inteira: 2,9×, teto ≈ 4</p><p>0,6 s de fótons contra 13 s de disco (compartilhado: 6 a 35 s)</p><p>cura: N maior (Gustafson)</p></div>
-<div class="script"><p>Na A30, os fótons escalam muito bem: 48,7 vezes em 56 SMs, e 55,7 contando ciclos.</p><p>Mas a execução inteira só fica 2,9 vezes mais rápida. Em 56 SMs, os fótons levam 0,6 segundo, e salvar a imagem no disco do IAG, 13. Esse disco é compartilhado: salvar os mesmos 5 GB levou de 6 a 35 segundos, conforme o que os outros usuários faziam. É Amdahl ao vivo: a parte serial manda.</p><p>E a cura não é mais SMs, é mais trabalho por execução: o N desta medida foi escolhido para o laptop. Na escala fraca, a eficiência fica em 1. Isso é Gustafson.</p></div>
-<div class="actions"><p>Um clique por item.</p></div>
+<div class="cues"><p>fótons: 48,7× em 56 SMs; em ciclos 55,7×</p><p>à direita: clock 1,44 → 1,26 GHz; 55,7 × 1,255/1,436 = 48,7</p><p>execução inteira: 2,9×, teto ≈ 4</p><p>0,6 s de fótons contra 13 s de disco (compartilhado: 6 a 35 s)</p><p>cura: N maior</p></div>
+<div class="script"><p>Na A30, os fótons escalam muito bem: 48,7 vezes em 56 SMs, e 55,7 contando ciclos. À direita, a causa da diferença: o clock durante os fótons cai de 1,44 gigahertz num SM para 1,26 com todos. E 55,7 vezes a razão entre os clocks dá exatamente os 48,7: a diferença entre ciclos e segundos é toda do clock.</p><p>Mas a execução inteira só fica 2,9 vezes mais rápida. Em 56 SMs, os fótons levam 0,6 segundo, e salvar a imagem no disco do IAG, 13. Esse disco é compartilhado: salvar os mesmos 5 GB levou de 6 a 35 segundos, conforme o que os outros usuários faziam. É Amdahl ao vivo: a parte serial manda.</p><p>E a cura não é mais SMs, é mais fótons por execução: o N desta medida foi escolhido para o laptop.</p></div>
+<div class="actions"><p>Um clique por item.</p><p>Se perguntarem por que o clock cai na A30: lá a causa não foi medida; no laptop, a queda do FP32 é o limite de potência (research/clock_reasons.py).</p></div>
 </aside>
 </section>
 
@@ -1284,15 +1245,15 @@ if (!is_allowed(sm_id(), sm_work)) return;
 <section>
   <h2>As quatro perguntas, respondidas</h2>
   <div class="cards">
-    <div><b>1. Está certo?</b>FP64: GPU = CPU e laptop = <span class="a30">A30</span>, bit a bit; a física = a do EP2 (χ²/gl 1,0033); as manchas e a SNR, como previstas</div>
+    <div><b>1. Está certo?</b>FP64: GPU = CPU e laptop = <span class="a30">A30</span>, bit a bit; as manchas e a SNR, como previstas</div>
     <div class="fragment"><b>2. Quão rápido?</b>FP32: 1,1·10¹⁰ fótons/s (laptop), 8,6·10⁹ (A30); 2048² em 1 h 43 min, contra ~21 dias numa thread (previsto)</div>
     <div class="fragment"><b>3. Como escala?</b>os fótons, 36,3× em 36 SMs (55,7× em ciclos na A30); a execução inteira, 19,3×: a parte serial é salvar a imagem</div>
     <div class="fragment"><b>4. Quanto custa?</b>\(N \propto \text{SNR}^2 N_\mu N_\phi\, \text{tamanho}^2\); a memória decide os passes, e cada passe traça tudo de novo</div>
   </div>
   <p class="source">os capítulos 1 a 4 do TCD; runs/measure, runs/make, runs/compare, research/</p>
   <aside class="notes">
-<div class="cues"><p>certo: bit a bit; a física do EP2; manchas e SNR previstas</p><p>rápido: 1,1·10¹⁰ fótons/s; 2048² em 1 h 43 min</p><p>escala: fótons 36×; a execução inteira, 19×: a imagem</p><p>custo: SNR², caixas, pixels; a memória decide os passes</p></div>
-<div class="script"><p>As quatro perguntas do começo, respondidas.</p><p>Está certo? Sim: em FP64, a GPU dá a imagem da CPU e o laptop dá a imagem da A30, bit a bit; a física é a do EP2; e as manchas e a relação sinal-ruído saem como previstas.</p><p>Quão rápido? Onze bilhões de fótons por segundo no laptop, em FP32. A imagem de 2048 levou uma hora e quarenta e três minutos; numa thread, levaria uns 21 dias.</p><p>Como escala? Os fótons escalam quase perfeito, 36 vezes em 36 SMs. A execução inteira, 19 vezes, porque a parte serial é salvar a imagem.</p><p>E quanto custa? Os fótons crescem com o quadrado da SNR, com as caixas e com os pixels; e a memória decide quantas vezes os fótons são traçados.</p></div>
+<div class="cues"><p>certo: bit a bit; manchas e SNR previstas</p><p>rápido: 1,1·10¹⁰ fótons/s; 2048² em 1 h 43 min</p><p>escala: fótons 36×; a execução inteira, 19×: a imagem</p><p>custo: SNR², caixas, pixels; a memória decide os passes</p></div>
+<div class="script"><p>As quatro perguntas do começo, respondidas.</p><p>Está certo? Sim: em FP64, a GPU dá a imagem da CPU e o laptop dá a imagem da A30, bit a bit; e as manchas e a relação sinal-ruído saem como previstas.</p><p>Quão rápido? Onze bilhões de fótons por segundo no laptop, em FP32. A imagem de 2048 levou uma hora e quarenta e três minutos; numa thread, levaria uns 21 dias.</p><p>Como escala? Os fótons escalam quase perfeito, 36 vezes em 36 SMs. A execução inteira, 19 vezes, porque a parte serial é salvar a imagem.</p><p>E quanto custa? Os fótons crescem com o quadrado da SNR, com as caixas e com os pixels; e a memória decide quantas vezes os fótons são traçados.</p></div>
 <div class="actions"><p>Um clique por pergunta.</p></div>
 </aside>
 </section>
@@ -1319,7 +1280,7 @@ if (!is_allowed(sm_id(), sm_work)) return;
   </div>
   <aside class="notes">
 <div class="cues"><p>decisões: função pura · um fluxo por pedaço · contagens inteiras</p><p>1 muitos pedaços independentes</p><p>2 primeiro a correção: os mesmos bits</p><p>3 Amdahl decide: ache a parte serial, diga contra o quê</p></div>
-<div class="script"><p>Três decisões tornaram isso possível: o fóton como uma função pura, a mesma na CPU e na GPU; um fluxo de números por pedaço, para que qualquer divisão dê a mesma imagem; e contagens inteiras, para que milhares de threads somem em qualquer ordem.</p><p>E se ficarem três coisas:</p><p>Um: a GPU vence quando o trabalho são muitos pedaços independentes.</p><p>Dois: primeiro a correção. Antes de medir velocidade, os mesmos bits na CPU e na GPU.</p><p>Três: Amdahl decide. Achem a parte serial, que aqui é a própria imagem, meçam a execução inteira, e digam sempre contra o quê cada aceleração foi medida.</p></div>
+<div class="script"><p>Três decisões tornaram isso possível: o fóton como uma função pura, a mesma na CPU e na GPU; um fluxo de números por pedaço, para que qualquer divisão dê a mesma imagem; e contagens inteiras, para que milhares de threads somem em qualquer ordem.</p><p>E se ficarem três coisas:</p><p>Um: a GPU vence quando o trabalho são muitos pedaços independentes.</p><p>Dois: primeiro a correção. Antes de medir velocidade, os mesmos bits na CPU e na GPU.</p><p>Três: Amdahl decide. Achem a parte serial, que aqui é salvar a imagem, meçam a execução inteira, e digam sempre contra o quê cada aceleração foi medida.</p></div>
 <div class="actions"><p>Um clique por lição, devagar.</p></div>
 </aside>
 </section>
@@ -1328,14 +1289,14 @@ if (!is_allowed(sm_id(), sm_work)) return;
   <h2>Os limites</h2>
   <ul>
     <li><strong>a resolução é a das caixas</strong>: ~11 px de borrão no equador, 105 no polo, a 1024²; nitidez de pixel pediria outro algoritmo</li>
-    <li class="fragment"><strong>a parte serial é a imagem</strong>: salvar 5 GB, 4 a 5 s no laptop, 6 a 35 s no disco compartilhado da <span class="a30">A30</span></li>
+    <li class="fragment"><strong>a parte serial é a imagem</strong>: salvar 5 GB, 4 a 5 s no laptop, 6 a 35 s no disco compartilhado da <span class="a30">A30</span>; numa imagem de verdade, 1,5% da execução (1024²) e 0,35% (2048²)</li>
     <li class="fragment"><strong>a A30</strong>: o \(N\) foi escolhido para o laptop, e a imagem de 2048² não terminou lá: o tempo dela é uma previsão</li>
     <li class="fragment"><strong>FP32</strong>: as imagens de duas máquinas são estatisticamente iguais, não idênticas</li>
     <li class="fragment">não feito: uma bateria externa (TestU01, PractRand) sobre os nossos fluxos</li>
   </ul>
   <aside class="notes">
 <div class="cues"><p>a resolução é a das caixas, não a dos pixels</p><p>a parte serial é a imagem; o disco da A30</p><p>A30: N do laptop; 2048² previsto</p><p>FP32: estatisticamente igual, não idêntico</p></div>
-<div class="script"><p>Os limites, honestamente. A resolução é a das caixas de observador, não a dos pixels: uns 11 pixels de borrão no equador. Uma imagem nítida ao nível do pixel pediria outro algoritmo.</p><p>A parte serial é a imagem: salvar 5 gigabytes leva uns 4 segundos no laptop, e de 6 a 35 no disco compartilhado do IAG.</p><p>As medidas da A30 usaram o N escolhido para o laptop, e a imagem de 2048 não terminou lá: o tempo dela é uma previsão.</p><p>Em FP32, as imagens de duas máquinas são estatisticamente iguais, não idênticas.</p><p>E não passei uma bateria externa de testes, como a TestU01, nos nossos fluxos: os autores do Philox fizeram isso com o gerador; eu medi os fluxos.</p></div>
+<div class="script"><p>Os limites, honestamente. A resolução é a das caixas de observador, não a dos pixels: uns 11 pixels de borrão no equador. Uma imagem nítida ao nível do pixel pediria outro algoritmo.</p><p>A parte serial é a imagem: salvar 5 gigabytes leva uns 4 segundos no laptop, e de 6 a 35 no disco compartilhado do IAG. Ela é fixa: numa imagem de verdade, é 1,5% do tempo a 1024, e 0,35% a 2048.</p><p>As medidas da A30 usaram o N escolhido para o laptop, e a imagem de 2048 não terminou lá: o tempo dela é uma previsão.</p><p>Em FP32, as imagens de duas máquinas são estatisticamente iguais, não idênticas.</p><p>E não passei uma bateria externa de testes, como a TestU01, nos nossos fluxos: os autores do Philox fizeram isso com o gerador; eu medi os fluxos.</p></div>
 <div class="actions"><p>Um clique por item.</p></div>
 </aside>
 </section>
@@ -1351,13 +1312,14 @@ python main.py measure                   <span class="dim"># ~1,5 h: validação
 python main.py compare A B               <span class="dim"># duas máquinas lado a lado (o laptop e a A30)</span>
 python research/philox_streams.py        <span class="dim"># cada investigação: um script e o seu resultado</span>
   </code></pre>
-  <ul class="note">
+  <ul>
     <li>cada execução guarda as opções, a máquina, o compilador e o hash do código do motor</li>
     <li>o TCD explica cada número, e diz de qual comando ele sai</li>
   </ul>
+  <p class="concept">Quem quiser refazer qualquer resultado roda o mesmo comando.</p>
   <aside class="notes">
 <div class="cues"><p>test · make · measure · compare · research</p><p>cada execução guarda o código que a fez</p><p>o TCD explica cada número</p></div>
-<div class="script"><p>Cada número desta apresentação sai de um comando: test, make, measure e compare, e um script de pesquisa para cada investigação. Cada execução guarda as opções, a máquina e o hash do código que a fez.</p><p>E o TCD explica cada um desses números, e diz de qual comando ele sai.</p></div>
+<div class="script"><p>Cada número desta apresentação sai de um comando: test, make, measure e compare, e um script de pesquisa para cada investigação. Cada execução guarda as opções, a máquina e o hash do código que a fez.</p><p>E o TCD explica cada um desses números, e diz de qual comando ele sai. Quem quiser refazer qualquer resultado roda o mesmo comando.</p></div>
 </aside>
 </section>
 
@@ -1516,7 +1478,7 @@ __device__ void count_photon_atomic(
   <p class="source">main.py measure → parts/scaling.json (phases); o gráfico: tcd/make_figures.py</p>
   <aside class="notes">
 <div class="cues"><p>1 SM: fótons 97% · 36 SMs: fótons 52%</p><p>salvar 5 GB: 4,3 a 4,9 s em qualquer caso</p><p>a parte serial é a própria imagem</p></div>
-<div class="script"><p>A mesma coisa, em figura. Num SM, os fótons são 97% do tempo. Em 36, só 52%. Salvar 5 GB leva de 4,3 a 4,9 segundos, com um SM ou com 36.</p><p>Calcular é barato; mover dados não é. Numa imagem de alta resolução, a parte serial é a própria imagem.</p></div>
+<div class="script"><p>A mesma coisa, em figura. Num SM, os fótons são 97% do tempo. Em 36, só 52%. Salvar 5 GB leva de 4,3 a 4,9 segundos, com um SM ou com 36.</p><p>Calcular é barato; mover dados não é. Com N pequeno, a parte serial é salvar a imagem; numa imagem de verdade, ela é 1,5% do tempo.</p></div>
 </aside>
 </section>
 
@@ -1536,6 +1498,37 @@ __device__ void count_photon_atomic(
 <div class="actions"><p>Um clique por item.</p></div>
 </aside>
 </section>
+
+<section>
+  <h2>A física conferida: o EP4 contra o EP2</h2>
+  <div class="figure"><img src="figures/ep2_comparison.png" width="1180" alt="EP4 e EP2: as duas imagens, os resíduos e o histograma"></div>
+  <ul>
+    <li>a mesma estrela <strong>sem manchas</strong>, números independentes (EP2: <code>rand()</code>; EP4: Philox), os quadros somados</li>
+    <li>por pixel, \((a - b)^2/(a + b)\) vale 1 em média: \(\chi^2/\text{gl} = 1{,}0033\) em 10 350 pixels (+0,24σ)</li>
+  </ul>
+  <p class="punch fragment">O EP4 reproduz o EP2: a superfície, o limbo, a direção, os observadores e o pixel. As manchas conferem pela fração bloqueada.</p>
+  <p class="source">research/ep2_comparison.py (refeita em 30/11 com o código atual: o mesmo χ²) · a primeira, de 22/11: runs/checks/2026-11-22_11-29-37-ep2-cpu64</p>
+  <aside class="notes">
+<div class="cues"><p>EP4 × EP2: sem manchas, números independentes</p><p>χ²/gl = 1,0033 em 10 350 pixels (+0,24σ)</p><p>as manchas: pela fração bloqueada</p></div>
+<div class="script"><p>Para uma pergunta: o EP4 foi escrito do zero; ele reproduz a física do EP2?</p><p>Os dois programas usam geradores diferentes, o rand() no EP2 e o Philox no EP4, então os fótons são outros, e as imagens só podem concordar estatisticamente. Os dois simularam a mesma estrela sem manchas, porque cada um sortearia manchas em lugares diferentes. Sem manchas todos os quadros são iguais, então somei os quadros.</p><p>Para duas contagens de Poisson com a mesma média, (a − b)² sobre (a + b) vale um em média. Somando nos pixels, o qui-quadrado por grau de liberdade deu 1,0033, em 10 350 pixels: 0,24 sigma de um. Os resíduos, no terceiro painel, são ruído; o histograma é a normal.</p><p>Então o EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel. E as manchas, que ficaram de fora desse teste, bloqueiam exatamente a sua área: 0,412228% dos fótons, contra 0,412227% previstos.</p></div>
+<div class="actions"><p>Se perguntarem se dá para repetir: sim, research/ep2_comparison.py refaz a comparação com o código atual, e dá o mesmo 1,0033.</p><p>Clique: a conclusão.</p></div>
+</aside>
+</section>
+
+<section>
+  <h2>O Philox medido: pedaços independentes, na ordem da GPU</h2>
+  <div class="figure"><img src="figures/philox_streams.png" width="1100" alt="A correlação entre pedaços a distâncias de 1 a 4096, dentro de ±2σ, e os fótons por pedaço contra a binomial"></div>
+  <ul>
+    <li>24 distâncias, de 1 a 4096 pedaços: <strong>todas dentro de ±2σ</strong> do acaso; os fótons por pedaço seguem a binomial (\(\chi^2/\text{gl} = 0{,}94\))</li>
+    <li class="fragment">na ordem de um warp, 32 pedaços lado a lado, 3,4·10⁸ números: equidistribuição, pares, triplas, máximos, atrasos de 1 a 1024: <strong>nenhum teste falha</strong></li>
+  </ul>
+  <p class="source">pesquisa: EP4/research/philox_streams.py → research/results/philox_streams/ · Salmon et al., SC11: BigCrush</p>
+  <aside class="notes">
+<div class="cues"><p>24 distâncias de 1 a 4096: todas dentro de ±2σ</p><p>fótons por pedaço: a binomial de fótons independentes</p><p>na ordem de um warp: nenhum teste falha</p></div>
+<div class="script"><p>Para uma pergunta: uma análise feita para este trabalho. À esquerda, a correlação entre o número i de um pedaço e o número i de outro pedaço a uma distância d, para 24 distâncias de 1 a 4096 pedaços, em 65 mil pedaços. A faixa cinza é o que o puro acaso dá, mais ou menos dois sigmas. Todos os 24 pontos estão dentro.</p><p>À direita, os fótons registrados em cada pedaço, nos 100 mil primeiros pedaços do motor, contra a distribuição binomial de fótons independentes. A curva passa em cima das barras.</p><p>E na ordem em que um warp consome os números, 32 pedaços lado a lado, 340 milhões de números passam numa bateria de testes clássicos. Nenhum falha.</p><p>E a qualidade do Philox em si, número a número, é a dos autores: ele passa na BigCrush, a bateria mais exigente do TestU01.</p></div>
+<div class="actions"><p>Clique: a ordem da GPU.</p></div>
+</aside>
+</section>
 </div>
 </div>
 
@@ -1544,7 +1537,7 @@ __device__ void count_photon_atomic(
 <script src="lib/reveal/plugin/highlight/highlight.js"></script>
 <script src="lib/reveal/plugin/math/math.js"></script>
 <script src="deck.js?v=1796052932"></script>
-<script src="remote.js?v=1796059899"></script>
+<script src="remote.js?v=1796068852"></script>
 <script>
   // ?espelho: the tablet's read-only miniature of the deck; it follows the tablet, not the keyboard
   const MIRROR = new URLSearchParams(location.search).has('espelho');

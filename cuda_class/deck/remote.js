@@ -77,5 +77,7 @@ function followThePhone() {
   if (!servedByPresenter() || document.documentElement.classList.contains('mirror')) return;
   ['slidechanged', 'fragmentshown', 'fragmenthidden', 'paused', 'resumed'].forEach((event) => Reveal.on(event, publishState));
   publishState();
+  // the math is drawn just after reveal is ready: send the titles again once it is
+  setTimeout(publishState, 1500);
   setInterval(runWaitingCommands, COMMAND_POLL_MS);
 }

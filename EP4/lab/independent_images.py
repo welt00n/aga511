@@ -39,7 +39,15 @@ def relative_noise_per_lit_pixel(image):
     return float(1 / np.sqrt(lit.mean())) if lit.size else float("nan")
 
 
+RESIDUAL = r"$(a - b)\,/\sqrt{a + b}$"
+
+
+def decimal_comma(value, digits):
+    return f"{value:.{digits}f}".replace(".", ",")
+
+
 def plot_independent_comparison(a, b, chi2, labels, title, path):
+    # the figure's text is in Portuguese, as the talk and the TCD that show it
     a_observer_0 = a[0].astype(np.float64)
     b_observer_0 = b[0].astype(np.float64)
     total = a_observer_0 + b_observer_0
@@ -49,16 +57,19 @@ def plot_independent_comparison(a, b, chi2, labels, title, path):
     fig, axes = plt.subplots(1, 4, figsize=(18, 4.5))
     for ax, picture, label in zip(axes[:2], (a_observer_0, b_observer_0), labels):
         shown = ax.imshow(picture, origin="lower", cmap="hot", vmin=0, vmax=brightest)
-        ax.set_title(f"{label}\n(observer 0, all frames summed)")
-        fig.colorbar(shown, ax=ax, label="photons per pixel")
+        ax.set_title(f"{label}\n(observador 0, todos os quadros somados)")
+        fig.colorbar(shown, ax=ax, label="fótons por pixel")
     shown = axes[2].imshow(residual, origin="lower", cmap="RdBu_r", vmin=-4, vmax=4)
-    axes[2].set_title("(a - b) / sqrt(a + b)")
-    fig.colorbar(shown, ax=axes[2], label="sigma")
+    axes[2].set_title(f"o resíduo de cada pixel\n{RESIDUAL}")
+    fig.colorbar(shown, ax=axes[2], label=r"$\sigma$")
     x = np.linspace(-5, 5, 400)
-    axes[3].hist(chi2["residuals"], bins=100, range=(-5, 5), density=True, alpha=0.7, label="pixels")
-    axes[3].plot(x, np.exp(-x ** 2 / 2) / np.sqrt(2 * np.pi), "k--", label="standard normal")
-    axes[3].set_title(f"residuals: chi2/dof = {chi2['chi2_per_dof']:.4f} ({chi2['dof']} pixels)")
-    axes[3].set_xlabel("(a - b) / sqrt(a + b)")
+    axes[3].hist(chi2["residuals"], bins=100, range=(-5, 5), density=True, alpha=0.7, label="medido")
+    axes[3].plot(x, np.exp(-x ** 2 / 2) / np.sqrt(2 * np.pi), "k--", label="normal padrão")
+    dof = f"{chi2['dof']:,}".replace(",", " ")
+    axes[3].set_title(f"os resíduos: $\\chi^2/\\mathrm{{gl}}$ = {decimal_comma(chi2['chi2_per_dof'], 4)}\n"
+                      f"({dof} graus de liberdade)")
+    axes[3].set_xlabel(RESIDUAL)
+    axes[3].yaxis.set_major_formatter(plt.FuncFormatter(lambda value, _: f"{value:g}".replace(".", ",")))
     axes[3].legend()
     fig.suptitle(title)
     fig.tight_layout()

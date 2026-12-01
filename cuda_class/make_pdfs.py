@@ -18,10 +18,10 @@ ROOT = os.path.dirname(HERE)
 OUT = os.path.join(HERE, "pdf")
 EDGE = "/mnt/c/Program Files (x86)/Microsoft/Edge/Application/msedge.exe"
 SERVER = "http://localhost:8792"
-FRAMES = {
-    "observers_around": "EP4/runs/make/2026-11-22_20-07-02-1024-f300-gpu32-snr10/observers_around_frame_0.png",
-    "observers_grid": "EP4/runs/make/2026-11-22_20-07-02-1024-f300-gpu32-snr10/observers_grid_frame_0.png",
-    "snr_ladder": "EP4/runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13/snr_ladder_frame_0.png",
+FRAMES = {  # the first frame of each video, from the runs of 2026-11-30 (the same images, labels in Portuguese)
+    "observers_around": "EP4/runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/observers_around_frame_0.png",
+    "observers_grid": "EP4/runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/observers_grid_frame_0.png",
+    "snr_ladder": "EP4/runs/make/2026-11-30_17-34-50-ladder-1024-f300-gpu32-n1e09-n1e13/snr_ladder_frame_0.png",
 }
 BOTTOM = "\n</div>\n</div>\n\n<script"
 PRINTS = [

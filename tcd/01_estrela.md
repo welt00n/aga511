@@ -261,15 +261,3 @@ A escada de imagens de 1024² com $N$ de $10^9$ a $10^{13}$ confere a lei $\text
 | $10^{13}$ | 18,67 | 18,77 | 22,54 | 22,55 |
 
 Medida e previsão concordam em menos de 0,6% (`EP4/runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13`). O custo do método fica claro: para reduzir o ruído à metade são precisos quatro vezes mais fótons, e cada caixa a mais, em latitude ou em quadros, divide os fótons de cada imagem.
-
-## A física conferida: o EP4 contra o EP2
-
-O EP4 foi escrito do zero, então a primeira pergunta é se ele reproduz a física do EP2. Os dois programas usam geradores diferentes (o EP2, `rand()`; o EP4, o Philox), então os fótons são outros, e as imagens só podem concordar estatisticamente.
-
-**O método.** Os dois simulam a mesma estrela sem manchas, porque cada programa sortearia as manchas com os seus próprios números e as estrelas seriam outras. Os observadores são os mesmos, as caixas da grade do EP2. Sem manchas, todos os quadros mostram a mesma estrela, então eles são somados para ter mais fótons por pixel. Para duas contagens de Poisson independentes $a$ e $b$ com a mesma média, $(a - b)^2/(a + b)$ vale em média 1. A soma sobre os pixels, nos pixels com $a + b \ge 20$, onde a aproximação vale, dá o $\chi^2$, e $\chi^2$ por grau de liberdade perto de 1 significa a mesma física.
-
-**O resultado.** $\chi^2/\text{gl} = 1{,}0033$ em 10 350 pixels, a +0,24$\sigma$ de 1, com $10^7$ fótons, imagens de 200², 150 quadros e 4 observadores, o EP4 sequencial em FP64 (`EP4/runs/checks/2026-11-22_11-29-37-ep2-cpu64`, código `72b86b63cbf7`). O EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel (figura 10). As manchas, que ficaram de fora desse teste, são conferidas pela fração de fótons bloqueados (seção 1.5).
-
-![A comparação com o EP2, no gráfico do próprio teste (com rótulos em inglês). Da esquerda para a direita: as imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo $(a - b)/\sqrt{a + b}$ de cada pixel, em unidades de $\sigma$, sem estrutura no disco; e o histograma dos resíduos, sobre a normal padrão. Os picos do histograma vêm de as contagens serem inteiras e pequenas.](figures/ep2_comparison.png){width=100%}
-
-A comparação com o EP2 saiu do código no mesmo dia: desde então, a referência de todo o trabalho é o EP4 sequencial (capítulo 2). O resultado acima é o registro dessa última execução.

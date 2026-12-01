@@ -68,29 +68,35 @@ Imagens nítidas ao nível do pixel pediriam outro algoritmo. Isso ficou de fora
 • o resto não encolhe (salvar 5 GB)
 • pergunta: e a execução inteira?
 • 19,3×
+• N = 4·10⁹: pequeno de propósito (1 SM: 4 min)
+• imagem de verdade: 1024² → 1,5%; 2048² → 0,35%
 Os resultados de Amdahl. Em FP64, com 4 bilhões de fótons e a imagem de 5 GB: os fótons levam 216,9 segundos num SM e 6,0 em 36. 36,3 vezes.
 Mas preparar, copiar de volta e salvar 5 GB no disco não encolhem com os SMs.
 Então, quanto deve dar a execução inteira?
-▶ Clique: o resto. Clique: a pergunta; esperar. Clique: 19,3×. Clique: a frase.
+Dezenove vezes. Mas atenção: 4 bilhões de fótons é pouco para a GPU, de propósito: num SM cada execução leva quatro minutos, e a medida repete cada ponto três vezes. Numa imagem de verdade, a 1024 com SNR 10, são 3,9 trilhões de fótons: 770 segundos de fótons e 11 do resto, 1,5%. A 2048, 0,35%.
+A parte serial, salvar a imagem, é fixa: com N pequeno ela pesa; numa imagem de verdade, ela some.
+▶ Clique: o resto. Clique: a pergunta; esperar. Clique: 19,3×. Clique: N pequeno de propósito. Clique: a frase.
 
 ## O teste de Amdahl
 • azul: fótons, quase ideal · laranja: execução inteira → teto 38×
 • verde: em ciclos, sem o clock
 • pontilhado: Amdahl, p = 0,974
-• FP64 ~2880 MHz; FP32 em 36 SMs: 2730 (potência)
+• à direita: o clock durante os fótons
+• FP64 ~2,88 GHz: segundos = ciclos · FP32 em 36 SMs: 2,73 GHz → 35,3× em vez de 36,3×
 Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.
-Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul, porque em FP64 o clock fica em uns 2880 MHz.
-▶ Se perguntarem do FP32: com todos os SMs o clock cai para 2730 MHz, pelo limite de potência: 35,3 vezes em segundos, 36,3 em ciclos.
+Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.
+À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem. Em FP32, com os 36 SMs, ele cai para 2,73, pelo limite de potência: 36,3 vezes em ciclos viram 35,3 em segundos.
+▶ Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.
 
 ## Quanto maior N
 • cada ponto: 1 SM e todos, mesmo N → S → p
 • p dos fótons: ~0,999, sempre
 • p da execução inteira: 0,921 → 0,980 (2·10¹⁰ → 10¹¹); A30 0,911 → 0,986
 • cheia: laptop · tracejada: A30
-• serial fixa, paralela cresce: Gustafson
+• serial fixa, paralela cresce com N
 Quanto maior N, mais perto do ideal. Cada ponto são duas execuções com o mesmo N, uma em um SM e outra em todos; da razão entre os tempos sai o p de Amdahl.
 Em azul, o p só do laço dos fótons: 0,999, em qualquer N. Em laranja, o da execução inteira, que inclui salvar a imagem: sobe de 0,921 para 0,980 no laptop, a linha cheia; na A30, a tracejada, de 0,911 para 0,986.
-A parte serial, salvar a imagem, é sempre a mesma; a paralela cresce com N. É a lição de Gustafson: com mais trabalho por execução, a parte serial pesa menos.
+A parte serial, salvar a imagem, é sempre a mesma; a paralela cresce com N. Com mais trabalho por execução, a parte serial pesa menos.
 ▶ Apontar a linha azul, depois a laranja. Um clique por item.
 ▶ Se perguntarem por quê: T(1) = S + N/v₁, com S fixo; então p(N) = 1/(1 + S·v₁/N) → 1. Na estrela S ≈ 5,4 s (salvar a imagem), v₁ ≈ 3,1·10⁸/s: prevê 0,922 e 0,983; medido 0,921 e 0,980.
 
@@ -117,14 +123,15 @@ E cada degrau é exatamente o começo do seguinte: são somas parciais. Isso só
 
 ## A A30: Amdahl em 56 SMs
 • fótons: 48,7× em 56 SMs; em ciclos 55,7×
-• clock: 1 440 → 1 255 MHz
+• à direita: clock 1,44 → 1,26 GHz; 55,7 × 1,255/1,436 = 48,7
 • execução inteira: 2,9×, teto ≈ 4
 • 0,6 s de fótons contra 13 s de disco (compartilhado: 6 a 35 s)
-• cura: N maior (Gustafson)
-Na A30, os fótons escalam muito bem: 48,7 vezes em 56 SMs, e 55,7 contando ciclos.
+• cura: N maior
+Na A30, os fótons escalam muito bem: 48,7 vezes em 56 SMs, e 55,7 contando ciclos. À direita, a causa da diferença: o clock durante os fótons cai de 1,44 gigahertz num SM para 1,26 com todos. E 55,7 vezes a razão entre os clocks dá exatamente os 48,7: a diferença entre ciclos e segundos é toda do clock.
 Mas a execução inteira só fica 2,9 vezes mais rápida. Em 56 SMs, os fótons levam 0,6 segundo, e salvar a imagem no disco do IAG, 13. Esse disco é compartilhado: salvar os mesmos 5 GB levou de 6 a 35 segundos, conforme o que os outros usuários faziam. É Amdahl ao vivo: a parte serial manda.
-E a cura não é mais SMs, é mais trabalho por execução: o N desta medida foi escolhido para o laptop. Na escala fraca, a eficiência fica em 1. Isso é Gustafson.
+E a cura não é mais SMs, é mais fótons por execução: o N desta medida foi escolhido para o laptop.
 ▶ Um clique por item.
+▶ Se perguntarem por que o clock cai na A30: lá a causa não foi medida; no laptop, a queda do FP32 é o limite de potência (research/clock_reasons.py).
 
 ## O laptop e a A30
 • a resposta dos fundamentos: FP64? FP32?

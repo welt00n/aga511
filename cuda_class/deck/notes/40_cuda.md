@@ -1,6 +1,6 @@
 ## divisor
 • Parte 4 de 6
-Parte 4: o código em CUDA. O kernel, os fluxos do Philox medidos, o lançamento e a ocupação, e a validação.
+Parte 4: o código em CUDA. O kernel, o lançamento e a ocupação, e a validação.
 
 ## O que roda em paralelo
 • cada fóton: só os seus números, a estrela só lida
@@ -32,16 +32,6 @@ O Philox é uma função: recebe um contador de 128 bits e a chave, que é a sem
 E medi: em 102 mil pedaços de fótons reais, no começo, perto de 2 elevado a 32 e no fim da imagem de 2048, nenhum saiu da sua subsequência, e nenhum bloco de 128 bits se repetiu.
 ▶ Clique: por construção. Clique: medido.
 ▶ Se perguntarem por números de 32 bits repetidos: repetem, como em qualquer fonte perfeita, porque só existem 2³² valores (o efeito do aniversário: 521 517 repetições, a fonte perfeita dá 521 568 ± 722). Os blocos e os fluxos nunca repetem.
-
-## O Philox medido
-• 24 distâncias de 1 a 4096: todas dentro de ±2σ
-• fótons por pedaço: a binomial de fótons independentes
-• na ordem de um warp: nenhum teste falha
-Uma análise feita para este trabalho. À esquerda, a correlação entre o número i de um pedaço e o número i de outro pedaço a uma distância d, para 24 distâncias de 1 a 4096 pedaços, em 65 mil pedaços. A faixa cinza é o que o puro acaso dá, mais ou menos dois sigmas. Todos os 24 pontos estão dentro.
-À direita, os fótons registrados em cada pedaço, nos 100 mil primeiros pedaços do motor, contra a distribuição binomial de fótons independentes. A curva passa em cima das barras.
-E na ordem em que um warp consome os números, 32 pedaços lado a lado, 340 milhões de números passam numa bateria de testes clássicos. Nenhum falha.
-E a qualidade do Philox em si, número a número, é a dos autores: ele passa na BigCrush, a bateria mais exigente do TestU01.
-▶ Clique: a ordem da GPU.
 
 ## Constante ou global?
 • constante: uma leitura serve o warp inteiro

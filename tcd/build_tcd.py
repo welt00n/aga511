@@ -4,7 +4,8 @@ Run with the project's Python, which finds pandoc and tectonic next to it:
     ~/miniconda3/envs/aga511/bin/python tcd/build_tcd.py
 Tectonic only uses the TeX files it already has (--only-cached): nothing is downloaded.
 The figures in figures/: the charts and the star images from tcd/make_figures.py, the star diagrams from
-cuda_class/deck/make_star_diagrams.py --png tcd/figures, the rest copied from EP4's runs (philox_streams, ep2_comparison)."""
+cuda_class/deck/make_star_diagrams.py --png tcd/figures, the rest copied from EP4/research/results (philox_streams,
+ep2_comparison: the research scripts of the same names)."""
 import glob
 import os
 import subprocess

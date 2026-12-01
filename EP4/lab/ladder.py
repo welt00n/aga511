@@ -19,6 +19,17 @@ def ladder_label(photons):
     return f"n{photons:.0e}".replace("+", "")
 
 
+SUPERSCRIPTS = str.maketrans("0123456789-", "⁰¹²³⁴⁵⁶⁷⁸⁹⁻")
+
+
+def power_of_ten(value):
+    """10⁹ for 1e9, 2,5·10¹⁰ for 2.5e10: how the video's labels write N."""
+    exponent = math.floor(math.log10(value))
+    mantissa = value / 10 ** exponent
+    power = "10" + str(exponent).translate(SUPERSCRIPTS)
+    return power if abs(mantissa - 1) < 1e-9 else f"{mantissa:.2g}".replace(".", ",") + "·" + power
+
+
 def closest_view(views, inclination):
     return min(views, key=lambda view: abs(view["inclination"] - inclination))
 
@@ -61,8 +72,8 @@ def ladder_rung(config, photons, processor, precision, nmu, run, loops):
         if view is not kept:
             os.remove(os.path.join(folder, "observers", view["record"]["IMAGE"]))
     limb = snr_rows[1]
-    kept["labels"] = [f"N = {photons:.0e}",
-                      f"SNR limb {limb['snr_measured']:.2f} (predicted {limb['snr_predicted']:.2f})"]
+    kept["labels"] = [f"N = {power_of_ten(photons)}",
+                      f"SNR na borda {limb['snr_measured']:.2f} (prevista {limb['snr_predicted']:.2f})".replace(".", ",")]
     print(f"  N = {photons:.0e}: {summary['PHOTONS_TIME']:.3g} s, SNR at the limb {limb['snr_measured']:.2f}",
           flush=True)
     return {"photons": photons, "folder": os.path.basename(folder), "summary": summary, "snr": snr_rows,
