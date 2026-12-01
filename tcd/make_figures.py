@@ -89,10 +89,10 @@ def occupancy_figures():
 
 
 def clock_panel(ax, machine, title, limits):
-    """The SMs' clock during the photon phase, FP64 and FP32: why the photons' speedup in seconds falls below the one in
-    cycles. The speedup in seconds is the one in cycles times f(n)/f(1)."""
+    """The SMs' clock during the photon phase, in FP64 like the speedup beside it: why the photons' speedup in seconds
+    differs from the one in cycles. The speedup in seconds is the one in cycles times f(n)/f(1)."""
     scaling = load(machine, "scaling")
-    for precision, color, style in (("fp64", BLUE, "o-"), ("fp32", ORANGE, "s--")):
+    for precision, color, style in (("fp64", BLUE, "o-"),):
         strong = scaling[f"strong-{precision}"]
         sms = strong["sms"]
         ghz = [strong["sm_clock_during_photons_mhz"][str(n)] / 1000 for n in sms]
@@ -105,7 +105,6 @@ def clock_panel(ax, machine, title, limits):
     ax.set_xlabel("SMs")
     ax.set_ylabel("o clock durante os fótons (GHz)")
     ax.yaxis.set_major_formatter(COMMA_TICKS)
-    ax.legend(loc="lower left")
 
 
 def amdahl_figure(machine, name, title, photons_label, clock_title, clock_limits):
@@ -266,9 +265,9 @@ def ladder_figure():
 if __name__ == "__main__":
     occupancy_figures()
     amdahl_figure("laptop", "amdahl_laptop", "Laptop: os fótons escalam, a execução inteira não", "N = 4·10⁹",
-                  "O clock em 36 SMs: o FP32 cai", (2.5, 3.0))
+                  "O clock em FP64, durante os fótons", (2.5, 3.0))
     amdahl_figure("A30", "amdahl_a30", "A30: a execução inteira para no disco", "N = 3·10⁹",
-                  "O clock cai com os SMs (FP64: −13%)", (1.2, 1.5))
+                  "O clock em FP64 cai 13% com os SMs", (1.2, 1.5))
     phases_figure()
     problem_size_figure()
     costs_figure()

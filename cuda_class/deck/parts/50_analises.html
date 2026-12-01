@@ -59,7 +59,6 @@
         <li>a ocupação sobe de 0,50 até 1,00 (na A30, de 0,25)</li>
         <li>medir a velocidade <strong>em ciclos</strong>, para o <em>clock</em> não atrapalhar</li>
       </ul>
-      <p class="question fragment">fica mais rápido?</p>
     </div>
   </div>
   <p class="source">guia CUDA 2.3.7 (Kernel Launch and Occupancy); main.py measure → parts/occupancy.json</p>
@@ -122,7 +121,6 @@
       <tr class="fragment total"><td>execução inteira</td><td class="number">223,5 s</td><td class="number">11,5 s</td><td><strong>19,3×</strong></td></tr>
     </tbody>
   </table>
-  <p class="question fragment">antes da última linha: quanto deve dar a execução inteira?</p>
   <p class="fragment" style="margin-top: 0.6em; font-size: 0.85em">\(N = 4\times10^{9}\) é pequeno de propósito: em 1 SM, cada execução leva 4 min. Numa imagem de verdade, 1024² com SNR 10 (\(N = 3{,}9\times10^{12}\), FP32), os fótons levam 770 s e o resto, 11 s: <strong>1,5%</strong>; a 2048², <strong>0,35%</strong>.</p>
   <p class="concept fragment"><strong>A parte serial, salvar a imagem, é fixa: com \(N\) pequeno ela pesa; numa imagem de verdade, ela some.</strong></p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64: phases, speedup_photon_phase, speedup_whole_run)</p>

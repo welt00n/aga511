@@ -67,6 +67,9 @@ No laptop, não: 0,996× e 1,007× os ciclos. Na A30, em FP64, a global é 9% ma
 **Qual a diferença entre faixas (lanes) e threads residentes?**
 O SM do laptop tem 128 faixas FP32, mas guarda até 1 536 threads (48 warps). As faixas executam; os residentes esperam a vez. Com muitos warps residentes, quando um espera, outro executa. O kernel FP64 cabe com 24 warps por SM: os registradores limitam. *"O lançamento e a ocupação".*
 
+**Como os fótons aceleram 36,3 vezes em 36 SMs, mais que o ideal?**
+Não aceleram mais que o ideal. Em ciclos são 36,1 vezes, 36 dentro de 0,3%: cada ponto é a mediana de três repetições, e essa é a precisão delas; não é superlinear. Em segundos, 36,3: é 36,1 vezes a razão dos clocks durante os fótons, 2,878 GHz em 36 SMs contra 2,867 em 1. *"O teste de Amdahl"; `parts/scaling.json` (strong-fp64).*
+
 **Por que o clock cai quando todos os SMs trabalham?**
 Potência. Em FP32 com 36 SMs o driver segura o clock pelo limite de potência: de ~2,88 GHz para ~2,73 GHz durante os fótons. Em FP64 o clock fica em ~2,88 GHz. Por isso também medimos em ciclos: 35,3× em segundos, 36,3× em ciclos (FP32). A aceleração em segundos é a em ciclos vezes a razão dos clocks: 36,3 × 2,73/2,81 = 35,3. Na A30, em FP64, o clock cai de 1,44 para 1,26 GHz, e 55,7 × 1,255/1,436 = 48,7: toda a diferença entre ciclos e segundos; lá a causa não foi medida. Os dois gráficos de Amdahl mostram o clock à direita. *Pesquisa `clock_reasons.py`; "O teste de Amdahl".*
 

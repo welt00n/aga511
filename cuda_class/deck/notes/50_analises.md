@@ -15,11 +15,9 @@ E meço em segundos e em ciclos: o clock da GPU muda com o número de SMs em uso
 • guia 2.3.7: ocupação "tão alta quanto possível"
 • teste: -maxrregcount 80 → 32; ocupação 0,50 → 1,00
 • medir em ciclos
-• pergunta: fica mais rápido?
 O guia, na seção 2.3.7, diz: é uma boa prática ter a ocupação tão alta quanto possível, porque isso esconde a latência e aumenta o desempenho. E diz que limitar os registradores pode trazer um ganho líquido.
 Então testamos. Compilei o kernel limitando os registradores, de 80 até 32. A ocupação sobe de 0,50 até 1,00. E medi a velocidade em ciclos, para o clock não atrapalhar.
-Pergunta: fica mais rápido?
-▶ Clique: a pergunta. Deixar a turma apostar; a maioria diz que sim.
+Se o guia estiver certo, o kernel fica mais rápido.
 
 ## Mais ocupação não é mais rápido
 • não
@@ -66,26 +64,26 @@ Imagens nítidas ao nível do pixel pediriam outro algoritmo. Isso ficou de fora
 ## Para onde vai o tempo
 • fótons: 216,9 s → 6,0 s (36,3×)
 • o resto não encolhe (salvar 5 GB)
-• pergunta: e a execução inteira?
 • 19,3×
 • N = 4·10⁹: pequeno de propósito (1 SM: 4 min)
 • imagem de verdade: 1024² → 1,5%; 2048² → 0,35%
 Os resultados de Amdahl. Em FP64, com 4 bilhões de fótons e a imagem de 5 GB: os fótons levam 216,9 segundos num SM e 6,0 em 36. 36,3 vezes.
 Mas preparar, copiar de volta e salvar 5 GB no disco não encolhem com os SMs.
-Então, quanto deve dar a execução inteira?
-Dezenove vezes. Mas atenção: 4 bilhões de fótons é pouco para a GPU, de propósito: num SM cada execução leva quatro minutos, e a medida repete cada ponto três vezes. Numa imagem de verdade, a 1024 com SNR 10, são 3,9 trilhões de fótons: 770 segundos de fótons e 11 do resto, 1,5%. A 2048, 0,35%.
+Então a execução inteira acelera só 19,3 vezes. Mas atenção: 4 bilhões de fótons é pouco para a GPU, de propósito: num SM cada execução leva quatro minutos, e a medida repete cada ponto três vezes. Numa imagem de verdade, a 1024 com SNR 10, são 3,9 trilhões de fótons: 770 segundos de fótons e 11 do resto, 1,5%. A 2048, 0,35%.
 A parte serial, salvar a imagem, é fixa: com N pequeno ela pesa; numa imagem de verdade, ela some.
-▶ Clique: o resto. Clique: a pergunta; esperar. Clique: 19,3×. Clique: N pequeno de propósito. Clique: a frase.
+▶ Clique: o resto. Clique: 19,3×. Clique: N pequeno de propósito. Clique: a frase.
 
 ## O teste de Amdahl
 • azul: fótons, quase ideal · laranja: execução inteira → teto 38×
 • verde: em ciclos, sem o clock
 • pontilhado: Amdahl, p = 0,974
 • à direita: o clock durante os fótons
-• FP64 ~2,88 GHz: segundos = ciclos · FP32 em 36 SMs: 2,73 GHz → 35,3× em vez de 36,3×
+• FP64 ~2,88 GHz: segundos = ciclos
 Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.
 Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.
-À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem. Em FP32, com os 36 SMs, ele cai para 2,73, pelo limite de potência: 36,3 vezes em ciclos viram 35,3 em segundos.
+À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem.
+▶ Se perguntarem do FP32: com os 36 SMs o clock cai para 2,73 GHz, pelo limite de potência, e 36,3 vezes em ciclos viram 35,3 em segundos.
+▶ Se perguntarem como passa de 36: 36,1 em ciclos é 36 dentro de 0,3%, a precisão de três repetições, não é superlinear; 36,3 em segundos é 36,1 vezes a razão dos clocks, 2,878 sobre 2,867.
 ▶ Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.
 
 ## Quanto maior N

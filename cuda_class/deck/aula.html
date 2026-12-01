@@ -420,14 +420,12 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
         <li>a ocupação sobe de 0,50 até 1,00 (na A30, de 0,25)</li>
         <li>medir a velocidade <strong>em ciclos</strong>, para o <em>clock</em> não atrapalhar</li>
       </ul>
-      <p class="question fragment">fica mais rápido?</p>
     </div>
   </div>
   <p class="source">guia CUDA 2.3.7 (Kernel Launch and Occupancy); main.py measure → parts/occupancy.json</p>
   <aside class="notes">
-<div class="cues"><p>guia 2.3.7: ocupação "tão alta quanto possível"</p><p>teste: -maxrregcount 80 → 32; ocupação 0,50 → 1,00</p><p>medir em ciclos</p><p>pergunta: fica mais rápido?</p></div>
-<div class="script"><p>O guia, na seção 2.3.7, diz: é uma boa prática ter a ocupação tão alta quanto possível, porque isso esconde a latência e aumenta o desempenho. E diz que limitar os registradores pode trazer um ganho líquido.</p><p>Então testamos. Compilei o kernel limitando os registradores, de 80 até 32. A ocupação sobe de 0,50 até 1,00. E medi a velocidade em ciclos, para o clock não atrapalhar.</p><p>Pergunta: fica mais rápido?</p></div>
-<div class="actions"><p>Clique: a pergunta. Deixar a turma apostar; a maioria diz que sim.</p></div>
+<div class="cues"><p>guia 2.3.7: ocupação "tão alta quanto possível"</p><p>teste: -maxrregcount 80 → 32; ocupação 0,50 → 1,00</p><p>medir em ciclos</p></div>
+<div class="script"><p>O guia, na seção 2.3.7, diz: é uma boa prática ter a ocupação tão alta quanto possível, porque isso esconde a latência e aumenta o desempenho. E diz que limitar os registradores pode trazer um ganho líquido.</p><p>Então testamos. Compilei o kernel limitando os registradores, de 80 até 32. A ocupação sobe de 0,50 até 1,00. E medi a velocidade em ciclos, para o clock não atrapalhar.</p><p>Se o guia estiver certo, o kernel fica mais rápido.</p></div>
 </aside>
 </section>
 
@@ -495,14 +493,13 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
       <tr class="fragment total"><td>execução inteira</td><td class="number">223,5 s</td><td class="number">11,5 s</td><td><strong>19,3×</strong></td></tr>
     </tbody>
   </table>
-  <p class="question fragment">antes da última linha: quanto deve dar a execução inteira?</p>
   <p class="fragment" style="margin-top: 0.6em; font-size: 0.85em">\(N = 4\times10^{9}\) é pequeno de propósito: em 1 SM, cada execução leva 4 min. Numa imagem de verdade, 1024² com SNR 10 (\(N = 3{,}9\times10^{12}\), FP32), os fótons levam 770 s e o resto, 11 s: <strong>1,5%</strong>; a 2048², <strong>0,35%</strong>.</p>
   <p class="concept fragment"><strong>A parte serial, salvar a imagem, é fixa: com \(N\) pequeno ela pesa; numa imagem de verdade, ela some.</strong></p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64: phases, speedup_photon_phase, speedup_whole_run)</p>
   <aside class="notes">
-<div class="cues"><p>fótons: 216,9 s → 6,0 s (36,3×)</p><p>o resto não encolhe (salvar 5 GB)</p><p>pergunta: e a execução inteira?</p><p>19,3×</p><p>N = 4·10⁹: pequeno de propósito (1 SM: 4 min)</p><p>imagem de verdade: 1024² → 1,5%; 2048² → 0,35%</p></div>
-<div class="script"><p>Os resultados de Amdahl. Em FP64, com 4 bilhões de fótons e a imagem de 5 GB: os fótons levam 216,9 segundos num SM e 6,0 em 36. 36,3 vezes.</p><p>Mas preparar, copiar de volta e salvar 5 GB no disco não encolhem com os SMs.</p><p>Então, quanto deve dar a execução inteira?</p><p>Dezenove vezes. Mas atenção: 4 bilhões de fótons é pouco para a GPU, de propósito: num SM cada execução leva quatro minutos, e a medida repete cada ponto três vezes. Numa imagem de verdade, a 1024 com SNR 10, são 3,9 trilhões de fótons: 770 segundos de fótons e 11 do resto, 1,5%. A 2048, 0,35%.</p><p>A parte serial, salvar a imagem, é fixa: com N pequeno ela pesa; numa imagem de verdade, ela some.</p></div>
-<div class="actions"><p>Clique: o resto. Clique: a pergunta; esperar. Clique: 19,3×. Clique: N pequeno de propósito. Clique: a frase.</p></div>
+<div class="cues"><p>fótons: 216,9 s → 6,0 s (36,3×)</p><p>o resto não encolhe (salvar 5 GB)</p><p>19,3×</p><p>N = 4·10⁹: pequeno de propósito (1 SM: 4 min)</p><p>imagem de verdade: 1024² → 1,5%; 2048² → 0,35%</p></div>
+<div class="script"><p>Os resultados de Amdahl. Em FP64, com 4 bilhões de fótons e a imagem de 5 GB: os fótons levam 216,9 segundos num SM e 6,0 em 36. 36,3 vezes.</p><p>Mas preparar, copiar de volta e salvar 5 GB no disco não encolhem com os SMs.</p><p>Então a execução inteira acelera só 19,3 vezes. Mas atenção: 4 bilhões de fótons é pouco para a GPU, de propósito: num SM cada execução leva quatro minutos, e a medida repete cada ponto três vezes. Numa imagem de verdade, a 1024 com SNR 10, são 3,9 trilhões de fótons: 770 segundos de fótons e 11 do resto, 1,5%. A 2048, 0,35%.</p><p>A parte serial, salvar a imagem, é fixa: com N pequeno ela pesa; numa imagem de verdade, ela some.</p></div>
+<div class="actions"><p>Clique: o resto. Clique: 19,3×. Clique: N pequeno de propósito. Clique: a frase.</p></div>
 </aside>
 </section>
 
@@ -512,9 +509,9 @@ __device__ void trace_chunk(long long chunk, ...) {           // ③ um pedaço:
   <p class="caption">verde: os fótons em ciclos, sem o <em>clock</em> · pontilhado: Amdahl, teto 38× · à direita, o <em>clock</em>: em segundos = em ciclos × \(f(n)/f(1)\)</p>
   <p class="source">main.py measure → parts/scaling.json (strong-fp64); o gráfico: tcd/make_figures.py</p>
   <aside class="notes">
-<div class="cues"><p>azul: fótons, quase ideal · laranja: execução inteira → teto 38×</p><p>verde: em ciclos, sem o clock</p><p>pontilhado: Amdahl, p = 0,974</p><p>à direita: o clock durante os fótons</p><p>FP64 ~2,88 GHz: segundos = ciclos · FP32 em 36 SMs: 2,73 GHz → 35,3× em vez de 36,3×</p></div>
-<div class="script"><p>Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.</p><p>Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.</p><p>À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem. Em FP32, com os 36 SMs, ele cai para 2,73, pelo limite de potência: 36,3 vezes em ciclos viram 35,3 em segundos.</p></div>
-<div class="actions"><p>Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.</p></div>
+<div class="cues"><p>azul: fótons, quase ideal · laranja: execução inteira → teto 38×</p><p>verde: em ciclos, sem o clock</p><p>pontilhado: Amdahl, p = 0,974</p><p>à direita: o clock durante os fótons</p><p>FP64 ~2,88 GHz: segundos = ciclos</p></div>
+<div class="script"><p>Azul: os fótons, quase no ideal. Laranja: a execução inteira, curvando para um teto de 38 vezes, quantos SMs houver. O pontilhado é a lei de Amdahl ajustada, com p = 0,974: passa em cima dos pontos. Ninguém passa do teto com esta imagem.</p><p>Verde: os fótons medidos em ciclos, o que tira o clock da conta; quase em cima do azul.</p><p>À direita, a explicação: o clock durante os fótons. A aceleração em segundos é a em ciclos vezes a razão entre os clocks. Em FP64 o clock fica em uns 2,88 gigahertz, e segundos e ciclos coincidem.</p></div>
+<div class="actions"><p>Se perguntarem do FP32: com os 36 SMs o clock cai para 2,73 GHz, pelo limite de potência, e 36,3 vezes em ciclos viram 35,3 em segundos.</p><p>Se perguntarem como passa de 36: 36,1 em ciclos é 36 dentro de 0,3%, a precisão de três repetições, não é superlinear; 36,3 em segundos é 36,1 vezes a razão dos clocks, 2,878 sobre 2,867.</p><p>Se perguntarem das quedas em 2 e 3 SMs, em FP64: até 7%, medidas e não investigadas.</p></div>
 </aside>
 </section>
 
