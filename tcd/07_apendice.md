@@ -70,6 +70,7 @@ Cada investigação que não é um produto do laboratório virou um script em `E
 | `a30_prediction.py` | quão rápida a A30 deveria ser, antes de medi-la |
 | `a30_save_noise.py` | por que a execução inteira na A30 escalou só 2,9 vezes (seção 4.9) |
 | `clock_reasons.py` | por que o clock da GPU cai |
+| `strong_large_n.py` | a escala forte em FP32 com $N = 10^{11}$: o clock nos 36 SMs (seção 4.10) |
 | `pass_order.py` | o segundo passe é mais lento? |
 | `fp64_in_fp32_kernel.py` | por que o kernel em FP32 tem instruções de FP64? |
 | `sm_limits.py` | o que um SM comporta: registradores, warps, blocos |
@@ -82,7 +83,7 @@ O EP4 foi escrito do zero, então a primeira pergunta é se ele reproduz a físi
 
 **O método.** Os dois simulam a mesma estrela sem manchas, porque cada programa sortearia as manchas com os seus próprios números e as estrelas seriam outras. Os observadores são os mesmos, as caixas da grade do EP2. Sem manchas, todos os quadros mostram a mesma estrela, então eles são somados para ter mais fótons por pixel. Para duas contagens de Poisson independentes $a$ e $b$ com a mesma média, $(a - b)^2/(a + b)$ vale em média 1. A soma sobre os pixels, nos pixels com $a + b \ge 20$, onde a aproximação vale, dá o $\chi^2$, e $\chi^2$ por grau de liberdade perto de 1 significa a mesma física.
 
-**O resultado.** $\chi^2/\text{gl} = 1{,}0033$ em 10 350 pixels, a +0,24$\sigma$ de 1, com $10^7$ fótons, imagens de 200², 150 quadros e 4 observadores, o EP4 sequencial em FP64 (`EP4/research/ep2_comparison.py`). O EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel (figura 17). As manchas, que ficaram de fora desse teste, são conferidas pela fração de fótons bloqueados (seção 1.5).
+**O resultado.** $\chi^2/\text{gl} = 1{,}0033$ em 10 350 pixels, a +0,24$\sigma$ de 1, com $10^7$ fótons, imagens de 200², 150 quadros e 4 observadores, o EP4 sequencial em FP64 (`EP4/research/ep2_comparison.py`). O EP4 reproduz o EP2 na superfície, no limbo, na direção, nos observadores e no pixel (figura 18). As manchas, que ficaram de fora desse teste, são conferidas pela fração de fótons bloqueados (seção 1.5).
 
 ![A comparação com o EP2. Da esquerda para a direita: as imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo $(a - b)/\sqrt{a + b}$ de cada pixel, em unidades de $\sigma$, sem estrutura no disco; e o histograma dos resíduos, sobre a normal padrão. Os picos do histograma vêm de as contagens serem inteiras e pequenas.](figures/ep2_comparison.png){width=100%}
 

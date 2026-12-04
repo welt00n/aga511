@@ -5,3 +5,6 @@
 EP4/engine/build/
 __pycache__/
 /EP4/observer_*
+
+# the delivery zips (make_zip.py)
+/entrega/

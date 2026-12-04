@@ -4,6 +4,8 @@ The EP2 star (Monte Carlo image of a star with spots, the professor's algorithm)
 
 The ideas behind every choice are in [`../docs/README.md`](../docs/README.md); the GPU design in [`../docs/gpu_engine.md`](../docs/gpu_engine.md) and [`../docs/hpc_architecture.md`](../docs/hpc_architecture.md).
 
+**Without installing anything:** [`colab.ipynb`](colab.ipynb) runs EP4 on a Google Colab GPU ([open in Colab](https://colab.research.google.com/github/welt00n/aga511/blob/main/EP4/colab.ipynb)): it clones the code, builds the engine, runs `main.py test` and makes a 512² star, in a few minutes. The text is in Portuguese, like [`LEIA-ME.md`](LEIA-ME.md).
+
 ## Requirements
 
 - the CUDA toolkit (`nvcc`) and an NVIDIA GPU (without one, `test` runs the CPU half);

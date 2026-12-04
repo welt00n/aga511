@@ -4,6 +4,8 @@ O EP4 refaz a estrela do EP2 (a imagem, pelo método de Monte Carlo, de uma estr
 
 **A explicação completa, em português, é o TCD** ([`../tcd/tcd.pdf`](../tcd/tcd.pdf)): o modelo físico, a implementação sequencial, a implementação em CUDA e todas as análises, cada número com o comando que o produz. O código, os comentários e a documentação técnica (`README.md`, `../docs/`) estão em inglês.
 
+**Para rodar sem instalar nada:** o caderno [`colab.ipynb`](colab.ipynb) roda o EP4 numa GPU do Google Colab ([abrir no Colab](https://colab.research.google.com/github/welt00n/aga511/blob/main/EP4/colab.ipynb)): baixa o código, compila o motor, roda as conferências (`main.py test`) e faz as imagens e os vídeos de uma estrela de 512², em poucos minutos.
+
 ## O que é preciso
 
 - o CUDA Toolkit (`nvcc`) e uma GPU NVIDIA (sem GPU, `test` roda só a metade da CPU);

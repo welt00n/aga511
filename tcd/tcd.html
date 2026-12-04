@@ -2364,6 +2364,42 @@ execução; a 2048² (<span class="math inline">\(N = 1{,}56 \times
 10^{13}\)</span>, 4 passes), 5 586 s de fótons e 20 s do resto, 0,35%
 (<code>runs/make/2026-11-22_20-07-02-1024-f300-gpu32-snr10</code> e
 <code>runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10</code>).</p>
+<p><strong>Medido em FP32, com <span class="math inline">\(N =
+10^{11}\)</span></strong> (<code>research/strong_large_n.py</code>,
+2026-12-01; figura 17). A mesma estrela, com <span
+class="math inline">\(10^{11}\)</span> fótons em FP32, de 1 a 36 SMs,
+duas repetições, medianas. A previsão acima é em FP64, em que o clock
+fica constante; em FP32, com todos os SMs, ele não fica. Em ciclos, os
+fótons aceleram 36,2 vezes em 36 SMs: o trabalho escala. De 6 a 36 SMs,
+SMs × ciclos fica constante em 0,2%; as execuções em 1 a 3 SMs, as mais
+longas, custam de 0,5% a 1,3% mais ciclos, e as suas duas repetições
+diferem de 1% a 2% (medido, não investigado): por isso 36,2 e não 36, e,
+tomando 4 SMs como referência, de 4 para 36 SMs a aceleração é 9,0
+vezes, o que equivale a 36,0 sobre 1 SM. Em segundos, 28,8 vezes: o
+clock durante os fótons fica entre 2,77 e 2,81 GHz até 24 SMs e cai para
+2,20 GHz com os 36, e <span class="math inline">\(36{,}2 \times
+2{,}20/2{,}77 = 28{,}8\)</span>. A execução inteira acelera 18,0 vezes
+(332,9 s em 1 SM, 18,5 s em 36), e o ajuste de Amdahl nos pontos dá
+<span class="math inline">\(p = 0{,}981\)</span>, com o ponto de 36 SMs
+abaixo da curva, pelo clock. Em 22/11, com o mesmo <span
+class="math inline">\(N\)</span> e só nas duas pontas (seção 4.8), os
+fótons levaram 9,1 s em 36 SMs e a execução inteira acelerou 21,4 vezes;
+nesta medida, com o clock mais baixo, 11,2 s e 18,0 vezes. A causa
+medida em 22/11 é o limite de potência do laptop, que varia de 85 a
+115 W (<code>research/clock_reasons.py</code>); nesta medida ela não foi
+registrada. Com <span class="math inline">\(N\)</span> grande, em FP32
+no laptop, o que limita a execução inteira em 36 SMs é a potência, e não
+salvar a imagem.</p>
+<figure>
+<img src="figures/amdahl_n_grande.png" style="width:100.0%"
+alt="A escala forte no laptop, em FP32, com N = 10^{11}. À esquerda, os fótons em ciclos ficam no ideal até os 36 SMs, e em segundos param em 28,8×; a execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo com os 36." />
+<figcaption aria-hidden="true">A escala forte no laptop, em FP32, com
+<span class="math inline">\(N = 10^{11}\)</span>. À esquerda, os fótons
+em ciclos ficam no ideal até os 36 SMs, e em segundos param em 28,8×; a
+execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À
+direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo
+com os 36.</figcaption>
+</figure>
 <h2 data-number="4.11" id="os-resultados"><span
 class="header-section-number">4.11</span> Os resultados</h2>
 <p><strong>A imagem de 2048²</strong> (figura 1). <span
@@ -2827,6 +2863,11 @@ código</td>
 <td>por que o clock da GPU cai</td>
 </tr>
 <tr>
+<td><code>strong_large_n.py</code></td>
+<td>a escala forte em FP32 com <span class="math inline">\(N =
+10^{11}\)</span>: o clock nos 36 SMs (seção 4.10)</td>
+</tr>
+<tr>
 <td><code>pass_order.py</code></td>
 <td>o segundo passe é mais lento?</td>
 </tr>
@@ -2876,7 +2917,7 @@ pixels, a +0,24<span class="math inline">\(\sigma\)</span> de 1, com
 quadros e 4 observadores, o EP4 sequencial em FP64
 (<code>EP4/research/ep2_comparison.py</code>). O EP4 reproduz o EP2 na
 superfície, no limbo, na direção, nos observadores e no pixel (figura
-17). As manchas, que ficaram de fora desse teste, são conferidas pela
+18). As manchas, que ficaram de fora desse teste, são conferidas pela
 fração de fótons bloqueados (seção 1.5).</p>
 <figure>
 <img src="figures/ep2_comparison.png" style="width:100.0%"
