@@ -95,7 +95,7 @@ SETUP_TIME=0.039 PHOTONS_TIME=9.8 SAVE_TIME=0.042 PHOTONS_PER_SECOND=1.02e+07
 
 **Are we using Nsight already?**
 
-Not for EP4 yet: Nsight is mainly for GPU code, and there is no kernel yet. For the CPU code our own phase timers are enough. EP3's Buffon has been profiled with `nsys`: see [`../cuda_class/nsight.md`](../cuda_class/nsight.md) for how the tools work and what we found (the serial part of Buffon is CUDA context creation).
+Not for EP4 yet: Nsight is mainly for GPU code, and there is no kernel yet. For the CPU code our own phase timers are enough. EP3's Buffon has been profiled with `nsys`: see [`../cuda_class/nsight.md`](https://github.com/welt00n/aga511/blob/main/cuda_class/nsight.md) for how the tools work and what we found (the serial part of Buffon is CUDA context creation).
 
 ---
 

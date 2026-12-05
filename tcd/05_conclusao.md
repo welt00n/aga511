@@ -6,7 +6,7 @@ As quatro perguntas da introdução têm resposta medida.
 
 1. **A GPU dá a resposta certa.** Em FP64, a imagem da GPU é idêntica à da CPU, bit a bit, e a do laptop é idêntica à da A30, em duas arquiteturas e com dois compiladores. Com fótons independentes, as duas concordam estatisticamente ($\chi^2/\text{gl} = 0{,}990$). A física reproduz a do EP2 (apêndice D), as manchas bloqueiam exatamente a sua área (0,412228% contra 0,412227%), e a relação sinal-ruído é a prevista (14,0 e 11,7 contra 14,1 e 11,7 na imagem de 2048²).
 2. **Quão rápido.** Em FP32, $1{,}1 \times 10^{10}$ fótons por segundo no laptop e $8{,}6 \times 10^9$ na A30; em FP64, $6{,}7 \times 10^8$ e $4{,}8 \times 10^9$. A imagem de 2048² levou 1 h 43 min na GPU do laptop; numa thread da CPU, levaria uns 21 dias (previsto).
-3. **Como escala.** O trabalho escala quase perfeitamente: 36,3 vezes em 36 SMs (FP64, laptop) e 55,7 vezes em ciclos em 56 SMs (A30). A execução inteira escala menos, 19,3 vezes no laptop, porque salvar a imagem não encolhe com os SMs; e a fração paralela cresce com $N$, porque a parte serial é fixa.
+3. **Como escala.** O trabalho escala quase perfeitamente: 36,3 vezes em 36 SMs (FP64, laptop) e 55,7 vezes em ciclos em 56 SMs (A30). A execução inteira escala menos, 19,3 vezes no laptop, porque salvar a imagem não encolhe com os SMs; e a fração paralela cresce com $N$, porque a parte serial é fixa.
 4. **Quanto custa.** Em fótons, $N \propto \text{SNR}^2\,N_\mu N_\phi\,\text{tamanho}^2$; em memória, $\text{tamanho}^2 \times \text{quadros} \times \text{observadores} \times 4$ bytes, e quando a imagem não cabe na placa, cada passe traça todos os fótons de novo.
 
 Três decisões de desenho tornaram isso possível, e são o que fica deste trabalho:
@@ -32,7 +32,7 @@ Todo número deste texto é a saída de um comando, e o texto diz qual. Na pasta
 ```bash
 python main.py test        # o motor funciona aqui? as conferências da seção 3.10
 python main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0
-                           # a imagem de 2048 pixels e os seus vídeos
+                           # a imagem de 2048² e os seus vídeos
 python main.py make --ladder 1e9:1e13 --size 1024
                            # a escada de SNR
 python main.py measure     # as seis partes de uma medição, com o relatório (~1,5 h)

@@ -29,7 +29,7 @@ Four ideas hold both EPs together:
 
 ---
 
-## Part 1. EP3, as delivered ([EP3/buffon.cu](../EP3/buffon.cu), [EP3/buffon.py](../EP3/buffon.py))
+## Part 1. EP3, as delivered ([EP3/buffon.cu](https://github.com/welt00n/aga511/blob/main/EP3/buffon.cu), [EP3/buffon.py](https://github.com/welt00n/aga511/blob/main/EP3/buffon.py))
 
 EP3 stays as it was handed in on 2026-11-08: two files, each in sections. Here, one explanation per section.
 

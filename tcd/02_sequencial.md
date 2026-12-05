@@ -40,11 +40,11 @@ Na GPU, a mesma função foi cronometrada por etapa (a variante `sections`, cap�
 
 O EP2 usava o `rand()` da biblioteca C: um gerador com estado, em que cada número é calculado a partir do anterior. Ele serve para uma thread. Para muitas, há duas saídas ruins: um gerador compartilhado, que obriga as threads a esperar umas pelas outras e entrega os números numa ordem diferente a cada execução; ou um gerador por thread, com sementes diferentes, e então a imagem depende de quantas threads há e de que trabalho cada uma pegou.
 
-O EP4 usa um gerador **baseado em contador**, o Philox-4×32-10 (Salmon et al., 2011). Nele, um número não depende do anterior: é uma função de duas entradas, um contador de 128 bits e uma chave de 64 bits,
+O EP4 usa um gerador **baseado em contador**, o Philox-4×32-10 (Salmon et al., 2011). Nele, um número não depende do anterior: é uma função de duas entradas, um contador de 128 bits e uma chave de 64 bits,
 $$\text{bloco} = \text{Philox}(\text{contador}, \text{chave}),$$
-e cada bloco são quatro números de 32 bits. A chave é a semente. Para ter o número de uma posição qualquer, basta calcular o bloco daquela posição, sem gerar os anteriores. É isso que permite dividir os números entre threads sem que uma dependa da outra.
+e cada bloco são quatro números de 32 bits. A chave é a semente. Para ter o número de uma posição qualquer, basta calcular o bloco daquela posição, sem gerar os anteriores. É isso que permite dividir os números entre threads sem que uma dependa da outra.
 
-A função são dez rodadas da mesma mistura. Cada rodada multiplica duas palavras do contador por constantes, separa as metades alta e baixa dos produtos de 64 bits e as combina, por ou-exclusivo, com as outras duas palavras e com a chave; entre as rodadas, a chave avança por duas constantes de Weyl.
+A função são dez rodadas da mesma mistura. Cada rodada multiplica duas palavras do contador por constantes, separa as metades alta e baixa dos produtos de 64 bits e as combina, por ou-exclusivo, com as outras duas palavras e com a chave; entre as rodadas, a chave avança por duas constantes de Weyl.
 
 ```cpp
 static inline HD PhiloxCounter philox_round(PhiloxCounter counter, PhiloxKey key) {
@@ -58,7 +58,7 @@ static inline HD PhiloxCounter philox_round(PhiloxCounter counter, PhiloxKey key
 
 Na GPU, o EP4 usa o Philox da cuRAND, a biblioteca da NVIDIA. Na CPU não havia o mesmo gerador, então eu o escrevi (`random/rng.cuh`), seguindo a cuRAND: o mesmo contador, a mesma chave, a mesma conversão para uniforme. Ele confere com as três respostas publicadas pelo Random123, a biblioteca de referência dos autores do Philox, e com a cuRAND, bit a bit (seção 3.4; `main.py test`, os testes `rng cpu` e `rng gpu`).
 
-A conversão para uniforme também é a da cuRAND: o inteiro $u$ de 32 bits vira $u \cdot 2^{-32} + 2^{-32}$, um número em $(0, 1]$. O zero nunca sai.
+A conversão para uniforme também é a da cuRAND: o inteiro $u$ de 32 bits vira $u \cdot 2^{-32} + 2^{-32}$ em FP64, e $u \cdot 2^{-32} + 2^{-33}$ em FP32, um número em $(0, 1]$. O zero nunca sai.
 
 ## O pedaço: um fluxo de números por pedaço
 
@@ -88,7 +88,7 @@ static void simulate_chunk(const Scene *scene, long long chunk, const Options *o
 }
 ```
 
-`philox_init(semente, c, 0)` põe o número do pedaço nos 64 bits altos do contador e zera os 64 baixos; cada bloco de quatro números avança os bits baixos de um. Uma subsequência tem então $2^{64}$ blocos, ou $2^{66}$ números, e o fluxo de um pedaço começa a $2^{66}$ números do fluxo do vizinho. Um pedaço usa no máximo 5 138 deles (cinco por fóton, mais um por fóton nascido numa penumbra): os fluxos de dois pedaços nunca se tocam. A seção 3.5 mostra por que isso basta, e o que foi medido.
+`philox_init(semente, c, 0)` põe o número do pedaço nos 64 bits altos do contador e zera os 64 baixos; cada bloco de quatro números avança os bits baixos de um. Uma subsequência tem então $2^{64}$ blocos, ou $2^{66}$ números, e o fluxo de um pedaço começa a $2^{66}$ números do fluxo do vizinho. Um pedaço usa no máximo 6 144 deles (cinco por fóton, mais um por fóton nascido numa penumbra; o maior número medido foi 5 138): os fluxos de dois pedaços nunca se tocam. A seção 3.5 mostra por que isso basta, e o que foi medido.
 
 Daí vem a propriedade em que o EP4 inteiro se apoia: **o fóton $k$ do pedaço $c$ usa sempre os mesmos números**, não importa quem o traça, nem quando, nem em que ordem. Então qualquer divisão dos pedaços dá a mesma imagem. O motor aceita um intervalo de pedaços (`--first-chunk`, `--last-chunk`), e o teste `split` roda as duas metades separadas e confere que a soma das duas imagens é igual, bit a bit, à da execução inteira, em FP64, na CPU e na GPU (`main.py test`). As manchas usam a última subsequência, $2^{64} - 1$, que nenhum pedaço alcança: por isso elas dependem só da semente.
 
@@ -96,7 +96,7 @@ Na CPU, o laço é simples: `trace_pass` percorre os pedaços em ordem e soma ca
 
 ## A imagem na memória, os passes e os arquivos
 
-A imagem fica na memória principal, um inteiro de 32 bits por pixel, na ordem observador, quadro, linha $i_y$ e coluna $i_x$ (seção 1.8). Ao ser alocada, cada página dela é tocada uma vez (`touch_every_page`, em `image.cu`): o sistema só entrega a memória de verdade no primeiro acesso, e assim esse custo fica fora do tempo dos fótons.
+A imagem fica na memória principal, um inteiro de 32 bits por pixel, na ordem observador, quadro, linha $i_y$ e coluna $i_x$ (seção 1.8). Ao ser alocada, cada página dela é tocada uma vez (`touch_every_page`, em `image.cu`): o sistema só entrega a memória de verdade no primeiro acesso, e assim esse custo fica fora do tempo dos fótons.
 
 Uma execução é feita em **passes**, e cada passe tem quatro fases cronometradas (`run_pass`, em `pass.cu`): zerar a imagem, traçar os fótons, copiar cada observador (na CPU não há o que copiar; na GPU, da placa para a memória principal) e salvar os arquivos.
 
@@ -142,7 +142,7 @@ typedef double real;
 
 As funções matemáticas têm as duas versões com o mesmo nome (`real_sqrt`, `real_cos` e as outras), e o gerador entrega a uniforme no tipo certo. O laboratório compila o mesmo código-fonte quatro vezes, com `-DSTAR_FP32` ou sem (`lab/build.py`): `star_cpu64`, `star_cpu32`, `star_gpu64` e `star_gpu32`.
 
-Em FP32 os números aleatórios são os mesmos inteiros, e só a conta muda. Então os fótons são os mesmos, e a diferença entre as duas imagens mede apenas o arredondamento. Com $4 \times 10^9$ fótons na GPU, $7{,}17 \cdot 10^{-4}$ dos fótons caem noutro pixel em FP32 (`parts/validation.json`). O ruído de Poisson de um pixel iluminado, com os quadros somados, é de 0,141: a precisão simples muda a imagem cerca de 200 vezes menos do que o próprio ruído. Por isso as imagens são feitas em FP32, 16,6 vezes mais rápido na GPU do laptop (seção 4.4), e as conferências bit a bit, em FP64.
+Em FP32 os números aleatórios são os mesmos inteiros, e só a conta muda. Então os fótons são os mesmos, e a diferença entre as duas imagens mede apenas o arredondamento. Com $4 \times 10^9$ fótons na GPU, $7{,}17 \times 10^{-4}$ dos fótons caem noutro pixel em FP32 (`parts/validation.json`). O ruído de Poisson de um pixel iluminado, com os quadros somados, é de 0,141: a precisão simples muda a imagem cerca de 200 vezes menos do que o próprio ruído. Por isso as imagens são feitas em FP32, 16,6 vezes mais rápido na GPU do laptop (seção 4.4), e as conferências bit a bit, em FP64.
 
 ## O tempo sequencial
 
@@ -150,4 +150,4 @@ Numa única thread da CPU do laptop (Intel Core Ultra 7 255HX), em FP64, o motor
 
 Numa execução pequena, com $10^7$ fótons, imagens de 200², 150 quadros e 4 observadores (a do EP4 contra o EP2, apêndice D), as fases foram: preparar, 0,043 s; zerar, 0,007 s; os fótons, 1,251 s; salvar, 0,138 s. Quase todo o tempo é o dos fótons, e ele cresce linearmente com $N$. Na mesma configuração, o programa do EP2 fez 5,43 milhões de fótons por segundo, com a preparação e o salvamento incluídos.
 
-Nesse ritmo, a imagem de 2048², com $1{,}56 \cdot 10^{13}$ fótons, levaria cerca de $1{,}8 \cdot 10^{6}$ s numa thread em FP64: uns 21 dias (uma previsão, a partir da velocidade medida). Na GPU do laptop, em FP32, ela levou 1 h 43 min. O capítulo 3 explica como.
+Nesse ritmo, a imagem de 2048², com $1{,}56 \times 10^{13}$ fótons, levaria cerca de $1{,}8 \times 10^{6}$ s numa thread em FP64: uns 21 dias (uma previsão, a partir da velocidade medida). Na GPU do laptop, em FP32, ela levou 1 h 43 min. O capítulo 3 explica como.

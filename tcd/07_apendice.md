@@ -69,8 +69,8 @@ Cada investigação que não é um produto do laboratório virou um script em `E
 | `a30_registers.py`, `front_end_registers.py`, `register_liveness.py` | quantos registradores o kernel usa na A30, por quê, e onde no código |
 | `a30_prediction.py` | quão rápida a A30 deveria ser, antes de medi-la |
 | `a30_save_noise.py` | por que a execução inteira na A30 escalou só 2,9 vezes (seção 4.9) |
-| `clock_reasons.py` | por que o clock da GPU cai |
-| `strong_large_n.py` | a escala forte em FP32 com $N = 10^{11}$: o clock nos 36 SMs (seção 4.10) |
+| `clock_reasons.py` | por que o clock da GPU cai (seções 4.7 e 4.10) |
+| `strong_large_n.py` | a escala forte em FP32 com $N = 10^{11}$: o clock nos 36 SMs (seção 4.10) |
 | `pass_order.py` | o segundo passe é mais lento? |
 | `fp64_in_fp32_kernel.py` | por que o kernel em FP32 tem instruções de FP64? |
 | `sm_limits.py` | o que um SM comporta: registradores, warps, blocos |
@@ -89,6 +89,4 @@ O EP4 foi escrito do zero, então a primeira pergunta é se ele reproduz a físi
 
 ## E. A escala fraca {-}
 
-A lei de Amdahl fixa o problema e aumenta os SMs. A pergunta de Gustafson é a outra: se o problema cresce com os SMs, o tempo fica constante? Medido (`parts/scaling.json`, as partes `weak-fp64` e `weak-fp32`):
-
-A escala fraca cresce $N$ com os SMs, $1{,}1 \times 10^8$ fótons por SM em FP64 no laptop: o tempo dos fótons fica constante, de 5,94 s em 1 SM a 5,98 s em 36, eficiência 0,993. Em 36 SMs, os fótons fazem 35,8 vezes o trabalho de 1 SM no mesmo tempo, a aceleração escalada de Gustafson (1988); a execução inteira, 19,0 vezes, porque salvar a imagem leva quase metade do tempo em todos os pontos. Na A30, em FP64, a eficiência dos fótons fica entre 0,99 e 1,06 de 1 a 56 SMs.
+A lei de Amdahl fixa o problema e aumenta os SMs. A pergunta de Gustafson é a outra: se o problema cresce com os SMs, o tempo fica constante? A escala fraca (`parts/scaling.json`, as partes `weak-fp64` e `weak-fp32`) cresce $N$ com os SMs: $1{,}1 \times 10^8$ fótons por SM em FP64 no laptop. O tempo dos fótons fica constante, de 5,94 s em 1 SM a 5,98 s em 36, eficiência 0,993. Em 36 SMs, os fótons fazem 35,8 vezes o trabalho de 1 SM no mesmo tempo, a aceleração escalada de Gustafson (1988); a execução inteira, 19,0 vezes, porque salvar a imagem leva quase metade do tempo em todos os pontos. Em FP32, a eficiência dos fótons é 0,939, e quase toda a perda está entre 24 e 36 SMs (de 4,29 para 4,50 s), onde a escala forte mostra o clock caindo no limite de potência (seção 4.7). Na A30, em FP64, a eficiência dos fótons fica entre 0,99 e 1,06 de 1 a 56 SMs.

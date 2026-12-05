@@ -326,7 +326,7 @@ nmu = nphi / π, rounded to the nearest odd number      150 frames → 47;  300 
 
 **Later:**
 
-- **Profiling a run:** an option to wrap it with `nsys` (timeline) or profile one pass's kernel with `ncu` ([../cuda_class/nsight.md](../cuda_class/nsight.md)).
+- **Profiling a run:** an option to wrap it with `nsys` (timeline) or profile one pass's kernel with `ncu` ([../cuda_class/nsight.md](https://github.com/welt00n/aga511/blob/main/cuda_class/nsight.md)).
 - **GPU metrics over time:** utilization, clock, temperature, power, sampled with `nvidia-smi` during the run and saved next to the log. Useful for the laptop's clock drops when it heats.
 
 ## 13. Machine analysis: what can a machine do?

@@ -208,7 +208,7 @@ static inline HD unsigned long long pixel_index(const Scene *scene, Vec3 positio
 O fóton inteiro, então, é uma sequência de cinco passos, com cinco números aleatórios, ou seis na penumbra:
 $$\text{superfície}\;(\xi_1, \xi_2) \;\to\; \text{direção}\;(\xi_\mu, \xi_\text{ramo}, \xi_{\phi'}) \;\to\; \text{manchas}\;(\xi_\text{penumbra}) \;\to\; \text{observador} \;\to\; \text{pixel}.$$
 
-O registro soma 1 ao pixel, como no `image(nx, ny, nmu, nphi)` do enunciado (figura 8). Cada pixel guarda um inteiro sem sinal de 32 bits, e a imagem ocupa tamanho² × quadros × observadores × 4 bytes. Para a estrela medida, 1024² × 300 × 4 × 4 bytes = 5,03 GB; a 2048², 20,1 GB. As contagens são inteiras de propósito: somas de inteiros dão o mesmo resultado em qualquer ordem, e é isso que permite que a imagem da GPU seja idêntica, bit a bit, à da CPU (capítulo 3).
+O registro soma 1 ao pixel, como no `image(nx, ny, nmu, nphi)` do enunciado (figura 8). Cada pixel guarda um inteiro sem sinal de 32 bits, e a imagem ocupa tamanho² × quadros × observadores × 4 bytes. Para a estrela medida, 1024² × 300 × 4 × 4 bytes = 5,03 GB; a 2048², 20,1 GB. As contagens são inteiras de propósito: somas de inteiros dão o mesmo resultado em qualquer ordem, e é isso que permite que a imagem da GPU seja idêntica, bit a bit, à da CPU (capítulo 3).
 
 ![A imagem de um observador é uma pilha de quadros, um por caixa de azimute, isto é, uma por fase da rotação. Cada fóton registrado soma 1 a um pixel de um quadro. São quatro pilhas, uma por observador.](figures/diagrama_stack.png){width=50%}
 

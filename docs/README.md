@@ -24,8 +24,8 @@ Status tags: **[decided]** a choice made for EP4 · **[measured]** checked on th
 | EP4 as an HPC project: the hardware as the architecture (node, processor, compute units, lanes, memory spaces), benchmarking rules | [hpc_architecture.md](hpc_architecture.md) |
 | The GPU engine: files, the processor interface, a pass on the GPU, the kernel, the sweeps | [gpu_engine.md](gpu_engine.md) |
 | The laptop and the IAG A30, predictions, questions for IAG | [gpus.md](gpus.md) |
-| Nsight: how it works, Buffon's profile, the permission error | [../cuda_class/nsight.md](../cuda_class/nsight.md) |
-| The class plan | [../cuda_class/class_plan.md](../cuda_class/class_plan.md) |
+| Nsight: how it works, Buffon's profile, the permission error | [../cuda_class/nsight.md](https://github.com/welt00n/aga511/blob/main/cuda_class/nsight.md) |
+| The class plan | [../cuda_class/class_plan.md](https://github.com/welt00n/aga511/blob/main/cuda_class/class_plan.md) |
 | Everything else (memory, atomics, the queue, chunks, Amdahl, containers, tools, libraries) | the sections below |
 
 **Documents in this folder:**
@@ -39,7 +39,7 @@ Status tags: **[decided]** a choice made for EP4 · **[measured]** checked on th
 - [jobs_and_passes.md](jobs_and_passes.md): jobs, observers, passes, idempotent runs, machine analysis.
 - [driver.md](driver.md): the Python driver's commands, local and remote, and the scaling sweeps and analysis.
 - [experiments/](experiments/) and [figures/](figures/): small scripts behind the measurements, and their plots.
-- For the class: [../cuda_class/class_plan.md](../cuda_class/class_plan.md), [../cuda_class/nsight.md](../cuda_class/nsight.md).
+- For the class: [../cuda_class/class_plan.md](https://github.com/welt00n/aga511/blob/main/cuda_class/class_plan.md), [../cuda_class/nsight.md](https://github.com/welt00n/aga511/blob/main/cuda_class/nsight.md).
 
 ---
 
@@ -161,7 +161,7 @@ Status tags: **[decided]** a choice made for EP4 · **[measured]** checked on th
   - GPU performance counters need permission on Windows (NVIDIA Control Panel / App → Developer → Manage GPU Performance Counters → allow all users), otherwise `ERR_NVGPUCTRPERM`.
   - Some nsys system-level features are limited under WSL.
   - The Windows GUIs open the report files.
-- **First profile: EP3's Buffon in `nsys`.** **[measured]** Full notes for the class: [`../cuda_class/nsight.md`](../cuda_class/nsight.md).
+- **First profile: EP3's Buffon in `nsys`.** **[measured]** Full notes for the class: [`../cuda_class/nsight.md`](https://github.com/welt00n/aga511/blob/main/cuda_class/nsight.md).
   - The kernel took 1.4794 s on the GPU's clock vs 1.4795 s on EP3's own timer: the cheap timer is right.
   - The serial part (~0.15 s) is CUDA context creation: 154 ms between the first CUDA call and the first `cudaMalloc`, ~400 `ioctl` calls into the driver. Allocations, copies and launches together take ~3 ms.
   - `nsys` added ~0.4 s at start-up but did not change the kernel time.

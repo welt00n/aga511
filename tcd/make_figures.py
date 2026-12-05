@@ -263,9 +263,9 @@ def costs_figure():
         positions = [index + offset for index in range(len(sizes))]
         memory.bar(positions, [row["bytes"] / 1e9 for row in chosen], width * 0.92, color=color,
                    label=f"{observers} observadores")
-    for machine, gigabytes, style in (("laptop", free["laptop"], "--"), ("A30", free["A30"], ":")):
+    for where, gigabytes, style in (("no laptop", free["laptop"], "--"), ("na A30", free["A30"], ":")):
         memory.axhline(gigabytes, color=INK, linestyle=style, linewidth=1.6)
-        memory.text(-0.45, gigabytes + 1.2, f"livre no {machine}: {comma(gigabytes)} GB", fontsize=13, color=INK)
+        memory.text(-0.45, gigabytes + 1.2, f"livre {where}: {comma(gigabytes)} GB", fontsize=13, color=INK)
     memory.set_xticks(range(len(sizes)), [f"{size}²" for size in sizes])
     memory.set_xlabel("tamanho da imagem (300 quadros)")
     memory.set_ylabel("a imagem (GB)")

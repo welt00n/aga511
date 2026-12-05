@@ -5,22 +5,22 @@
 - [ ] Laptop charger.
 
 ## At IAG (on its network)
-1. Log in, and change the shared password right away:
+1. Log in (`<login>` and `<a30-host>`: the course account and the A30's address, as IAG gave them), and change the shared password right away:
    ```
-   ssh AGA0511_welton@pituna.iag.usp.br
+   ssh <login>@<a30-host>
    passwd
    ```
 2. Look around (GPU free? CUDA, git, conda? disk?):
    ```
    nvidia-smi && which nvcc git conda; df -h /dados
    ```
-3. Get the code, in your home (`/dados/AGA0511_welton`):
+3. Get the code, in your home (`/dados/<login>`):
    ```
    git clone https://github.com/welt00n/aga511 && cd aga511/EP4
    ```
    If the push didn't happen, from the laptop instead:
    ```
-   scp ~/aga511-code.tar.gz AGA0511_welton@pituna.iag.usp.br:/dados/AGA0511_welton/
+   scp ~/aga511-code.tar.gz <login>@<a30-host>:/dados/<login>/
    ```
    and on pituna: `mkdir aga511 && tar -xzf aga511-code.tar.gz -C aga511 && cd aga511/EP4`
 4. The environment (conda-forge only):
@@ -38,9 +38,9 @@
    - `nvcc` not found: `ls -d /usr/local/cuda*`, then `export CUDA_HOME=/usr/local/cuda-XX` and run again.
 6. Bring back (from the laptop, still on IAG's network) the folders `run_a30.sh` prints at the end:
    ```
-   scp -r AGA0511_welton@pituna.iag.usp.br:/dados/AGA0511_welton/aga511/EP4/runs/measure/<folder> ~/aga511/EP4/runs/measure/
-   scp -r AGA0511_welton@pituna.iag.usp.br:/dados/AGA0511_welton/aga511/EP4/runs/make/<folder> ~/aga511/EP4/runs/make/
-   scp AGA0511_welton@pituna.iag.usp.br:/dados/AGA0511_welton/aga511/EP4/runs/a30_*.log ~/aga511/EP4/runs/
+   scp -r <login>@<a30-host>:/dados/<login>/aga511/EP4/runs/measure/<folder> ~/aga511/EP4/runs/measure/
+   scp -r <login>@<a30-host>:/dados/<login>/aga511/EP4/runs/make/<folder> ~/aga511/EP4/runs/make/
+   scp <login>@<a30-host>:/dados/<login>/aga511/EP4/runs/a30_*.log ~/aga511/EP4/runs/
    ```
 
 ## Worth noting while there (for the class)

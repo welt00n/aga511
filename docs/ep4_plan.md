@@ -22,7 +22,7 @@ Chapter = act of the talk. The minutes are for the talk; the TCD has no limit.
 | 0.1 | the assignment | the professor's project: the image of a spotted star by Monte Carlo, photons from the surface to observers, a video of the rotation (`EP2/docs/02 - projeto.pdf`, slides 14–16) | — |
 | 0.2 | from EP2 to EP4 | EP2: the sequential C program, 100×100 images and 10¹¹ photons in a day (EP2 report, p. 4). EP4: the same physics, checked against EP2, on the GPU, 1024² and 2048² images with 10¹³ photons. The four questions of the work: is it right, how fast, how does it scale, what does it cost | `runs/make/…-2048-…`, the ladder |
 
-**Done 2026-11-28:** written ([00_introducao.md](../tcd/00_introducao.md)); slides and script in `parts/10_introducao.html`, `notes/10_introducao.md`.
+**Done 2026-11-28:** written ([00_introducao.md](https://github.com/welt00n/aga511/blob/main/tcd/00_introducao.md)); slides and script in `parts/10_introducao.html`, `notes/10_introducao.md`.
 
 ### 1. A estrela: o modelo e o Monte Carlo (talk: 10 slides, ~14 min)
 | § | the bit | what it explains | the code to review | the evidence |
@@ -38,7 +38,7 @@ Chapter = act of the talk. The minutes are for the talk; the TCD has no limit.
 | 1.9 | how many photons | counts are Poisson, so SNR = √counts; the expected count per pixel N/(n_μ·frames) · (4/size²) · (1 + aμ)/(π(1 + 2a/3)), whose denominator is the disk's integrated brightness; N for an SNR at the limb; the blur of the boxes (11 px at the equator, 105 px in the polar box at 1024², 300 frames) | `lab/snr.py`, `lab/blur.py`, `lab/budget.py` | the ladder: measured = predicted within 1% from 10⁹ to 10¹³; the 2048² run's SNR |
 | 1.10 | the physics checked | EP4's sequential engine against EP2's program, with independent photons | — | χ²/dof = 1.0033 over 10 350 pixels (+0.24σ), `runs/checks/2026-11-22_11-29-37-ep2-cpu64` (code `72b86b63cbf7`) |
 
-**Done 2026-11-28:** the five steps for all ten sections. Reviewed (every equation matches the code; the findings are in the roadmap's log), written ([01_estrela.md](../tcd/01_estrela.md)), slides and script in `parts/20_estrela.html` (diagrams by `make_star_diagrams.py`), `notes/20_estrela.md`. Two additions to the evidence: the spots' blocked share, 0.412228% against 0.412227% predicted (`research/spot_fractions.py`); and the EP2 check, retired from the code on 2026-11-22, is cited as the record of its last run.
+**Done 2026-11-28:** the five steps for all ten sections. Reviewed (every equation matches the code; the findings are in the roadmap's log), written ([01_estrela.md](https://github.com/welt00n/aga511/blob/main/tcd/01_estrela.md)), slides and script in `parts/20_estrela.html` (diagrams by `make_star_diagrams.py`), `notes/20_estrela.md`. Two additions to the evidence: the spots' blocked share, 0.412228% against 0.412227% predicted (`research/spot_fractions.py`); and the EP2 check, retired from the code on 2026-11-22, is cited as the record of its last run.
 
 ### 2. A implementação sequencial (talk: 7 slides, ~8 min)
 | § | the bit | what it explains | the code to review | the evidence |
@@ -51,7 +51,7 @@ Chapter = act of the talk. The minutes are for the talk; the TCD has no limit.
 | 2.6 | two precisions | `real` is `double` or `float`; two builds of one source | `real.cuh`; `lab/build.py` (`-DSTAR_FP32`) | FP32 vs FP64: 7.2·10⁻⁴ of the photons move (`parts/validation.json`) |
 | 2.7 | the sequential time | one core: the time per photon, and the phases of a run | `run/pass.cu` (the phases) | `research/cpu_baseline.py`; `runs/speeds.json` |
 
-**Done 2026-11-29:** reviewed (nothing to fix), written ([02_sequencial.md](../tcd/02_sequencial.md)), slides and script in `parts/30_sequencial.html`, `notes/30_sequencial.md`. No CPU speed in FP32 was ever measured, so 2.7 gives FP64 only.
+**Done 2026-11-29:** reviewed (nothing to fix), written ([02_sequencial.md](https://github.com/welt00n/aga511/blob/main/tcd/02_sequencial.md)), slides and script in `parts/30_sequencial.html`, `notes/30_sequencial.md`. No CPU speed in FP32 was ever measured, so 2.7 gives FP64 only.
 
 ### 3. A implementação em CUDA (talk: 9 slides, ~12 min)
 | § | the bit | what it explains | the code to review | the evidence |
@@ -67,7 +67,7 @@ Chapter = act of the talk. The minutes are for the talk; the TCD has no limit.
 | 3.9 | precision on the GPU | FMA and the math library change the last bit; FP64 still lands on the same pixel, FP32 sometimes not | `real.cuh`; the `no_fma` variant | GPU = CPU in FP64, bit for bit; FP32 3·10⁻⁴ moved |
 | 3.10 | the validation, in six levels | the generator (1–3), the division (4), the physics (5), the statistics (6) | `lab/checks.py`, `lab/testing.py` | `main.py test`; `parts/validation.json`; laptop = A30 (`compare`) |
 
-**Done 2026-11-29:** reviewed (nothing to fix in the code), written ([03_cuda.md](../tcd/03_cuda.md)), slides and script in `parts/40_cuda.html`, `notes/40_cuda.md`. 3.6 corrected with the A30 (constant vs global is occupancy there); 3.8's evidence is now `research/sm_mask_same_image.py`. The Philox analysis is done too (2026-11-29): `research/philox_streams.py`, its figure in 3.5 and a slide after "Os pedaços nunca repetem números"; the Salmon et al. citation checked in the paper (the abstract: BigCrush, for all their counter-based generators).
+**Done 2026-11-29:** reviewed (nothing to fix in the code), written ([03_cuda.md](https://github.com/welt00n/aga511/blob/main/tcd/03_cuda.md)), slides and script in `parts/40_cuda.html`, `notes/40_cuda.md`. 3.6 corrected with the A30 (constant vs global is occupancy there); 3.8's evidence is now `research/sm_mask_same_image.py`. The Philox analysis is done too (2026-11-29): `research/philox_streams.py`, its figure in 3.5 and a slide after "Os pedaços nunca repetem números"; the Salmon et al. citation checked in the paper (the abstract: BigCrush, for all their counter-based generators).
 
 ### 4. As análises (talk: 14 slides, ~20 min)
 Each analysis is reviewed for its **method** (what runs, the N, the repeats, the statistic), its **result**, and its **caveats**, then written.
@@ -87,7 +87,7 @@ Each analysis is reviewed for its **method** (what runs, the N, the repeats, the
 | 4.11 | the results | the 2048² image; the SNR ladder | `runs/make/…` |
 | 4.12 | a fair comparison | the SM as the unit; one SM against one CPU core | `parts/speed.json`; `research/cpu_baseline.py` |
 
-**Done 2026-11-29:** reviewed and written ([04_analises.md](../tcd/04_analises.md)); part 5 reworked (`parts/50_analises.html`): the EP3 slide out, a slide on how a measurement is made, the A30's 2048² time kept as a prediction (the run was interrupted, and the user could not go back to IAG). Three of its slides moved to the Extras for time.
+**Done 2026-11-29:** reviewed and written ([04_analises.md](https://github.com/welt00n/aga511/blob/main/tcd/04_analises.md)); part 5 reworked (`parts/50_analises.html`): the EP3 slide out, a slide on how a measurement is made, the A30's 2048² time kept as a prediction (the run was interrupted, and the user could not go back to IAG). Three of its slides moved to the Extras for time.
 
 ### 5. Conclusão (talk: 3 slides, ~3 min)
 What worked, the three lessons, the limits (pixel-sharp images need another algorithm; the serial part is the image), and how to reproduce every number. The TCD adds an appendix: the commands, the code map (`code_guide.md`), the research scripts.

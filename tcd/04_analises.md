@@ -1,6 +1,6 @@
 # As análises
 
-Este capítulo reúne tudo o que foi medido, nas duas GPUs: a do laptop (NVIDIA GeForce RTX 5070 Laptop, 36 SMs, capacidade 12.0, CUDA 13.3) e a A30 do IAG (56 SMs, capacidade 8.0, CUDA 11.5). Cada análise vem com o método, o resultado e as ressalvas. Os números são das medições `runs/measure/2026-11-22_20-25-24-Welton-all` (laptop) e `runs/measure/2026-11-23_16-18-11-pituna-all` (A30), e da comparação entre as duas, `runs/compare/2026-11-23_21-25-43-Welton-vs-pituna`.
+Este capítulo reúne tudo o que foi medido, nas duas GPUs: a do laptop (NVIDIA GeForce RTX 5070 Laptop, 36 SMs, capacidade 12.0, CUDA 13.3) e a A30 do IAG (56 SMs, capacidade 8.0, CUDA 11.5). Cada análise vem com o método, o resultado e as ressalvas. Os números são das medições `runs/measure/2026-11-22_20-25-24-Welton-all` (laptop) e `runs/measure/2026-11-23_16-18-11-pituna-all` (A30), e da comparação entre as duas, `runs/compare/2026-11-23_21-25-43-Welton-vs-pituna`.
 
 ## O laboratório: como uma medida é feita
 
@@ -31,16 +31,16 @@ As medidas da seção 3.5 respondem à pergunta que este trabalho se propôs: os
 
 | GPU | precisão | um SM | todos os SMs | todos / um |
 |---|---|---|---|---|
-| laptop (36 SMs) | FP32 | $3{,}15 \times 10^8$ | $1{,}11 \times 10^{10}$ | 35,3 |
+| laptop (36 SMs) | FP32 | $3{,}15 \times 10^8$ | $1{,}11 \times 10^{10}$ | 35,3 |
 | laptop | FP64 | $1{,}84 \times 10^7$ | $6{,}69 \times 10^8$ | 36,3 |
-| A30 (56 SMs) | FP32 | $1{,}57 \times 10^8$ | $8{,}59 \times 10^9$ | 54,9 |
+| A30 (56 SMs) | FP32 | $1{,}57 \times 10^8$ | $8{,}59 \times 10^9$ | 54,9 |
 | A30 | FP64 | $9{,}88 \times 10^7$ | $4{,}81 \times 10^9$ | 48,7 |
 
 Fótons por segundo (`parts/speed.json`). Na GPU do laptop, FP32 é 16,6 vezes mais rápido que FP64; na A30, só 1,8 vez.
 
 **Por que 16,6 e não 64.** Um SM do laptop tem duas unidades de FP64 contra 128 faixas de FP32: a razão de pico é 1:64. O kernel não é só aritmética de ponto flutuante: o Philox, os índices, as caixas e os pixels são contas inteiras, e senos e cossenos usam outra unidade. O código FP64 compilado mostra onde está o custo: 1 063 das suas 2 744 instruções são `NOP`s, 592 delas entre duas instruções FP64 (`research/nop_runs.py`, que lê o código de máquina). Elas fazem o warp esperar o resultado das poucas unidades de FP64. O código FP32 tem 87 `NOP`s em 1 520 instruções. A contagem é estática, do código, e não do que executa; a leitura dos `NOP`s como esperas é de uma investigação, não do laboratório.
 
-**Por SM e por GHz,** as duas GPUs fazem o mesmo em FP32: $1{,}13 \times 10^8$ fótons por SM por GHz no laptop, $1{,}08 \times 10^8$ na A30. O laptop ganha em FP32 só no clock (36 SMs a 2,7 GHz contra 56 a 1,4 GHz). Em FP64, a A30 faz 10,5 vezes mais por SM por ciclo, porque tem 32 unidades de FP64 por SM, e não 2.
+**Por SM e por GHz,** as duas GPUs fazem o mesmo em FP32: $1{,}13 \times 10^8$ fótons por SM por GHz no laptop, $1{,}08 \times 10^8$ na A30. O laptop ganha em FP32 só no clock (36 SMs a 2,7 GHz contra 56 a 1,4 GHz). Em FP64, a A30 faz 10,5 vezes mais por SM por ciclo, porque tem 32 unidades de FP64 por SM, e não 2.
 
 ## Dentro do kernel
 
@@ -61,41 +61,41 @@ O guia de programação da CUDA (NVIDIA, 2026, seção 2.3.7) chama de boa prát
 | instruções | 1,000 | 1,015 | 1,035 | 1,070 | 1,090 | 1,131 |
 | ciclos | 1,000 | 0,999 | 1,001 | 1,049 | 1,072 | 1,097 |
 
-No laptop, mais ocupação não acelera: até 0,67 os ciclos ficam iguais, e depois pioram até 10%. Tirar registradores custa instruções. Antes de derramar, o compilador recalcula valores em vez de guardá-los (em FP32 a 55 registradores, sem nenhum derramamento, são 4,7% mais instruções e 1,1% mais ciclos); depois, cada valor derramado vira uma escrita e uma leitura na memória local, que mora na memória da placa, atrás da L1. Mais warps só pagariam se o SM ficasse parado à espera da memória, e aqui ele não fica: em FP64, a espera é na unidade de FP64 (seção anterior), e mais warps não criam unidades.
+No laptop, mais ocupação não acelera: até 0,67 os ciclos ficam iguais, e depois pioram até 10%. Tirar registradores custa instruções. Antes de derramar, o compilador recalcula valores em vez de guardá-los (em FP32 a 55 registradores, sem nenhum derramamento, são 4,7% mais instruções e 1,1% mais ciclos); depois, cada valor derramado vira uma escrita e uma leitura na memória local, que mora na memória da placa, atrás da L1. Mais warps só pagariam se o SM ficasse parado à espera da memória, e aqui ele não fica: em FP64, a espera é na unidade de FP64 (seção 4.4), e mais warps não criam unidades.
 
 **Na A30, o contrário.** Sem limite, o kernel em FP64 usa 102 registradores, ocupação 0,25. Limitado a 72, a ocupação vai a 0,44, com 48 bytes derramados e 6% mais instruções, e os ciclos caem 14% (a 64 registradores, o tempo cai 15%). Em FP32 o ganho é de 2%. A A30 tem 32 unidades de FP64 por SM: a fila nas unidades some, e o que limita volta a ser a latência, que mais warps escondem. O mesmo experimento, a resposta oposta: a recomendação do guia vale para a A30 e não para o laptop, porque o gargalo é outro. Em todos os limites, nas duas GPUs, a imagem é a mesma.
 
-![Os ciclos do kernel, relativos aos do kernel sem limite de registradores, contra a ocupação que cada limite dá, em FP64 e em FP32. No laptop, à esquerda, a curva só sobe; na A30, em FP64, ela desce 14% antes de subir. Pontos com a mesma ocupação são limites diferentes que dão o mesmo número de warps por SM (seção 3.6).](figures/ocupacao.png){width=100%}
+![Os ciclos do kernel, relativos aos do kernel sem limite de registradores, contra a ocupação que cada limite dá, em FP64 e em FP32. No laptop, à esquerda, a curva só sobe; na A30, em FP64, ela desce 14% antes de subir. Pontos com a mesma ocupação são limites diferentes que dão o mesmo número de warps por SM (seção 3.7).](figures/ocupacao.png){width=100%}
 
 ## A escala forte
 
-A escala forte mantém $N$ e aumenta os SMs: $4 \times 10^9$ fótons em FP64, 1024², 300 quadros, 4 observadores, de 1 a 36 SMs no laptop (`parts/scaling.json`).
+A escala forte mantém $N$ e aumenta os SMs: $4 \times 10^9$ fótons em FP64, 1024², 300 quadros, 4 observadores, de 1 a 36 SMs no laptop (`parts/scaling.json`).
 
-| FP64, $N = 4 \times 10^9$ | 1 SM | 36 SMs | aceleração |
+| FP64, $N = 4 \times 10^9$ | 1 SM | 36 SMs | aceleração |
 |---|---|---|---|
-| os fótons | 216,9 s | 6,0 s | 36,3× |
+| os fótons | 216,9 s | 5,98 s | 36,3× |
 | em ciclos | | | 36,1× |
-| a execução inteira | 223,5 s | 11,5 s | 19,3× |
+| a execução inteira | 223,5 s | 11,55 s | 19,3× |
 
-Os fótons escalam quase perfeitamente (figura 12). A execução inteira, não: o resto do tempo (preparar, copiar de volta e, sobretudo, salvar os 5 GB da imagem, 4,3 a 4,9 s) não muda com os SMs. Em 1 SM os fótons são 97% do tempo; em 36, 52% (figura 13). Pela lei de Amdahl (1967), $S(n) = 1/(s + p/n)$, o ajuste da execução inteira dá $p = 0{,}974$, e o teto, com SMs sem fim, seria $1/s \approx 38$. **A parte serial é salvar a imagem, e ela é fixa:** com este $N$, pequeno de propósito para que a execução em 1 SM termine em 4 minutos, ela pesa muito; numa imagem de verdade, quase nada (seção 4.10).
+Os fótons escalam quase perfeitamente (figura 12). A execução inteira, não: o resto do tempo (preparar, copiar de volta e, sobretudo, salvar os 5 GB da imagem, 4,3 a 4,9 s) não muda com os SMs. Em 1 SM os fótons são 97% do tempo; em 36, 52% (figura 13). Pela lei de Amdahl (1967), $S(n) = 1/(s + p/n)$, o ajuste da execução inteira dá $p = 0{,}974$, e o teto, com SMs sem fim, seria $1/s \approx 38$. **A parte serial é salvar a imagem, e ela é fixa:** com este $N$, pequeno de propósito para que a execução em 1 SM termine em 4 minutos, ela pesa muito; numa imagem de verdade, quase nada (seção 4.10).
 
-![A escala forte no laptop, em FP64, com $N = 4 \times 10^9$. À esquerda, a aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas dos fótons quase coincidem com a ideal. À direita, o clock dos SMs durante os fótons, em FP64: a aceleração em segundos é a em ciclos vezes $f(n)/f(1)$.](figures/amdahl_laptop.png){width=100%}
+![A escala forte no laptop, em FP64, com $N = 4 \times 10^9$. À esquerda, a aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas dos fótons quase coincidem com a ideal. À direita, o clock dos SMs durante os fótons, em FP64: a aceleração em segundos é a em ciclos vezes $f(n)/f(1)$.](figures/amdahl_laptop.png){width=100%}
 
-![Para onde vai o tempo da execução inteira em 1 SM e em 36 SMs (laptop, FP64, $N = 4 \times 10^9$). Salvar a imagem leva o mesmo tempo nos dois casos: em 1 SM é uma fatia fina, em 36 SMs é 37% do total.](figures/fases.png){width=90%}
+![Para onde vai o tempo da execução inteira em 1 SM e em 36 SMs (laptop, FP64, $N = 4 \times 10^9$). Salvar a imagem leva o mesmo tempo nos dois casos: em 1 SM é uma fatia fina, em 36 SMs é 37% do total.](figures/fases.png){width=90%}
 
-**O clock** (figura 12, à direita). A aceleração em segundos é a em ciclos vezes a razão entre os clocks durante os fótons, $f(n)/f(1)$. Em FP64, o clock fica perto de 2,88 GHz, e segundos e ciclos coincidem (36,3× e 36,1×; os dois passam de 36 por menos de 1%: 36,1 em ciclos é 36 dentro da precisão de três repetições, e 36,3 é 36,1 vezes a razão dos clocks, 2,878/2,867); as quedas de até 7% em 2 e 3 SMs foram medidas e não investigadas. Em FP32, o clock de 1 SM, a referência, é 2,81 GHz; de 2 a 24 SMs fica entre 2,87 e 2,90, e com os 36 cai para 2,73, no limite de potência (`research/clock_reasons.py`). Por isso, em segundos, os pontos de 2 a 24 SMs passam um pouco do ideal, e o de 36 fica abaixo: 36,3× em ciclos, $36{,}3 \times 2{,}73/2{,}81 = 35{,}3$× em segundos. É também por isso que o ajuste de Amdahl dos fótons em FP32, em segundos, dá $p$ um pouco acima de 1: não é física, é o clock.
+**O clock** (figura 12, à direita). A aceleração em segundos é a em ciclos vezes a razão entre os clocks durante os fótons, $f(n)/f(1)$. Em FP64, o clock fica perto de 2,88 GHz, e segundos e ciclos coincidem (36,3× e 36,1×; os dois passam de 36 por menos de 1%: 36,1 em ciclos é 36 dentro da precisão de três repetições, e 36,3 é 36,1 vezes a razão dos clocks, 2,878/2,867); as quedas de até 7% em 2 e 3 SMs foram medidas e não investigadas. Em FP32, o clock de 1 SM, a referência, é 2,81 GHz; de 2 a 24 SMs fica entre 2,87 e 2,90, e com os 36 cai para 2,73, no limite de potência (`research/clock_reasons.py`). Por isso, em segundos, os pontos de 2 a 24 SMs passam um pouco do ideal, e o de 36 fica abaixo: 36,3× em ciclos, $36{,}3 \times 2{,}73/2{,}81 = 35{,}3$× em segundos. É também por isso que o ajuste de Amdahl dos fótons em FP32, em segundos, dá $p$ um pouco acima de 1: não é física, é o clock.
 
 ## p(N): a fração paralela cresce com N
 
-**A fração paralela cresce com $N$.** O mesmo $N$ em 1 e em 36 SMs, para três valores de $N$, em FP32: $p = (1 - 1/S)/(1 - 1/36)$ fica em 0,998 a 0,999 nos fótons, mas sobe de 0,921 ($2 \times 10^{10}$ fótons) a 0,965 ($5 \times 10^{10}$) e 0,980 ($10^{11}$) na execução inteira. A parte serial, salvar a imagem, é fixa; a paralela cresce com $N$. Na A30, 0,911, 0,946 e 0,986 (figura 14).
+**A fração paralela cresce com $N$.** O mesmo $N$ em 1 e em 36 SMs, para três valores de $N$, em FP32: $p = (1 - 1/S)/(1 - 1/36)$ fica em 0,998 a 0,999 nos fótons, mas sobe de 0,921 ($2 \times 10^{10}$ fótons) a 0,965 ($5 \times 10^{10}$) e 0,980 ($10^{11}$) na execução inteira. A parte serial, salvar a imagem, é fixa; a paralela cresce com $N$. Na A30, 0,911, 0,946 e 0,986 (figura 14).
 
-![A fração paralela $p$, calculada da aceleração de 1 SM para todos com o mesmo $N$, em FP32, nas duas GPUs. Nos fótons, $p$ fica perto de 1. Na execução inteira, $p$ cresce com $N$, porque a parte serial, salvar a imagem, não cresce.](figures/p_de_n.png){width=82%}
+![A fração paralela $p$, calculada da aceleração de 1 SM para todos com o mesmo $N$, em FP32, nas duas GPUs. Nos fótons, $p$ fica perto de 1. Na execução inteira, $p$ cresce com $N$, porque a parte serial, salvar a imagem, não cresce.](figures/p_de_n.png){width=82%}
 
 ## A A30
 
-Em 56 SMs, em FP64, os fótons aceleram 48,7 vezes ($p = 0{,}9969$), e 55,7 vezes em ciclos: o clock durante os fótons cai de 1,44 GHz num SM para 1,26 GHz com todos, e $55{,}7 \times 1{,}255/1{,}436 = 48{,}7$: a diferença inteira (figura 15, à direita). A causa dessa queda na A30 não foi medida; no laptop, a do FP32 é o limite de potência. Mas a execução inteira acelera só 2,9 vezes ($p = 0{,}77$, teto $1/s \approx 4$; figura 15). Com $3 \times 10^9$ fótons, em 56 SMs os fótons levam 0,6 s, e salvar os 5 GB, 13 s.
+Em 56 SMs, em FP64, os fótons aceleram 48,7 vezes ($p = 0{,}9969$), e 55,7 vezes em ciclos: o clock durante os fótons cai de 1,44 GHz num SM para 1,26 GHz com todos, e $55{,}7 \times 1{,}255/1{,}436 = 48{,}7$: a diferença inteira (figura 15, à direita). A causa dessa queda na A30 não foi medida; no laptop, a do FP32 é o limite de potência. Mas a execução inteira acelera só 2,9 vezes ($p = 0{,}77$, teto $1/s \approx 4$; figura 15). Com $3 \times 10^9$ fótons, em 56 SMs os fótons levam 0,6 s, e salvar os 5 GB, 13 s.
 
-![A escala forte na A30, em FP64, com $N = 3 \times 10^9$. À esquerda, os fótons escalam até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao tempo de salvar a imagem no disco compartilhado. À direita, o clock durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a diferença entre os 55,7× em ciclos e os 48,7× em segundos.](figures/amdahl_a30.png){width=100%}
+![A escala forte na A30, em FP64, com $N = 3 \times 10^9$. À esquerda, os fótons escalam até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao tempo de salvar a imagem no disco compartilhado. À direita, o clock durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a diferença entre os 55,7× em ciclos e os 48,7× em segundos.](figures/amdahl_a30.png){width=100%}
 
 **O disco.** Na A30, a imagem é salva num disco compartilhado do IAG (`/dados`), e o tempo de salvar variou com a hora, não com os SMs: de 6 a 35 s ao longo da medição, com mediana de 12,1 s numa meia hora em que outro usuário escrevia centenas de gigabytes, e de 7 a 8 s depois (`research/a30_save_noise.py`). No laptop, salvar leva de 4,3 a 4,9 s. A ressalva é dupla: o $N$ foi escolhido para o laptop, e na A30 ele é pequeno demais, porque os fótons acabam em menos de um segundo; e o tempo da execução inteira na A30 mede tanto o disco quanto a GPU. A escala fraca mostra o mesmo (apêndice E): a eficiência dos fótons é 1,0, e o que sobra é o disco.
 
@@ -114,9 +114,9 @@ Pela tabela de custos, com a velocidade medida em FP32 no laptop, a imagem de 20
 
 **A execução inteira com $N$ grande.** Com a parte serial medida (5,5 s, salvar e preparar) e as velocidades de um SM e de todos, a aceleração da execução inteira prevista em FP64 é de 19,3 com $4 \times 10^9$ fótons (medido: 19,3), 35,0 com $10^{11}$ e 36,1 com $10^{12}$: a parte serial deixa de importar quando os fótons dominam (uma previsão do modelo, a partir das medidas). Nas imagens de verdade, isso está medido: a 1024² com SNR 10 ($N = 3{,}9 \times 10^{12}$, FP32, 7 observadores, 2 passes), 770 s de fótons e 11 s do resto, 1,5% da execução; a 2048² ($N = 1{,}56 \times 10^{13}$, 4 passes), 5 586 s de fótons e 20 s do resto, 0,35% (`runs/make/2026-11-22_20-07-02-1024-f300-gpu32-snr10` e `runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10`).
 
-**Medido em FP32, com $N = 10^{11}$** (`research/strong_large_n.py`, 2026-12-01; figura 17). A mesma estrela, com $10^{11}$ fótons em FP32, de 1 a 36 SMs, duas repetições, medianas. A previsão acima é em FP64, em que o clock fica constante; em FP32, com todos os SMs, ele não fica. Em ciclos, os fótons aceleram 36,2 vezes em 36 SMs: o trabalho escala. De 6 a 36 SMs, SMs × ciclos fica constante em 0,2%; as execuções em 1 a 3 SMs, as mais longas, custam de 0,5% a 1,3% mais ciclos, e as suas duas repetições diferem de 1% a 2% (medido, não investigado): por isso 36,2 e não 36, e, tomando 4 SMs como referência, de 4 para 36 SMs a aceleração é 9,0 vezes, o que equivale a 36,0 sobre 1 SM. Em segundos, 28,8 vezes: o clock durante os fótons fica entre 2,77 e 2,81 GHz até 24 SMs e cai para 2,20 GHz com os 36, e $36{,}2 \times 2{,}20/2{,}77 = 28{,}8$. A execução inteira acelera 18,0 vezes (332,9 s em 1 SM, 18,5 s em 36), e o ajuste de Amdahl nos pontos dá $p = 0{,}981$, com o ponto de 36 SMs abaixo da curva, pelo clock. Em 22/11, com o mesmo $N$ e só nas duas pontas (seção 4.8), os fótons levaram 9,1 s em 36 SMs e a execução inteira acelerou 21,4 vezes; nesta medida, com o clock mais baixo, 11,2 s e 18,0 vezes. A causa medida em 22/11 é o limite de potência do laptop, que varia de 85 a 115 W (`research/clock_reasons.py`); nesta medida ela não foi registrada. Com $N$ grande, em FP32 no laptop, o que limita a execução inteira em 36 SMs é a potência, e não salvar a imagem.
+**Medido em FP32, com $N = 10^{11}$** (`research/strong_large_n.py`, 1º/12; figura 17). A mesma estrela, com $10^{11}$ fótons em FP32, de 1 a 36 SMs, duas repetições, medianas. A previsão acima é em FP64, em que o clock fica constante; em FP32, com todos os SMs, ele não fica. Em ciclos, os fótons aceleram 36,2 vezes em 36 SMs: o trabalho escala. De 6 a 36 SMs, SMs × ciclos fica constante em 0,2%; as execuções em 1 a 3 SMs, as mais longas, custam de 0,5% a 1,3% mais ciclos, e as suas duas repetições diferem de 1% a 2% (medido, não investigado): por isso 36,2 e não 36, e, tomando 4 SMs como referência, de 4 para 36 SMs a aceleração é 9,0 vezes, o que equivale a 36,0 sobre 1 SM. Em segundos, 28,8 vezes: o clock durante os fótons fica entre 2,77 e 2,81 GHz até 24 SMs e cai para 2,20 GHz com os 36, e $36{,}2 \times 2{,}20/2{,}77 = 28{,}8$. A execução inteira acelera 18,0 vezes (332,9 s em 1 SM, 18,5 s em 36), e o ajuste de Amdahl nos pontos dá $p = 0{,}981$, com o ponto de 36 SMs abaixo da curva, pelo clock. Em 22/11, com o mesmo $N$ e só nas duas pontas (seção 4.8), os fótons levaram 9,1 s em 36 SMs e a execução inteira acelerou 21,4 vezes; nesta medida, com o clock mais baixo, 11,2 s e 18,0 vezes. A causa medida em 22/11 é o limite de potência do laptop, que varia de 85 a 115 W (`research/clock_reasons.py`); nesta medida ela não foi registrada. Em 36 SMs, os dois limites se somam: salvar a imagem e preparar levam 7,4 s, 40% da execução, e o clock mais baixo alonga os fótons de 8,9 s (o tempo que a aceleração em ciclos daria) para 11,2 s.
 
-![A escala forte no laptop, em FP32, com $N = 10^{11}$. À esquerda, os fótons em ciclos ficam no ideal até os 36 SMs, e em segundos param em 28,8×; a execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo com os 36.](figures/amdahl_n_grande.png){width=100%}
+![A escala forte no laptop, em FP32, com $N = 10^{11}$. À esquerda, os fótons em ciclos ficam no ideal até os 36 SMs, e em segundos param em 28,8×; a execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo com os 36.](figures/amdahl_n_grande.png){width=100%}
 
 ## Os resultados
 
@@ -126,6 +126,6 @@ Pela tabela de custos, com a velocidade medida em FP32 no laptop, a imagem de 20
 
 ## Uma comparação justa
 
-"A GPU é 100 vezes mais rápida que a CPU" costuma comparar uma GPU inteira com um núcleo de um programa sequencial, e é um erro conhecido (Lee et al., 2010). Este trabalho mede a GPU contra ela mesma: um SM, e depois todos, com o mesmo código e o mesmo $N$. Isso dá um número que se defende, 36,3 vezes em 36 SMs, em FP64, e uma unidade de comparação: o SM.
+"A GPU é 100 vezes mais rápida que a CPU" costuma comparar uma GPU inteira com um núcleo de um programa sequencial, e é um erro conhecido (Lee et al., 2010). Este trabalho mede a GPU contra ela mesma: um SM, e depois todos, com o mesmo código e o mesmo $N$. Isso dá um número que se defende, 36,3 vezes em 36 SMs, em FP64, e uma unidade de comparação: o SM.
 
 A CPU serve para outra coisa: dizer que a GPU dá a resposta certa. Mesmo assim, a comparação de unidade com unidade é instrutiva: em FP64, um SM do laptop traça $1{,}84 \times 10^7$ fótons por segundo, e um núcleo da CPU do mesmo laptop, de 7,6 a 9,4 milhões (seção 2.7): um SM vale uns dois núcleos. Toda aceleração deste texto diz contra o quê foi medida: os fótons ou a execução inteira, em segundos ou em ciclos.

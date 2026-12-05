@@ -42,7 +42,7 @@ scaled speedup  S(n) = (s′ + n·p′) / (s′ + p′) = s′ + n·p′ = n −
 ## 3. Why Gustafson matters for us
 
 1. **Our serial part does not grow with N.**
-   - In Buffon it is CUDA context creation (~0.15 s, [measured with `nsys`](../cuda_class/nsight.md#22-where-is-the-serial-part-of-amdahls-law)).
+   - In Buffon it is CUDA context creation (~0.15 s, [measured with `nsys`](https://github.com/welt00n/aga511/blob/main/cuda_class/nsight.md#22-where-is-the-serial-part-of-amdahls-law)).
    - Grow N and its share vanishes: the Gustafson situation, where adding SMs keeps paying off as long as the problem grows with them.
 2. **Monte Carlo is the textbook weak-scaling problem.** More photons means less noise, so a bigger machine is naturally used for a *better* image, not a faster identical one.
 3. **The star adds a twist: its serial part grows with the image.**

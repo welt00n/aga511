@@ -17,7 +17,7 @@ The ideas behind every choice are in [`../docs/README.md`](../docs/README.md); t
 python main.py                                   a menu: it asks, then prints the equivalent command
 python main.py test                              does it work here? (~1 min)
 python main.py make --snr 10                     pictures and videos of the star (1024², 300 frames by default)
-python main.py measure                           every measurement on this machine, with its report (~70 min on the laptop)
+python main.py measure                           every measurement on this machine, with its report (~1.5 h on the laptop)
 python main.py measure --parts kernel,occupancy  only some parts
 python main.py compare runs/measure/A runs/measure/B    two or more machines side by side
 python main.py runs                              every run so far, newest first
@@ -33,7 +33,7 @@ python main.py build --arch 80                   build every engine (here: for t
 
 - **Every product checks first and predicts:** the environment (the compiler, the GPU, other GPU work, disk, the packages, uncommitted engine code, whether the speeds were measured here), the GPU and the launch the engine will use (SMs, threads and warps per SM, registers; per precision: registers per thread, threads per block × blocks per SM, warps per SM, occupancy, threads in all), then the time, the memory, the passes and the disk of what it will run. Then it asks. `--plan` stops after the prediction; `--yes` doesn't ask.
 - **A valid measurement has a minimum N per device:** at least 1 s of photons, and at least 32 chunks of 1024 photons per resident GPU thread. On the laptop, on all SMs: ~1·10⁹ (FP64), ~1·10¹⁰ (FP32). `measure` refuses to run below it, and every timed run in it is above it; `--allow-invalid` makes a report labelled "not valid", for trying things out. Why: [`../docs/research.md`](../docs/research.md) (Q3).
-- **Image sizes: 1k minimum for measurements, 2k maximum.** `measure` traces, records and saves the showcase's own image (1024² × 300 frames × 4 observers, 5 GB per run; `--size` 1024–2048), so its serial part is that of a real high-resolution picture. `make` goes up to 2048² (`--size`); 2k is the goal, run on the A30 (on the laptop, 7 observers at 2k need 7 passes, ~3 h).
+- **Image sizes: 1k minimum for measurements, 2k maximum.** `measure` traces, records and saves the showcase's own image (1024² × 300 frames × 4 observers, 5 GB per run; `--size` 1024–2048), so its serial part is that of a real high-resolution picture. `make` goes up to 2048² (`--size`): the 2048² image with 4 observers took 1 h 43 min on the laptop, in 4 passes (7 observers would need 7).
 - **The unit of speed is the SM:** the GPU is measured against itself (one SM, then all of them), never against the CPU. The sequential CPU engine is there for correctness only: the GPU's images must equal its images bit for bit, and agree with independent ones statistically. Comparing EP4 with EP2 is a separate question, for the TCD.
 - **Each run is a folder** with `run.json` (what was asked, the machine, the status) and `summary.md` (its page); `runs/index.md` lists them all. A measurement shares its runs between parts: the reference run on all SMs is the speed row, the kernel's baseline, the uncapped register run and the strong sweep's 36-SM point, run once. `measure --continue <folder>` runs only what is missing.
 - **The engines build themselves** when the code changed: one `nvcc` call per binary, no Makefile; the code hash covers the engine's sources, the command and the `nvcc` version. Next to each binary in `engine/build/`: `.hash` and `.report` (the compiler's resource report).
@@ -182,7 +182,7 @@ At N = 10⁸, one frame has ~0.14 photons per pixel (see the planning formula in
 | | FP64 (N = 4·10⁹) | FP32 (N = 5·10¹⁰) |
 |---|---|---|
 | photons/s, one SM | 1.84·10⁷ | 3.15·10⁸ |
-| photons/s, all 36 SMs | 6.69·10⁸ | 1.11·10¹⁰ (the power cap holds the clock at ~2020 MHz) |
+| photons/s, all 36 SMs | 6.69·10⁸ | 1.11·10¹⁰ (the clock during the photons drops to 2.73 GHz, from 2.81 on one SM: the power cap) |
 | all 36 SMs vs one SM, photon phase | **36.3×** [35.2×]; 36.1× in cycles | **35.3×** [32.9×]; 36.3× in cycles |
 | FP32 / FP64 speed | 17.1× on one SM, 16.6× on all SMs | |
 | strong scaling, **whole run** (the photons + zeroing, copying back and saving 5 GB) | **19.3×** [33.7×]; Amdahl p = 0.974, ceiling 38; serial share measured 0.026 | **16.3×** [31.4×]; p = 0.971, ceiling 35; serial 0.034 |
@@ -194,12 +194,12 @@ At N = 10⁸, one frame has ~0.14 photons per pixel (see the planning formula in
 
 **Correctness at valid N (1k image):** the GPU vs the sequential CPU with independent photons (the same star, different chunks; compared in 8×8-pixel blocks so that each holds enough photons), χ²/dof 0.990; GPU = CPU bit for bit in FP64; FP32 moves 7.2·10⁻⁴ of the photons (smaller pixels, so more photons cross an edge: 1.1·10⁻⁴ at 200²), below the noise per lit pixel (0.14); the GPU's FP32 vs the CPU's 3.0·10⁻⁴.
 
-**The kernel and occupancy:** 80 / 67 registers, no spills, occupancy 0.50 / 0.58 (the registers limit it). The scene in global memory: no difference. No FMA: 1.09× the time in FP64, the same image. Capping the registers: FP64 is the same speed down to 64 registers (occupancy 0.67; 72 registers is 0.8% fewer cycles), then the spills cost up to 9% at full occupancy; FP32 is fastest uncapped. On this GPU, more warps don't help: FP64 waits on its few FP64 units, not on latency. The A30 (compiled here): 96 / 76 registers, occupancy at most 0.33 / 0.39 ([`../docs/research.md`](../docs/research.md)).
+**The kernel and occupancy:** 80 / 67 registers, no spills, occupancy 0.50 / 0.58 (the registers limit it). The scene in global memory: no difference (0.996 / 1.007 times the cycles, even though in FP64 it takes 88 registers and occupancy 0.42). No FMA: 1.07× the time in FP64, the same image. Capping the registers: FP64 is the same speed down to 64 registers (occupancy 0.67), then the spills cost up to 10% at full occupancy; FP32 is fastest uncapped. On this GPU, more warps don't help: FP64 waits on its few FP64 units, not on latency. The A30 (measured 2026-11-23): 102 / 76 registers, occupancy 0.25 / 0.38, and there capping FP64 at 72 registers saves 14% of the cycles (TCD 4.6; [`../docs/research.md`](../docs/research.md)).
 
-**The showcase** (`python main.py make --size 1024 --frames 300 --snr 10`, 2026-11-22): 1024², 300 frames, 4 observers in one pass (5.03 GB on the GPU), **N = 3.9·10¹² photons in 378 s** (predicted 6 min; 385 s on 2026-11-21); SNR measured = predicted (14.0 / 14.1 at the center, 11.7 / 11.7 near the limb); four 10 s videos of ~46 MB (kept out of git) and their stills in [`runs/make/2026-11-22_18-17-47-1024-f300-gpu32-snr10/`](runs/make/2026-11-22_18-17-47-1024-f300-gpu32-snr10/).
+**The showcase** (`python main.py make --snr 10`, 2026-11-30): 1024², 300 frames, the 7 default observers in 2 passes, **N = 3.9·10¹² photons in 768 s**; SNR measured = predicted (14.1 / 14.1 at the center, 11.7 / 11.7 near the limb); the videos (kept out of git) and their stills in [`runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/`](runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/). The 2048² image (4 observers, 4 passes, N = 1.56·10¹³ in 1 h 43 min): [`runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10/`](runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10/).
 
 The full story, piece by piece: [`../docs/walkthrough.md`](../docs/walkthrough.md), pieces 16–25.
 
-## Next
+## Where it ended
 
-The driver in full (jobs, resuming, remote runs at IAG: [`../docs/driver.md`](../docs/driver.md)), the A30, the CPU on all its cores ([`../docs/roadmap.md`](../docs/roadmap.md)).
+Every result, each with the command that makes it, is in the TCD ([`../tcd/tcd.pdf`](../tcd/tcd.pdf), in Portuguese); the plan and its log are in [`../docs/roadmap.md`](../docs/roadmap.md). The remote driver of [`../docs/driver.md`](../docs/driver.md) was not built: the A30 ran `main.py` itself, from [`run_a30.sh`](run_a30.sh), over SSH.

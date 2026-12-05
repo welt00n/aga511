@@ -34,7 +34,7 @@ __device__ ThreadWork take_chunks_until_none_left(const PhotonWork work, PixelCo
 }
 ```
 
-Quem termina primeiro pega mais, e o trabalho se equilibra sozinho entre os SMs. Com $10^8$ fótons, os pedaços traçados por SM ficaram a 0,12% uns dos outros em 2 SMs e a 3,6% em 36 SMs, onde cada thread traça só uns três ou quatro pedaços (`research/sm_mask_same_image.py`).
+Quem termina primeiro pega mais, e o trabalho se equilibra sozinho entre os SMs. Com $10^8$ fótons, os pedaços traçados por SM ficaram a 0,12% uns dos outros em 2 SMs e a 3,6% em 36 SMs, onde cada thread traça só uns três ou quatro pedaços (`research/sm_mask_same_image.py`).
 
 ## O kernel
 
@@ -72,29 +72,29 @@ __device__ void trace_chunk(long long chunk, const PhotonWork work, PixelCount *
 }
 ```
 
-(Sem os cronômetros por etapa, que só existem na variante `sections`.) `curand_init(semente, c, 0)` faz na GPU o que `philox_init(semente, c, 0)` faz na CPU: põe o pedaço $c$ nos 64 bits altos do contador.
+(Sem os cronômetros por etapa, que só existem na variante `sections`.) `curand_init(semente, c, 0)` faz na GPU o que `philox_init(semente, c, 0)` faz na CPU: põe o pedaço $c$ nos 64 bits altos do contador.
 
 ## Os mesmos números aleatórios na CPU e na GPU
 
-Na GPU, o gerador é o estado do Philox da cuRAND (`curandStatePhilox4_32_10_t`, em `random/gpu_rng.cuh`), e a uniforme vem de `curand_uniform_double`, ou de `curand_uniform` em FP32. Que ele dá os mesmos números que a nossa cópia na CPU é testado diretamente (`random/gpu_rng_test.cu`): para os pedaços 0, 1, 1 000 003 e $2^{32} + 5$, os 16 primeiros números da cuRAND, sorteados num kernel, são comparados com os da CPU, primeiro como inteiros de 32 bits e depois como uniformes, com `memcmp`, isto é, bit a bit, e não "parecidos". O pedaço $2^{32} + 5$ testa o vai-um entre as palavras de 32 bits do contador. Antes disso, a cópia da CPU confere com as três respostas publicadas pelo Random123. Os dois testes rodam em `main.py test` (`rng cpu` e `rng gpu`) e passam.
+Na GPU, o gerador é o estado do Philox da cuRAND (`curandStatePhilox4_32_10_t`, em `random/gpu_rng.cuh`), e a uniforme vem de `curand_uniform_double`, ou de `curand_uniform` em FP32. Que ele dá os mesmos números que a nossa cópia na CPU é testado diretamente (`random/gpu_rng_test.cu`): para os pedaços 0, 1, 1 000 003 e $2^{32} + 5$, os 16 primeiros números da cuRAND, sorteados num kernel, são comparados com os da CPU, primeiro como inteiros de 32 bits e depois como uniformes, com `memcmp`, isto é, bit a bit, e não "parecidos". O pedaço $2^{32} + 5$ testa o vai-um entre as palavras de 32 bits do contador. Antes disso, a cópia da CPU confere com as três respostas publicadas pelo Random123. Os dois testes rodam em `main.py test` (`rng cpu` e `rng gpu`) e passam.
 
 ## Os fluxos nunca se encontram
 
-Com a chave fixa, o Philox é uma bijeção dos contadores de 128 bits: contadores diferentes dão blocos diferentes. O pedaço $c$ usa os contadores $(c, j)$, com $c$ nos 64 bits altos e o número do bloco $j$ nos 64 baixos. Dois pedaços só usariam o mesmo bloco se um deles chegasse a $j = 2^{64}$, isto é, se sorteasse $2^{66} \approx 7{,}4 \times 10^{19}$ números. Um pedaço sorteia no máximo uns 5 mil. Por construção, então, os fluxos nunca se encontram.
+Com a chave fixa, o Philox é uma bijeção dos contadores de 128 bits: contadores diferentes dão blocos diferentes. O pedaço $c$ usa os contadores $(c, j)$, com $c$ nos 64 bits altos e o número do bloco $j$ nos 64 baixos. Dois pedaços só usariam o mesmo bloco se um deles chegasse a $j = 2^{64}$, isto é, se sorteasse $2^{66} \approx 7{,}4 \times 10^{19}$ números. Um pedaço sorteia no máximo 6 144. Por construção, então, os fluxos nunca se encontram.
 
 Mas blocos diferentes não garantem números independentes, então isso também foi medido (`research/chunk_streams.py`, que reproduz o Philox em numpy, conferido antes com as três respostas do Random123 e com a saída do motor):
 
 - **Cada pedaço fica na sua subsequência.** Nos primeiros 100 000 pedaços, em 1 000 pedaços em torno de $2^{32}$ (o vai-um) e nos 1 000 últimos pedaços da imagem de 2048², o contador continua na subsequência do pedaço depois dos seus 1024 fótons. O máximo sorteado por um pedaço foi 5 138 números. Em $1{,}04 \times 10^8$ fótons, 99,44% usaram 5 números e 0,56% usaram 6 (os da penumbra).
 - **Os fótons por pedaço variam como fótons independentes.** Os registrados por pedaço têm média 42,73 e dispersão (variância sobre a média) $1{,}0039 \pm 0{,}0045$, onde fótons independentes dão 1; a correlação entre pedaços vizinhos é $-0{,}0008 \pm 0{,}0032$.
-- **Pedaços vizinhos não se correlacionam.** Em 65 536 pedaços de 8 192 números ($5{,}4 \times 10^8$ números), a correlação entre o número $i$ do pedaço $c$ e o número $i$ do pedaço $c + d$, para $d$ = 1, 2, 16, 256 e 4096, fica entre $-5{,}4$ e $+4{,}7 \times 10^{-5}$, com incerteza de $4{,}3 \times 10^{-5}$. Os pares de vizinhos numa grade de 64 × 64 dão $\chi^2/\text{gl} = 0{,}9874 \pm 0{,}0221$, o de uma distribuição uniforme.
-- **Nenhum bloco se repete.** Nos primeiros 8 192 pedaços, os 16 777 216 blocos de 128 bits são todos diferentes. Números de 32 bits repetem: 521 517 repetições, quando uma fonte perfeita daria $521\,568 \pm 722$, porque só existem $2^{32}$ valores.
+- **Pedaços vizinhos não se correlacionam.** Em 65 536 pedaços de 8 192 números ($5{,}4 \times 10^8$ números), a correlação entre o número $i$ do pedaço $c$ e o número $i$ do pedaço $c + d$, para $d$ = 1, 2, 16, 256 e 4096, fica entre $-5{,}4$ e $+4{,}7 \times 10^{-5}$, com incerteza de $4{,}3 \times 10^{-5}$. Os pares de vizinhos numa grade de 64 × 64 dão $\chi^2/\text{gl} = 0{,}9874 \pm 0{,}0221$, o de uma distribuição uniforme.
+- **Nenhum bloco se repete.** Nos primeiros 8 192 pedaços, os 16 777 216 blocos de 128 bits são todos diferentes. Números de 32 bits repetem: 521 517 repetições, quando uma fonte perfeita daria $521\,568 \pm 722$, porque só existem $2^{32}$ valores.
 - **Fluxos distantes também não.** O pedaço $c$ contra o $c + 2^{32}$: correlação $(1{,}6 \pm 0{,}9) \times 10^{-4}$; o fluxo das manchas ($2^{64} - 1$) contra o pedaço 0: $0{,}004 \pm 0{,}011$.
 
 **Uma análise feita para este trabalho** (`research/philox_streams.py`, figura 10) completa essas medidas em dois pontos. À esquerda, a correlação entre o número $i$ do pedaço $c$ e o número $i$ do pedaço $c + d$, para 24 distâncias de 1 a 4096 pedaços, com 5 120 números por pedaço (os de 1024 fótons) em 65 536 pedaços: as 24 ficam dentro de $\pm 2\sigma$ do acaso, e $\sum z^2 / 24 = 0{,}79$, onde fluxos independentes dão $1 \pm 0{,}29$. À direita, os fótons registrados por pedaço, nos primeiros 100 000 pedaços traçados pelo próprio motor, contra a binomial de fótons independentes: $\chi^2/\text{gl} = 0{,}94 \pm 0{,}21$.
 
 ![A independência dos fluxos: a correlação entre pedaços a distâncias de 1 a 4096, com a faixa de $\pm 2\sigma$ do acaso, e os fótons registrados por pedaço contra a binomial de fótons independentes (`research/philox_streams.py`).](figures/philox_streams.png){width=100%}
 
-O segundo ponto é a ordem em que a GPU usa os números. As 32 threads de um warp traçam 32 pedaços lado a lado, então a GPU consome o número 0 de 32 pedaços seguidos, depois o número 1 de cada um, e assim por diante. Nessa ordem, em $3{,}4 \times 10^8$ números, uma bateria de testes clássicos dá: a equidistribuição em 1024 células, $\chi^2/\text{gl} = 0{,}995$ ($p = 0{,}54$); os pares em 64 × 64 células, 0,996 ($p = 0{,}57$); as triplas em 16 × 16 × 16, 0,948; o máximo de oito números, 1,09 ($p = 0{,}25$); e as correlações com atraso de 1, 2, 31, 32, 33 e 1024 números, todas abaixo de $1{,}6\sigma$ (o atraso 32 é o número seguinte do mesmo pedaço; o 31 e o 33, o de pedaços vizinhos). O $\chi^2$ das triplas ficou um pouco baixo, $2{,}3\sigma$ abaixo de 1: em onze testes, um desvio desses aparece em cerca de uma bateria a cada cinco. Nenhum teste falha.
+O segundo ponto é a ordem em que a GPU usa os números. As 32 threads de um warp traçam 32 pedaços lado a lado, então a GPU consome o número 0 de 32 pedaços seguidos, depois o número 1 de cada um, e assim por diante. Nessa ordem, em $3{,}4 \times 10^8$ números, uma bateria de testes clássicos dá: a equidistribuição em 1024 células, $\chi^2/\text{gl} = 0{,}995$ ($p = 0{,}54$); os pares em 64 × 64 células, 0,996 ($p = 0{,}57$); as triplas em 16 × 16 × 16, 0,948; o máximo de oito números, 1,09 ($p = 0{,}25$); e as correlações com atraso de 1, 2, 31, 32, 33 e 1024 números, todas abaixo de $1{,}6\sigma$ (o atraso 32 é o número seguinte do mesmo pedaço; o 31 e o 33, o de pedaços vizinhos). O $\chi^2$ das triplas ficou um pouco baixo, $2{,}3\sigma$ abaixo de 1: em dez testes, um desvio desses aparece em cerca de uma bateria a cada cinco. Nenhum teste falha.
 
 A qualidade do próprio Philox, número a número, é a que os seus autores mostram (Salmon et al., 2011): os geradores baseados em contador que eles propõem, o Philox entre eles, passam em testes estatísticos rigorosos, inclusive a BigCrush, a bateria mais exigente do TestU01 (L'Ecuyer e Simard, 2007).
 
@@ -104,7 +104,7 @@ Cada dado mora na memória que combina com o seu uso:
 
 - **o fóton**, nos registradores da thread: 80 registradores em FP64 e 67 em FP32, na GPU do laptop, sem nada derramado para a memória local (`parts/kernel.json`);
 - **a estrela**, na memória constante (a variável `gpu_scene`, declarada `__constant__` em `gpu_kernel.cuh`), copiada no começo de cada passe com `cudaMemcpyToSymbol`, porque a tabela das latitudes guardadas muda de um passe para outro. Todas as threads leem os mesmos endereços, e a memória constante entrega uma leitura ao warp inteiro;
-- **a imagem**, na memória global, com um `atomicAdd` por fóton (`gpu_image.cuh`). O guia de programação da CUDA (NVIDIA, 2026, seção 2.3.3.8) ensina, para histogramas, a contar numa cópia na memória compartilhada de cada bloco e somar no fim. Aqui isso não cabe, porque a imagem tem $1{,}26 \times 10^9$ contagens e a memória compartilhada de um SM, uns 100 KB; e nem precisa, porque o truque evita a fila de threads no mesmo endereço, e com mais de um bilhão de pixels dois fótons quase nunca disputam o mesmo;
+- **a imagem**, na memória global, com um `atomicAdd` por fóton (`gpu_image.cuh`). O guia de programação da CUDA (NVIDIA, 2026, seção 2.3.3.8) ensina, para histogramas, a contar numa cópia na memória compartilhada de cada bloco e somar no fim. Aqui isso não cabe, porque a imagem tem $1{,}26 \times 10^9$ contagens e a memória compartilhada de um SM, uns 100 KB; e nem precisa, porque o truque evita a fila de threads no mesmo endereço, e com mais de um bilhão de pixels dois fótons quase nunca disputam o mesmo;
 - **a fila e as contagens**, também na global, com um atômico por pedaço e quatro por thread.
 
 As contagens são inteiras, e somas de inteiros dão o mesmo resultado em qualquer ordem. Atômicos em ponto flutuante dependeriam da ordem em que as threads chegam. É isso que permite que a imagem da GPU, com milhares de threads somando ao mesmo tempo, seja idêntica à da CPU.
@@ -115,12 +115,12 @@ A imagem volta para a CPU um observador de cada vez, por um buffer de um observa
 
 | GPU | precisão | registradores | ocupação | ciclos (global / constante) |
 |---|---|---|---|---|
-| laptop | FP64 | 80 → 88 | 0,50 → 0,50 | 0,996 |
+| laptop | FP64 | 80 → 88 | 0,50 → 0,42 | 0,996 |
 | laptop | FP32 | 67 → 68 | 0,58 → 0,58 | 1,007 |
 | A30 | FP64 | 102 → 96 | 0,25 → 0,31 | 0,913 |
 | A30 | FP32 | 76 → 76 | 0,38 → 0,38 | 1,021 |
 
-No laptop, a diferença é ruído: a estrela tem 18 KB e cabe nas caches, e a L1 também entrega o mesmo dado a todas as threads. Na A30, em FP64, a versão em global é 9% mais rápida, mas não por causa da memória: o compilador usou 96 registradores em vez de 102, o que deixa caber mais threads por SM, e na A30 mais ocupação é mais rápido (seção 4.6). O EP4 manteve a estrela na memória constante.
+No laptop, a diferença é ruído, mesmo em FP64, em que os 88 registradores baixam a ocupação para 0,42: a estrela tem 18 KB e cabe nas caches, e a L1 também entrega o mesmo dado a todas as threads. Na A30, em FP64, a versão em global é 9% mais rápida, mas não por causa da memória: o compilador usou 96 registradores em vez de 102, o que deixa caber mais threads por SM, e na A30 mais ocupação é mais rápido (seção 4.6). O EP4 manteve a estrela na memória constante.
 
 ## O lançamento e a ocupação
 
@@ -139,7 +139,7 @@ A ocupação é a fração dos warps que o SM poderia manter: no máximo 48 por 
 
 ## A máscara de SMs
 
-Para medir como o tempo escala com o número de SMs, o motor precisa rodar em 1, 2, … 36 SMs. A CUDA não deixa escolher os SMs. O EP4 faz assim: cada bloco lê o número do seu SM no registrador especial `%smid` e, se esse SM não foi escolhido, termina na hora (`gpu_sms.cuh`).
+Para medir como o tempo escala com o número de SMs, o motor precisa rodar em 1, 2, … 36 SMs. A CUDA não deixa escolher os SMs. O EP4 faz assim: cada bloco lê o número do seu SM no registrador especial `%smid` e, se esse SM não foi escolhido, termina na hora (`gpu_sms.cuh`).
 
 ```cpp
 static inline __device__ unsigned int sm_id(void) {
@@ -155,7 +155,7 @@ static inline __device__ bool is_allowed(unsigned int sm, const SmWork *sm_work)
 
 Os SMs escolhidos são os primeiros que um kernel de sondagem encontra (`create_sm_work`, em `gpu_sms.cu`). O lançamento é sempre o mesmo, a grade cheia; só muda onde o trabalho é feito. E cada SM conta o que fez (pedaços, fótons, registrados, ciclos), com atômicos, nas linhas `SM` da saída.
 
-Como quem traça um pedaço nunca muda os seus fótons, todo número de SMs tem de dar a mesma imagem. Medido: com $10^8$ fótons, a imagem é a mesma, bit a bit, em 1, 2, 9 e 36 SMs, em FP64 e em FP32 (`research/sm_mask_same_image.py`).
+Como quem traça um pedaço nunca muda os seus fótons, todo número de SMs tem de dar a mesma imagem. Medido: com $10^8$ fótons, a imagem é a mesma, bit a bit, em 1, 2, 9 e 36 SMs, em FP64 e em FP32 (`research/sm_mask_same_image.py`).
 
 ## A precisão na GPU
 
@@ -172,6 +172,6 @@ A correção do EP4 é conferida em seis níveis, cada um apoiado no de baixo:
 3. **as uniformes**: os mesmos bits em `double` e em `float`;
 4. **a divisão não importa**: duas metades somadas dão a execução inteira, um passe dá o mesmo que quatro, e todo número de SMs dá a mesma imagem;
 5. **a imagem**: GPU = CPU, bit a bit, em FP64;
-6. **a estatística**: com fótons independentes (a mesma semente, pedaços diferentes: a CPU traça uma metade e a GPU a outra), as imagens concordam, com $\chi^2/\text{gl} = 0{,}990$ em 51 899 blocos de 8 × 8 pixels ($-1{,}6\sigma$; `parts/validation.json`).
+6. **a estatística**: com fótons independentes (a mesma semente, pedaços diferentes: a CPU traça uma metade e a GPU a outra), as imagens concordam, com $\chi^2/\text{gl} = 0{,}990$ em 51 899 blocos de 8 × 8 pixels ($-1{,}6\sigma$; `parts/validation.json`).
 
 A semente é a mesma no nível 6 porque ela também põe as manchas: outra semente seria outra estrela. Os níveis 1 a 6 rodam em `main.py test`, em cerca de um minuto, e de novo, com $N$ grande, em `main.py measure`; a única exceção é a parte do nível 4 que muda o número de SMs, conferida à parte (`research/sm_mask_same_image.py`).
