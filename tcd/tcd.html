@@ -274,7 +274,7 @@
 <h1 class="title">Simulação Monte Carlo de uma superfície estelar na
 GPU</h1>
 <p class="subtitle">EP4: do modelo físico à implementação sequencial e
-em CUDA, e o que medimos</p>
+em CUDA, e o que foi medido</p>
 <p class="author">Welton Carlos Ferreira Silva — 10352624</p>
 <p class="date">AGA0511 · Métodos Computacionais em Astronomia ·
 IAG/USP<br />
@@ -284,18 +284,20 @@ IAG/USP<br />
 <p>Este trabalho calcula, pelo método de Monte Carlo, a imagem de uma
 estrela com escurecimento de limbo e manchas, vista por observadores em
 várias inclinações ao longo de uma rotação, e leva o cálculo da CPU para
-a GPU, com CUDA. Cada fóton nasce num ponto uniforme da superfície, sai
-numa direção sorteada da lei linear de escurecimento, pode ser bloqueado
-por uma umbra ou uma penumbra, e é registrado na caixa de um observador
-e num pixel. A versão sequencial, numa thread da CPU, é a referência. Na
-versão em CUDA, cada thread traça pedaços de fótons, cada pedaço com o
-seu próprio fluxo do gerador Philox, e a imagem é a mesma da CPU, bit a
-bit, em precisão dupla. As manchas foram conferidas pela fração de
-fótons bloqueados, e a relação sinal-ruído pela previsão de Poisson, com
-diferença menor que 0,6%; a comparação com o EP2 está num apêndice. Numa
-GPU de laptop com 36 SMs, os fótons aceleram 36,3 vezes sobre um SM, em
-FP64; a execução inteira, 19,3 vezes, porque salvar a imagem não
-acelera, como prevê a lei de Amdahl. Na A30, com 56 SMs, limitar os
+a GPU, com CUDA. Cada fóton nasce num ponto sorteado uniformemente na
+superfície, sai numa direção sorteada segundo a lei linear de
+escurecimento de limbo, pode ser bloqueado por uma umbra ou uma penumbra
+e é registrado na caixa de um observador e num pixel. A versão
+sequencial, numa thread da CPU, é a referência. Na versão em CUDA, cada
+thread traça pedaços de fótons, cada pedaço com o seu próprio fluxo do
+gerador Philox, e a imagem é a mesma da CPU, bit a bit, em precisão
+dupla. As manchas foram verificadas pela fração de fótons bloqueados, e
+a relação sinal-ruído, pela previsão de Poisson, com diferença menor que
+0,6%; a comparação com o EP2 está num apêndice. Numa GPU de laptop com
+36 multiprocessadores (SMs), o traçado dos fótons fica 36,3 vezes mais
+rápido do que em um SM, em precisão dupla (FP64); a execução inteira, só
+19,3 vezes, porque salvar a imagem não fica mais rápido com mais SMs,
+como prevê a lei de Amdahl. Na GPU A30 do IAG, com 56 SMs, limitar os
 registradores reduz em 14% os ciclos em FP64, e no laptop não reduz: o
 gargalo é outro. A imagem final, de 2048 × 2048 pixels, 300 quadros e
 quatro observadores, usou <span class="math inline">\(1{,}56 \times
@@ -487,28 +489,29 @@ intensidade, e as posições dos observadores.</p>
 <li>sortear um ponto na superfície da estrela;</li>
 <li>sortear a direção em que o fóton é emitido;</li>
 <li>registrar o fóton como visto por um observador;</li>
-<li>repetir até que a imagem tenha uma razão sinal-ruído
+<li>repetir até que a imagem tenha uma relação sinal-ruído
 suficiente.</li>
 </ol>
 <h2 class="unnumbered" id="do-ep2-ao-ep4">Do EP2 ao EP4</h2>
-<p>No EP2 este procedimento foi implementado de forma sequencial, em C,
-com um orquestrador em Python para rodar e analisar as simulações. Os
-valores práticos eram imagens de 100 × 100 pixels e uma grade de 50 × 50
-observadores, com cerca de <span class="math inline">\(10^{11}\)</span>
-fótons em um dia de computador. O tempo crescia linearmente com o número
+<p>No EP2, este procedimento foi implementado de forma sequencial, em C,
+com um orquestrador em Python para rodar e analisar as simulações. Na
+prática, eram imagens de 100 × 100 pixels, uma grade de 50 × 50
+observadores e cerca de <span class="math inline">\(10^{11}\)</span>
+fótons por dia de computação. O tempo crescia linearmente com o número
 de fótons, e a conclusão do EP2 foi a que motiva este trabalho: como
 cada fóton é independente dos outros, o problema é extremamente
 paralelizável.</p>
 <p>O EP4 leva a mesma física à GPU, com CUDA. O programa foi reescrito
 como um motor em C++ e CUDA, com duas versões do mesmo código: uma
 sequencial, numa única thread da CPU, que é a referência, e uma em CUDA,
-para a GPU. O algoritmo é o do EP2, conferido contra ele (apêndice D).
-Um laboratório em Python constrói o motor, roda os experimentos e
-analisa os resultados. Tudo foi medido em duas GPUs: a do meu laptop
-(NVIDIA RTX 5070 Laptop, 36 SMs) e a A30 do IAG (56 SMs).</p>
-<p>A escala mudou. As imagens medidas têm 1024 × 1024 pixels e 300
-quadros por rotação, e a maior imagem feita, de 2048 × 2048 pixels, usou
-<span class="math inline">\(1{,}56 \times 10^{13}\)</span> fótons em 1 h
+para a GPU. O algoritmo é o do EP2, verificado contra ele (apêndice D).
+Um laboratório em Python compila o motor, roda os experimentos e analisa
+os resultados. Tudo foi medido em duas GPUs: a de um laptop (GeForce RTX
+5070 Laptop, com 36 multiprocessadores, os SMs) e a A30 do IAG
+(56 SMs).</p>
+<p>A escala também mudou: as imagens medidas têm 1024 × 1024 pixels e
+300 quadros por rotação, e a maior, de 2048 × 2048 pixels, usou <span
+class="math inline">\(1{,}56 \times 10^{13}\)</span> fótons em 1 h
 43 min no laptop.</p>
 <h2 class="unnumbered" id="as-perguntas-deste-trabalho">As perguntas
 deste trabalho</h2>
@@ -526,15 +529,14 @@ são traçados.</li>
 </ol>
 <h2 class="unnumbered" id="como-este-texto-está-organizado">Como este
 texto está organizado</h2>
-<p>O capítulo 1 apresenta o modelo físico e o método de Monte Carlo,
+<p>O capítulo 1 apresenta o modelo físico e o método de Monte Carlo,
 equação por equação, cada uma com o trecho do código que a implementa e
-com o resultado que a confere. O capítulo 2 descreve a implementação
-sequencial, e o capítulo 3, a implementação em CUDA. O capítulo 4 reúne
+com o resultado que a confere. O capítulo 2 descreve a implementação
+sequencial, e o capítulo 3, a implementação em CUDA. O capítulo 4 reúne
 todas as análises: a correção, a velocidade, a ocupação, a escala e os
-custos. O capítulo 5 conclui.</p>
-<p>Cada número deste texto é a saída de um comando do repositório, e o
-texto diz qual. Os apêndices listam os comandos, o mapa do código e os
-scripts de pesquisa.</p>
+custos, e o capítulo 5 conclui. Os apêndices listam os comandos, o mapa
+do código e os scripts de pesquisa. Cada número deste texto é a saída de
+um comando do repositório, e o texto diz qual.</p>
 <h1 data-number="1"
 id="a-estrela-o-modelo-e-o-método-de-monte-carlo"><span
 class="header-section-number">1</span> A estrela: o modelo e o método de
@@ -543,15 +545,15 @@ Monte Carlo</h1>
 passo. Cada equação vem acompanhada do trecho de código que a implementa
 e do resultado que a confere. O código da física está todo em
 <code>EP4/engine/physics/photon.cuh</code> e <code>scene.cu</code>.</p>
-<p>A figura 1 mostra aonde o capítulo chega: a estrela de 2048², vista
+<p>A figura 1 mostra aonde o capítulo chega: a estrela de 2048², vista
 pelos quatro observadores, do equador (<span class="math inline">\(i =
 90°\)</span>) até perto do polo (<span class="math inline">\(i =
-8°\)</span>). O disco é mais escuro na borda (seção 1.3), as três
-manchas têm umbra e penumbra (seção 1.5), e cada observador vê a estrela
-de uma inclinação (seção 1.6).</p>
+8°\)</span>). O disco é mais escuro na borda (seção 1.3), as três
+manchas têm umbra e penumbra (seção 1.5), e cada observador vê a estrela
+de uma inclinação (seção 1.6).</p>
 <figure>
 <img src="figures/estrela_2048.png" style="width:100.0%"
-alt="A estrela simulada a 2048², com 300 quadros por rotação e SNR 10 na borda (N = 1{,}565 \times 10^{13} fótons): o quadro 0 de cada um dos quatro observadores. As inclinações são as dos centros das caixas: o observador pedido no polo cai na caixa do polo, centrada em 8°. Ali as manchas aparecem esticadas na vertical: é o borrão dessa caixa, a mais larga em \theta (seção 1.6)." />
+alt="A estrela simulada a 2048², com 300 quadros por rotação e SNR 10 na borda (N = 1{,}565 \times 10^{13} fótons): o quadro 0 de cada um dos quatro observadores. As inclinações são as dos centros das caixas: o observador pedido no polo cai na caixa do polo, centrada em 8°. Ali as manchas aparecem esticadas na vertical: é o borrão dessa caixa, a mais larga em \theta (seção 1.6)." />
 <figcaption aria-hidden="true">A estrela simulada a 2048², com 300
 quadros por rotação e SNR 10 na borda (<span class="math inline">\(N =
 1{,}565 \times 10^{13}\)</span> fótons): o quadro 0 de cada um dos
@@ -559,7 +561,7 @@ quatro observadores. As inclinações são as dos centros das caixas: o
 observador pedido no polo cai na caixa do polo, centrada em <span
 class="math inline">\(8°\)</span>. Ali as manchas aparecem esticadas na
 vertical: é o borrão dessa caixa, a mais larga em <span
-class="math inline">\(\theta\)</span> (seção 1.6).</figcaption>
+class="math inline">\(\theta\)</span> (seção 1.6).</figcaption>
 </figure>
 <h2 data-number="1.1" id="o-método-de-monte-carlo"><span
 class="header-section-number">1.1</span> O método de Monte Carlo</h2>
@@ -586,11 +588,12 @@ class="math inline">\([0, 1]\)</span></strong>. Para sortear um valor
 class="math inline">\([0, 1]\)</span> e resolver <span
 class="math display">\[\xi = P(x_s) = \int_a^{x_s}
 p(x)\,dx.\]</span></p>
-<p>Este é o princípio fundamental do método de Monte Carlo, ou método da
-transformação inversa (figura 2). Todas as variáveis da estrela são
-sorteadas assim. Os números <span class="math inline">\(\xi\)</span> vêm
-de um gerador de números aleatórios (seção 2.3), e cada fóton consome
-cinco deles, ou seis quando nasce numa penumbra.</p>
+<p>Esse resultado, o método da transformação inversa, é o princípio
+fundamental do método de Monte Carlo (figura 2). Todas as variáveis da
+estrela são sorteadas assim. Os números <span
+class="math inline">\(\xi\)</span> vêm de um gerador de números
+aleatórios (seção 2.3), e cada fóton consome cinco deles, ou seis quando
+nasce numa penumbra.</p>
 <figure>
 <img src="figures/diagrama_inverse.png" style="width:58.0%"
 alt="A transformação inversa. Cada \xi uniforme em [0, 1] é levado pela curva P(x) a um valor x_s. Valores de \xi igualmente espaçados dão valores de x mais juntos onde P sobe mais depressa, isto é, onde p(x) é grande. A curva, P(x) = 3x^2 - 2x^3, é só um exemplo." />
@@ -618,7 +621,7 @@ uniformes na esfera por causa de um resultado de Arquimedes: a área da
 zona esférica entre <span class="math inline">\(z\)</span> e <span
 class="math inline">\(z + dz\)</span> é <span class="math inline">\(2\pi
 R\,dz\)</span>, independente de <span class="math inline">\(z\)</span>.
-Fatias de mesma altura têm a mesma área (figura 3), então a densidade é
+Fatias de mesma altura têm a mesma área (figura 3), então a densidade é
 uniforme em <span class="math inline">\(z\)</span>, e uniforme em <span
 class="math inline">\(\phi\)</span> por simetria.</p>
 <figure>
@@ -651,7 +654,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb1-1"><a href="#c
 z)}\)</span> (a função <code>sine_from_cosine</code>). As duas formas
 são iguais na matemática, mas não em ponto flutuante: perto dos polos,
 <span class="math inline">\(1 - z^2\)</span> em precisão simples perde
-quase todos os algarismos por cancelamento, e o produto não perde.</p>
+quase todos os algarismos por cancelamento, enquanto o produto mantém a
+precisão.</p>
 <h2 data-number="1.3" id="o-escurecimento-de-limbo"><span
 class="header-section-number">1.3</span> O escurecimento de limbo</h2>
 <p>A intensidade emitida depende do ângulo <span
@@ -660,15 +664,16 @@ normal à superfície. A aproximação linear usada no enunciado é <span
 class="math display">\[\frac{I(\mu)}{I_0} = 1 + a\mu, \qquad \mu =
 \cos\theta,\]</span> em que <span class="math inline">\(a\)</span>
 controla a intensidade do efeito (<span class="math inline">\(a =
-1\)</span> em todas as simulações deste trabalho). A radiação na direção
-normal é mais intensa do que a radiação quase tangente, e por isso o
-disco é mais escuro na borda.</p>
-<p>Para sortear a direção, é preciso a densidade de probabilidade de
-<span class="math inline">\(\mu\)</span>. A energia que um elemento de
-área <span class="math inline">\(dA\)</span> emite no ângulo sólido
-<span class="math inline">\(d\Omega\)</span> em torno de uma direção que
-faz ângulo <span class="math inline">\(\theta\)</span> com a normal é
-proporcional a <span
+1\)</span> em todas as simulações deste trabalho). A radiação emitida na
+direção da normal é mais intensa do que a emitida quase tangente à
+superfície. Na borda do disco, o observador vê justamente a radiação que
+sai quase tangente; por isso ela é mais escura.</p>
+<p>Para sortear a direção, é preciso conhecer a densidade de
+probabilidade de <span class="math inline">\(\mu\)</span>. A energia que
+um elemento de área <span class="math inline">\(dA\)</span> emite no
+ângulo sólido <span class="math inline">\(d\Omega\)</span> em torno de
+uma direção que faz ângulo <span class="math inline">\(\theta\)</span>
+com a normal é proporcional a <span
 class="math inline">\(I(\mu)\cos\theta\,dA\,d\Omega\)</span>: quem olha
 nessa direção vê a área projetada <span
 class="math inline">\(dA\cos\theta = dA\,\mu\)</span>. Com <span
@@ -690,16 +695,17 @@ class="math inline">\(2\mu\)</span> e <span
 class="math inline">\(3\mu^2\)</span>, com pesos <span
 class="math inline">\(w\)</span> e <span class="math inline">\(1 -
 w\)</span>. Pela lei da probabilidade total, pode-se primeiro escolher a
-componente e depois sortear <span class="math inline">\(\mu\)</span>
-dela. Cada componente se inverte em uma linha: para <span
-class="math inline">\(2\mu\)</span>, <span
+componente, com probabilidades <span class="math inline">\(w\)</span> e
+<span class="math inline">\(1 - w\)</span>, e depois sortear <span
+class="math inline">\(\mu\)</span> dela. Cada componente se inverte em
+uma linha: para <span class="math inline">\(2\mu\)</span>, <span
 class="math inline">\(F_1(\mu) = \mu^2\)</span>, então <span
 class="math inline">\(\mu = \sqrt{\xi}\)</span>; para <span
 class="math inline">\(3\mu^2\)</span>, <span
 class="math inline">\(F_2(\mu) = \mu^3\)</span>, então <span
 class="math inline">\(\mu = \sqrt[3]{\xi}\)</span>. Com <span
 class="math inline">\(a = 1\)</span>, <span class="math inline">\(w =
-0{,}6\)</span> (figura 4).</p>
+0{,}6\)</span> (figura 4).</p>
 <figure>
 <img src="figures/diagrama_mixture.png" style="width:58.0%"
 alt="A densidade de \mu = \cos\theta com a = 1, separada nas suas duas componentes: w \cdot 2\mu, em azul, e (1 - w) \cdot 3\mu^2, em laranja, com w = 0{,}6. As emissões rasantes (\mu \to 0) são raras, e as normais (\mu \to 1), as mais prováveis." />
@@ -722,12 +728,13 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb2-1"><a href="#c
 <span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>O peso <span class="math inline">\(w\)</span> é calculado uma vez, ao
 preparar a estrela:
-<code>linear_branch_probability = 3 / (3 + 2a)</code> em
+<code>linear_branch_probability = 3 / (3 + 2a)</code>, em
 <code>scene.cu</code>. A derivação da mistura é a do relatório do EP2
-(Silva, 2026). O enunciado sugere também o método da rejeição. A mistura
-tem duas vantagens: é exata, e usa sempre exatamente dois números.
-Assim, todo fóton consome um número fixo de sorteios, o que importa para
-os fluxos de números aleatórios do capítulo 3.</p>
+(Silva, 2026). O enunciado sugere também o método da rejeição, que
+sorteia candidatos e descarta parte deles, e por isso usa um número
+variável de sorteios. A mistura usa sempre exatamente dois números;
+assim, a direção de todo fóton consome o mesmo número de sorteios, o que
+importa para os fluxos de números aleatórios (seções 2.4 e 3.5).</p>
 <h2 data-number="1.4" id="a-direção-de-emissão"><span
 class="header-section-number">1.4</span> A direção de emissão</h2>
 <p>Com <span class="math inline">\(\mu&#39;\)</span> sorteado, o ângulo
@@ -736,7 +743,7 @@ class="math inline">\(\phi&#39; = 2\pi\xi\)</span>. Falta escrever a
 direção no sistema <span class="math inline">\((x, y, z)\)</span> da
 estrela. No ponto <span class="math inline">\(P\)</span>, com <span
 class="math inline">\(r = \sqrt{1 - z^2}\)</span>, três vetores
-unitários formam uma base local (figura 5): <span
+unitários formam uma base local (figura 5): <span
 class="math display">\[\hat n = (r\cos\phi,\; r\sin\phi,\; z), \qquad
 \hat e_\theta = (z\cos\phi,\; z\sin\phi,\; -r), \qquad \hat e_\phi =
 (-\sin\phi,\; \cos\phi,\; 0),\]</span> a normal, a direção para o sul e
@@ -786,24 +793,25 @@ linhas. Como a base é ortonormal, <span class="math inline">\(\hat
 s\)</span> sai unitário sem normalização.</p>
 <h2 data-number="1.5" id="as-manchas"><span
 class="header-section-number">1.5</span> As manchas</h2>
-<p>Uma mancha é um centro <span class="math inline">\(\hat c\)</span> na
-superfície e dois raios angulares: a umbra, <span
-class="math inline">\(\alpha_u\)</span>, e a penumbra, <span
+<p>Uma mancha é definida por um centro <span class="math inline">\(\hat
+c\)</span> na superfície e por dois raios angulares: o da umbra, <span
+class="math inline">\(\alpha_u\)</span>, e o da penumbra, <span
 class="math inline">\(\alpha_p\)</span> (por padrão, 3 manchas com <span
 class="math inline">\(\alpha_u = 0{,}05\)</span> rad e <span
 class="math inline">\(\alpha_p = 0{,}10\)</span> rad). Um fóton que
 nasce na umbra não sai. Um fóton que nasce na penumbra sai com
-probabilidade 0,6, o que faz a penumbra brilhar 60% do resto da
-superfície.</p>
+probabilidade 0,6, o que faz a penumbra brilhar 60% do que brilha o
+resto da superfície.</p>
 <p>Para saber se o ponto <span class="math inline">\(P\)</span> está a
 menos de um ângulo <span class="math inline">\(\alpha\)</span> do
 centro, não é preciso calcular nenhum ângulo. Na esfera unitária, <span
 class="math inline">\(|P - \hat c|^2 = 2 - 2\,P\cdot\hat c\)</span>, e
 então <span class="math display">\[\angle(P, \hat c) &lt; \alpha \iff |P
-- \hat c|^2 &lt; 2\,(1 - \cos\alpha),\]</span> a corda ao quadrado
-(figura 6). Os dois limites, da umbra e da penumbra, são calculados uma
-vez (<code>chord_squared</code> em <code>scene.cu</code>), e cada fóton
-faz só uma diferença e um produto escalar por mancha.</p>
+- \hat c|^2 &lt; 2\,(1 - \cos\alpha),\]</span> isto é, basta comparar o
+quadrado da corda (figura 6). Os dois limites, da umbra e da penumbra,
+são calculados uma vez (<code>chord_squared</code> em
+<code>scene.cu</code>), e cada fóton faz só uma diferença e um produto
+escalar por mancha.</p>
 <figure>
 <img src="figures/diagrama_spot.png" style="width:55.0%"
 alt="Uma mancha em corte: a umbra e a penumbra são calotas em torno do centro \hat c. O ponto P está a menos de um ângulo \alpha do centro quando a corda |P - \hat c| é menor do que a da borda da calota, \sqrt{2\,(1 - \cos\alpha)}. Os ângulos estão fora de escala." />
@@ -830,12 +838,13 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb4-1"><a href="#c
 <span id="cb4-12"><a href="#cb4-12" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="kw">true</span><span class="op">;</span></span>
 <span id="cb4-13"><a href="#cb4-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>As manchas são colocadas ao acaso na superfície, com o mesmo sorteio
-da seção 1.2, a partir de um fluxo de números próprio (seção 3.5) que
+da seção 1.2, a partir de um fluxo de números próprio (seção 3.5) que
 depende só da semente. <strong>A semente define a estrela</strong>:
 outra semente põe as manchas em outro lugar. Um centro sorteado a menos
 de <span class="math inline">\(2\alpha_p\)</span> de outro é descartado
-e sorteado de novo, então as manchas não se sobrepõem, um ponto está no
-máximo em uma mancha, e o teste pode parar na primeira que o contém.</p>
+e sorteado de novo; assim, as manchas não se sobrepõem, um ponto está em
+no máximo uma mancha, e o teste pode parar na primeira mancha que o
+contém.</p>
 <p><strong>Uma correção ao relatório do EP2.</strong> O relatório diz
 que, na penumbra, “existe uma probabilidade de 0,6 de que ele seja
 descartado”. O código dos dois EPs faz o contrário: o EP2 descarta
@@ -843,18 +852,17 @@ quando <span class="math inline">\(\xi &gt; 0{,}6\)</span>
 (<code>EP2/engine/star.c</code>, linha 97), e o EP4 deixa sair quando
 <span class="math inline">\(\xi \le 0{,}6\)</span>. A penumbra deixa
 passar 60% dos fótons, não 40%.</p>
-<p><strong>A conferência.</strong> Como o ponto de emissão é uniforme, a
-fração de fótons bloqueados tem de ser a área das umbras mais 40% da
-área das penumbras. Uma calota de raio angular <span
-class="math inline">\(\alpha\)</span> cobre <span
+<p><strong>A verificação.</strong> Como o ponto de emissão é uniforme, a
+fração de fótons bloqueados tem de ser a fração da superfície coberta
+pelas umbras mais 40% da coberta pelas penumbras. Uma calota de raio
+angular <span class="math inline">\(\alpha\)</span> cobre <span
 class="math inline">\((1 - \cos\alpha)/2\)</span> da esfera. As três
 umbras cobrem 0,187461% da superfície e as três penumbras 0,561914%, e a
 fração bloqueada prevista é então 0,412227%. Na imagem de 2048² foram
 bloqueados 64 503 134 475 de 15 647 443 627 071 fótons, ou 0,412228%, a
 +0,80<span class="math inline">\(\sigma\)</span> da previsão
-(<code>EP4/research/spot_fractions.py</code>). Essa imagem é a melhor
-amostra disponível, porque nela cada pedaço de fótons é traçado uma vez
-só.</p>
+(<code>EP4/research/spot_fractions.py</code>). Essa imagem é a maior
+amostra disponível, e nela cada fóton é contado uma única vez.</p>
 <h2 data-number="1.6" id="os-observadores"><span
 class="header-section-number">1.6</span> Os observadores</h2>
 <p>O enunciado define os observadores dividindo uma esfera imaginária em
@@ -893,35 +901,36 @@ de uma latitude são os <span class="math inline">\(N_\phi\)</span>
 quadros do vídeo de rotação do observador naquela inclinação, e o
 azimute em que o fóton escapa é a fase da rotação.</p>
 <p>O EP4 guarda só as latitudes pedidas. Cada inclinação <span
-class="math inline">\(i\)</span> escolhida vira a caixa <span
+class="math inline">\(i\)</span> pedida corresponde à caixa <span
 class="math display">\[i_\mu = \left\lfloor \frac{\cos i + 1}{2}\,N_\mu
 \right\rfloor,\]</span> e o nome do arquivo registra o centro da caixa
 (por exemplo, <code>observer_mu0047_i1.5708</code> é a caixa 47 de 95,
 centrada no equador). Os fótons que caem em outras latitudes são
 contados, mas não registrados.</p>
-<p>O número de caixas em latitude sai do número de quadros: <span
+<p>O número de caixas em latitude é derivado do número de quadros: <span
 class="math inline">\(N_\mu\)</span> é o ímpar mais próximo de <span
 class="math inline">\(N_\phi/\pi\)</span> (<code>nmu_from_frames</code>
-em <code>options.cu</code>). Há duas razões. No equador, <span
-class="math inline">\(\Delta\mu \approx \Delta\theta\)</span>, e <span
-class="math inline">\(\Delta\mu = 2/N_\mu\)</span> igual a <span
-class="math inline">\(\Delta\phi = 2\pi/N_\phi\)</span> faz as caixas
-quadradas. E com <span class="math inline">\(N_\mu\)</span> ímpar o
-equador cai no centro de uma caixa, não numa borda. Com 300 quadros,
-<span class="math inline">\(N_\mu = 95\)</span>.</p>
-<p>A caixa tem tamanho, e isso borra a imagem: todos os fótons de uma
-caixa vão para a mesma imagem, vindos de direções um pouco diferentes. A
-1024², 300 quadros e <span class="math inline">\(N_\mu = 95\)</span>, um
-ponto no centro do disco anda <span
+em <code>options.cu</code>). Há duas razões para essa escolha. No
+equador, <span class="math inline">\(\Delta\mu \approx
+\Delta\theta\)</span>, e fazer <span class="math inline">\(\Delta\mu =
+2/N_\mu\)</span> igual a <span class="math inline">\(\Delta\phi =
+2\pi/N_\phi\)</span> torna as caixas quadradas. E com <span
+class="math inline">\(N_\mu\)</span> ímpar o equador cai no centro de
+uma caixa, não numa borda. Com 300 quadros, <span
+class="math inline">\(N_\mu = 95\)</span>.</p>
+<p>Uma caixa tem largura finita, e isso borra a imagem: todos os fótons
+de uma caixa vão para a mesma imagem, vindos de direções um pouco
+diferentes. A 1024², 300 quadros e <span class="math inline">\(N_\mu =
+95\)</span>, um ponto no centro do disco se desloca <span
 class="math inline">\(\tfrac{\text{tamanho}}{2}\,\Delta\phi =
 10{,}7\)</span> pixels dentro de um quadro. Na latitude, a largura da
 caixa borra 10,8 pixels no equador, 12,5 a 60°, 21,4 a 30° e 105 pixels
 na caixa do polo, que é a mais larga em <span
 class="math inline">\(\theta\)</span> (<code>EP4/lab/blur.py</code>). Na
-figura 1, a 2048², é o borrão vertical das manchas a <span
+figura 1, a 2048², é o borrão vertical das manchas a <span
 class="math inline">\(i = 8°\)</span>. É esse borrão, e não o número de
-pixels, que limita a resolução do método; mais quadros o reduzem (seção
-4.10).</p>
+pixels, que limita a resolução do método; mais quadros o reduzem
+(seção 4.10).</p>
 <h2 data-number="1.7" id="o-parâmetro-de-impacto-e-o-pixel"><span
 class="header-section-number">1.7</span> O parâmetro de impacto e o
 pixel</h2>
@@ -947,14 +956,14 @@ z\,s_\theta,\]</span> e <span class="math inline">\(x&#39;&#39; =
 que a imagem não usa. Se o observador está num polo (<span
 class="math inline">\(\sqrt{1 - w^2} = 0\)</span>), <span
 class="math inline">\(z&#39;&#39; = -x\)</span> e <span
-class="math inline">\(y&#39;&#39; = y\)</span>. O pixel, que o enunciado
-deixa como exercício, leva o quadrado <span class="math inline">\([-1,
-1]^2\)</span>, onde cabe o disco, à imagem de <span
-class="math inline">\(\text{tamanho} \times \text{tamanho}\)</span>
-pixels (figura 7): <span class="math display">\[i_x = \left\lfloor
-\frac{y&#39;&#39; + 1}{2}\,\text{tamanho} \right\rfloor, \qquad i_y =
-\left\lfloor \frac{z&#39;&#39; + 1}{2}\,\text{tamanho}
-\right\rfloor.\]</span></p>
+class="math inline">\(y&#39;&#39; = y\)</span>. O cálculo do pixel, que
+o enunciado deixa como exercício, leva o quadrado <span
+class="math inline">\([-1, 1]^2\)</span>, onde cabe o disco, à imagem de
+<span class="math inline">\(\text{tamanho} \times
+\text{tamanho}\)</span> pixels (figura 7): <span
+class="math display">\[i_x = \left\lfloor \frac{y&#39;&#39; +
+1}{2}\,\text{tamanho} \right\rfloor, \qquad i_y = \left\lfloor
+\frac{z&#39;&#39; + 1}{2}\,\text{tamanho} \right\rfloor.\]</span></p>
 <figure>
 <img src="figures/diagrama_sky.png" style="width:50.0%"
 alt="O plano do céu. O disco da estrela cabe no quadrado [-1, 1]^2 das coordenadas (y&#39;&#39;, z&#39;&#39;), e x&#39;&#39; aponta para o observador. Um fóton emitido em (y&#39;&#39;, z&#39;&#39;) cai no pixel que contém esse ponto; aqui, num quadro de 8 \times 8 pixels, o pixel (5, 6)." />
@@ -988,26 +997,27 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb6-1"><a href="#c
 <span id="cb6-17"><a href="#cb6-17" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> <span class="dt">long</span> <span class="dt">long</span> frame <span class="op">=</span> <span class="op">(</span><span class="dt">unsigned</span> <span class="dt">long</span> <span class="dt">long</span><span class="op">)</span> slot <span class="op">*</span> scene<span class="op">-&gt;</span>nphi <span class="op">+</span> bin<span class="op">.</span>iphi<span class="op">;</span></span>
 <span id="cb6-18"><a href="#cb6-18" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span>frame <span class="op">*</span> scene<span class="op">-&gt;</span>size <span class="op">+</span> iy<span class="op">)</span> <span class="op">*</span> scene<span class="op">-&gt;</span>size <span class="op">+</span> ix<span class="op">;</span></span>
 <span id="cb6-19"><a href="#cb6-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>É o código em Fortran do enunciado, linha por linha, mais o pixel. A
-função devolve a posição do fóton na imagem toda, que tem a ordem
-[observador][quadro][<span class="math inline">\(i_y\)</span>][<span
+<p>É o código em Fortran do enunciado, traduzido linha por linha, mais o
+cálculo do pixel. A função devolve a posição do fóton na imagem toda,
+que tem a ordem [observador][quadro][<span
+class="math inline">\(i_y\)</span>][<span
 class="math inline">\(i_x\)</span>].</p>
 <h2 data-number="1.8" id="a-imagem"><span
 class="header-section-number">1.8</span> A imagem</h2>
-<p>O fóton inteiro, então, é uma sequência de cinco passos, com cinco
-números aleatórios, ou seis na penumbra: <span
+<p>O traçado de um fóton é, então, uma sequência de cinco passos, que
+consome cinco números aleatórios, ou seis na penumbra: <span
 class="math display">\[\text{superfície}\;(\xi_1, \xi_2) \;\to\;
 \text{direção}\;(\xi_\mu, \xi_\text{ramo}, \xi_{\phi&#39;}) \;\to\;
 \text{manchas}\;(\xi_\text{penumbra}) \;\to\; \text{observador} \;\to\;
 \text{pixel}.\]</span></p>
 <p>O registro soma 1 ao pixel, como no
-<code>image(nx, ny, nmu, nphi)</code> do enunciado (figura 8). Cada
+<code>image(nx, ny, nmu, nphi)</code> do enunciado (figura 8). Cada
 pixel guarda um inteiro sem sinal de 32 bits, e a imagem ocupa tamanho²
-× quadros × observadores × 4 bytes. Para a estrela medida,
+× quadros × observadores × 4 bytes. Para a imagem usada nas medições,
 1024² × 300 × 4 × 4 bytes = 5,03 GB; a 2048², 20,1 GB. As contagens são
 inteiras de propósito: somas de inteiros dão o mesmo resultado em
 qualquer ordem, e é isso que permite que a imagem da GPU seja idêntica,
-bit a bit, à da CPU (capítulo 3).</p>
+bit a bit, à da CPU (capítulo 3).</p>
 <figure>
 <img src="figures/diagrama_stack.png" style="width:50.0%"
 alt="A imagem de um observador é uma pilha de quadros, um por caixa de azimute, isto é, uma por fase da rotação. Cada fóton registrado soma 1 a um pixel de um quadro. São quatro pilhas, uma por observador." />
@@ -1032,18 +1042,18 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb7-1"><a href="#c
 <span id="cb7-13"><a href="#cb7-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb7-14"><a href="#cb7-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="op">(</span><span class="dt">long</span> <span class="dt">long</span><span class="op">)</span> pixel_index<span class="op">(</span>scene<span class="op">,</span> point<span class="op">.</span>position<span class="op">,</span> direction<span class="op">,</span> bin<span class="op">,</span> slot<span class="op">);</span></span>
 <span id="cb7-15"><a href="#cb7-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>(Sem os cronômetros por etapa, que não mudam o cálculo.) A função
-devolve o pixel, ou um código negativo se o fóton foi bloqueado ou não
-chegou a nenhum observador guardado. Ela não escreve nada: é isso que a
-torna a mesma na CPU e na GPU (capítulo 2).</p>
+<p>O trecho omite os cronômetros por etapa, que não mudam o cálculo. A
+função devolve o pixel, ou um código negativo se o fóton foi bloqueado
+ou não chegou a nenhum observador guardado. Ela não escreve nada: é isso
+que a torna a mesma na CPU e na GPU (capítulo 2).</p>
 <h2 data-number="1.9" id="quantos-fótons-a-relação-sinal-ruído"><span
 class="header-section-number">1.9</span> Quantos fótons: a relação
 sinal-ruído</h2>
 <p>A contagem de um pixel é uma variável de Poisson: se a média é <span
 class="math inline">\(n\)</span>, o desvio é <span
 class="math inline">\(\sqrt{n}\)</span>, e a relação sinal-ruído é <span
-class="math inline">\(n/\sqrt{n} = \sqrt{n}\)</span>. Para saber quantos
-fótons uma imagem precisa, basta prever <span
+class="math inline">\(n/\sqrt{n} = \sqrt{n}\)</span>. Para saber de
+quantos fótons uma imagem precisa, basta prever <span
 class="math inline">\(n\)</span>, em três passos.</p>
 <ol type="1">
 <li><strong>Por caixa.</strong> Ignorando as manchas, a estrela é
@@ -1077,16 +1087,17 @@ borda, <span class="math inline">\(N = 1{,}565 \times 10^{13}\)</span>.
 A previsão para o centro (<span class="math inline">\(\mu \approx
 0{,}99\)</span>) é de 199 fótons por pixel, ou SNR 14,1, e para o anel
 entre 0,90 e 0,95 do raio (<span class="math inline">\(\mu \approx
-0{,}38\)</span>), 138 fótons, ou SNR 11,7. Medido: 14,0 e 11,7.</p>
+0{,}38\)</span>), 138 fótons, ou SNR 11,7. Os valores medidos foram 14,0
+e 11,7.</p>
 <p>A escada de imagens de 1024² com <span
 class="math inline">\(N\)</span> de <span
 class="math inline">\(10^9\)</span> a <span
 class="math inline">\(10^{13}\)</span> confere a lei <span
 class="math inline">\(\text{SNR} \propto \sqrt{N}\)</span>: dez vezes
 mais fótons dão <span class="math inline">\(\sqrt{10} \approx
-3{,}2\)</span> vezes a relação sinal-ruído (figura 9). A tabela compara
-a relação sinal-ruído medida com a prevista, na borda e no centro do
-disco.</p>
+3{,}2\)</span> vezes a relação sinal-ruído (figura 9). A tabela 1
+compara a relação sinal-ruído medida com a prevista, na borda e no
+centro do disco.</p>
 <figure>
 <img src="figures/escada_snr.png" style="width:100.0%"
 alt="A escada de SNR: o quadro 0 do observador a i = 60°, a 1024² e 300 quadros, com N de 10^9 a 10^{13} fótons. Acima de cada imagem, a relação sinal-ruído medida na borda do disco e a prevista pela equação acima. Com N = 10^9, menos de um fóton por pixel: a estrela mal aparece." />
@@ -1100,6 +1111,8 @@ acima. Com <span class="math inline">\(N = 10^9\)</span>, menos de um
 fóton por pixel: a estrela mal aparece.</figcaption>
 </figure>
 <table>
+<caption>A relação sinal-ruído medida e a prevista, na borda e no centro
+do disco, na escada de imagens de 1024² e 300 quadros.</caption>
 <colgroup>
 <col style="width: 9%" />
 <col style="width: 22%" />
@@ -1168,7 +1181,7 @@ quadros, divide os fótons de cada imagem.</p>
 <h1 data-number="2" id="a-implementação-sequencial"><span
 class="header-section-number">2</span> A implementação sequencial</h1>
 <p>Este capítulo descreve o programa como ele roda numa única thread da
-CPU. É a versão de referência: a da GPU (capítulo 3) usa as mesmas
+CPU. É a versão de referência: a da GPU (capítulo 3) usa as mesmas
 funções da física e os mesmos números aleatórios, e tem de dar a mesma
 imagem.</p>
 <h2 data-number="2.1" id="o-programa-o-motor-e-o-laboratório"><span
@@ -1186,10 +1199,10 @@ arquivos, em <code>physics/</code> (a estrela e o fóton),
 <code>random/</code> (o gerador), <code>run/</code> (as opções, o
 trabalho, os passes, a imagem, os arquivos), <code>cpu/</code> e
 <code>gpu/</code> (os dois processadores); o laboratório, 67 módulos. O
-apêndice B traz o mapa.</p>
+apêndice B traz o mapa.</p>
 <p>Uma execução do motor (<code>main.cu</code>) tem seis etapas: ler as
 opções; preparar a estrela (<code>build_scene</code>, que sorteia as
-manchas e calcula as constantes das seções 1.3 e 1.5); localizar os
+manchas e calcula as constantes das seções 1.3 e 1.5); localizar os
 observadores pedidos (<code>locate_observers</code>); abrir o
 processador; rodar os passes; e imprimir o resumo. O coração é o laço
 dos passes:</p>
@@ -1203,36 +1216,37 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb8-1"><a href="#c
 <span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb8-8"><a href="#cb8-8" aria-hidden="true" tabindex="-1"></a>    add_pass<span class="op">(&amp;</span>counts<span class="op">,</span> <span class="op">&amp;</span>times<span class="op">,</span> <span class="op">&amp;</span>result<span class="op">);</span></span>
 <span id="cb8-9"><a href="#cb8-9" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>O processador é uma interface (<code>processor.cuh</code>): abrir,
-carregar a estrela, zerar a imagem, traçar os fótons de um passe,
-entregar a imagem de um observador, dizer quanta memória usou, fechar.
-Há duas implementações, <code>cpu/cpu.cu</code> e
+<p>O processador é uma interface (<code>processor.cuh</code>) com sete
+operações: abrir, carregar a estrela, zerar a imagem, traçar os fótons
+de um passe, entregar a imagem de um observador, informar quanta memória
+usou e fechar. Há duas implementações, <code>cpu/cpu.cu</code> e
 <code>gpu/gpu.cu</code>, e cada binário é compilado com uma delas. O
-resto do programa não sabe em qual está.</p>
+resto do programa não sabe com qual dos dois está rodando.</p>
 <p>O laboratório oferece seis comandos: <code>test</code> (o motor
 funciona aqui? cerca de um minuto), <code>make</code> (imagens e vídeos,
-com N escolhido pela relação sinal-ruído), <code>measure</code> (todas
-as medições numa máquina, com o relatório), <code>compare</code> (duas
-medições lado a lado), <code>runs</code> (o histórico) e
-<code>build</code>. Cada execução fica numa pasta em
-<code>EP4/runs/</code>, com o comando, as opções, a máquina e o código
-do motor, identificado por um hash de 12 caracteres de todos os seus
-arquivos-fonte (<code>lab/build.py</code>). Todo número deste texto
-aponta para uma dessas pastas.</p>
+com <span class="math inline">\(N\)</span> escolhido pela relação
+sinal-ruído), <code>measure</code> (todas as medições numa máquina, com
+o relatório), <code>compare</code> (duas medições lado a lado),
+<code>runs</code> (o histórico) e <code>build</code> (compila os
+binários). Cada execução fica numa pasta em <code>EP4/runs/</code>, com
+o comando, as opções, a máquina e o código do motor, identificado por um
+hash de 12 caracteres de todos os seus arquivos-fonte
+(<code>lab/build.py</code>). Todo número deste texto aponta para uma
+dessas pastas.</p>
 <h2 data-number="2.2" id="o-fóton-como-uma-função-pura"><span
 class="header-section-number">2.2</span> O fóton como uma função
 pura</h2>
-<p>A física inteira está numa função, <code>trace_photon</code> (seção
-1.8). Ela recebe a estrela e o gerador, sorteia cinco ou seis números e
-devolve o índice de um pixel, ou um código negativo: o fóton foi
-bloqueado por uma mancha, ou escapou para uma latitude que não é
+<p>A física inteira está numa função, <code>trace_photon</code>
+(seção 1.8). Ela recebe a estrela e o gerador, sorteia cinco ou seis
+números e devolve o índice de um pixel, ou um código negativo: o fóton
+foi bloqueado por uma mancha, ou escapou para uma latitude que não é
 guardada. Ela não escreve em lugar nenhum. Quem soma o fóton à imagem é
 quem a chama.</p>
-<p>Essa separação é a decisão central do desenho. Uma função que só lê a
-estrela, e só muda o estado do próprio gerador, pode rodar em qualquer
-ordem, em qualquer processador, em milhares de threads ao mesmo tempo: o
-resultado de cada fóton depende só dos números que ele recebe. As
-funções da física são marcadas <code>HD</code>
+<p>Essa separação é a decisão central do projeto do código. Uma função
+que só lê a estrela, e só muda o estado do próprio gerador, pode rodar
+em qualquer ordem, em qualquer processador, em milhares de threads ao
+mesmo tempo: o resultado de cada fóton depende só dos números que ele
+recebe. As funções da física são marcadas <code>HD</code>
 (<code>__host__ __device__</code>, em <code>real.cuh</code>), e o mesmo
 código-fonte é compilado para a CPU e para a GPU. Não há uma física da
 CPU e outra da GPU.</p>
@@ -1245,11 +1259,12 @@ class="math inline">\(N_\phi\)</span>, e a tabela
 <code>slot_of_imu</code>, que diz, para cada caixa de latitude, se ela é
 guardada neste passe e em que posição. Depois disso, ela só é lida.</p>
 <p>Na GPU, a mesma função foi cronometrada por etapa (a variante
-<code>sections</code>, capítulo 4). Em FP64, sortear o ponto leva 21% do
-tempo de um fóton; a direção, 35%, a etapa mais cara, com os senos e
-cossenos; as manchas, 9%; a caixa do observador, 22%, com o
-arco-tangente; o pixel, 1%; e registrar o fóton na imagem, 13%
-(<code>parts/kernel.json</code> da medição do laptop).</p>
+<code>sections</code>, capítulo 4). Em precisão dupla (FP64, seção 2.6),
+sortear o ponto leva 21% do tempo de um fóton; a direção, 35%, a etapa
+mais cara, com os senos e cossenos; as manchas, 9%; a caixa do
+observador, 22%, com o arco-tangente; o pixel, 1%; e registrar o fóton
+na imagem, 13% (<code>parts/kernel.json</code> da medição do
+laptop).</p>
 <h2 data-number="2.3" id="por-que-o-philox"><span
 class="header-section-number">2.3</span> Por que o Philox</h2>
 <p>O EP2 usava o <code>rand()</code> da biblioteca C: um gerador com
@@ -1258,21 +1273,21 @@ para uma thread. Para muitas, há duas saídas ruins: um gerador
 compartilhado, que obriga as threads a esperar umas pelas outras e
 entrega os números numa ordem diferente a cada execução; ou um gerador
 por thread, com sementes diferentes, e então a imagem depende de quantas
-threads há e de que trabalho cada uma pegou.</p>
+threads há e de que parte do trabalho coube a cada uma.</p>
 <p>O EP4 usa um gerador <strong>baseado em contador</strong>, o
 Philox-4×32-10 (Salmon et al., 2011). Nele, um número não depende do
 anterior: é uma função de duas entradas, um contador de 128 bits e uma
 chave de 64 bits, <span class="math display">\[\text{bloco} =
-\text{Philox}(\text{contador}, \text{chave}),\]</span> e cada bloco são
+\text{Philox}(\text{contador}, \text{chave}),\]</span> e cada bloco tem
 quatro números de 32 bits. A chave é a semente. Para ter o número de uma
 posição qualquer, basta calcular o bloco daquela posição, sem gerar os
 anteriores. É isso que permite dividir os números entre threads sem que
 uma dependa da outra.</p>
-<p>A função são dez rodadas da mesma mistura. Cada rodada multiplica
-duas palavras do contador por constantes, separa as metades alta e baixa
-dos produtos de 64 bits e as combina, por ou-exclusivo, com as outras
-duas palavras e com a chave; entre as rodadas, a chave avança por duas
-constantes de Weyl.</p>
+<p>A função consiste em dez rodadas da mesma mistura. Cada rodada
+multiplica duas palavras do contador por constantes, separa as metades
+alta e baixa dos produtos de 64 bits e as combina, por ou-exclusivo, com
+as outras duas palavras e com a chave; entre uma rodada e a seguinte, a
+chave avança somando duas constantes de Weyl.</p>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="kw">inline</span> HD PhiloxCounter philox_round<span class="op">(</span>PhiloxCounter counter<span class="op">,</span> PhiloxKey key<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> <span class="dt">int</span> high_0<span class="op">,</span> high_1<span class="op">;</span></span>
@@ -1282,19 +1297,19 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb9-1"><a href="#c
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> mixed<span class="op">;</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Na GPU, o EP4 usa o Philox da cuRAND, a biblioteca da NVIDIA. Na CPU
-não havia o mesmo gerador, então eu o escrevi
+não havia o mesmo gerador; por isso, ele foi escrito para este trabalho
 (<code>random/rng.cuh</code>), seguindo a cuRAND: o mesmo contador, a
 mesma chave, a mesma conversão para uniforme. Ele confere com as três
 respostas publicadas pelo Random123, a biblioteca de referência dos
-autores do Philox, e com a cuRAND, bit a bit (seção 3.4;
+autores do Philox, e com a cuRAND, bit a bit (seção 3.4;
 <code>main.py test</code>, os testes <code>rng cpu</code> e
 <code>rng gpu</code>).</p>
 <p>A conversão para uniforme também é a da cuRAND: o inteiro <span
-class="math inline">\(u\)</span> de 32 bits vira <span
-class="math inline">\(u \cdot 2^{-32} + 2^{-32}\)</span> em FP64, e
+class="math inline">\(u\)</span> de 32 bits é convertido em <span
+class="math inline">\(u \cdot 2^{-32} + 2^{-32}\)</span> em FP64, e em
 <span class="math inline">\(u \cdot 2^{-32} + 2^{-33}\)</span> em FP32,
-um número em <span class="math inline">\((0, 1]\)</span>. O zero nunca
-sai.</p>
+um número em <span class="math inline">\((0, 1]\)</span>. O zero nunca é
+sorteado.</p>
 <h2 data-number="2.4" id="o-pedaço-um-fluxo-de-números-por-pedaço"><span
 class="header-section-number">2.4</span> O pedaço: um fluxo de números
 por pedaço</h2>
@@ -1329,13 +1344,13 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb10-1"><a href="#
 <span id="cb10-21"><a href="#cb10-21" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p><code>philox_init(semente, c, 0)</code> põe o número do pedaço nos
 64 bits altos do contador e zera os 64 baixos; cada bloco de quatro
-números avança os bits baixos de um. Uma subsequência tem então <span
-class="math inline">\(2^{64}\)</span> blocos, ou <span
+números incrementa de um os bits baixos. Uma subsequência tem então
+<span class="math inline">\(2^{64}\)</span> blocos, ou <span
 class="math inline">\(2^{66}\)</span> números, e o fluxo de um pedaço
 começa a <span class="math inline">\(2^{66}\)</span> números do fluxo do
 vizinho. Um pedaço usa no máximo 6 144 deles (cinco por fóton, mais um
 por fóton nascido numa penumbra; o maior número medido foi 5 138): os
-fluxos de dois pedaços nunca se tocam. A seção 3.5 mostra por que isso
+fluxos de dois pedaços nunca se tocam. A seção 3.5 mostra por que isso
 basta, e o que foi medido.</p>
 <p>Daí vem a propriedade em que o EP4 inteiro se apoia: <strong>o fóton
 <span class="math inline">\(k\)</span> do pedaço <span
@@ -1349,8 +1364,8 @@ FP64, na CPU e na GPU (<code>main.py test</code>). As manchas usam a
 última subsequência, <span class="math inline">\(2^{64} - 1\)</span>,
 que nenhum pedaço alcança: por isso elas dependem só da semente.</p>
 <p>Na CPU, o laço é simples: <code>trace_pass</code> percorre os pedaços
-em ordem e soma cada fóton à imagem. Na GPU, a mesma ideia vira uma fila
-(seção 3.2).</p>
+em ordem e soma cada fóton à imagem. Na GPU, a mesma ideia se torna uma
+fila (seção 3.2).</p>
 <h2 data-number="2.5"
 id="a-imagem-na-memória-os-passes-e-os-arquivos"><span
 class="header-section-number">2.5</span> A imagem na memória, os passes
@@ -1358,15 +1373,16 @@ e os arquivos</h2>
 <p>A imagem fica na memória principal, um inteiro de 32 bits por pixel,
 na ordem observador, quadro, linha <span
 class="math inline">\(i_y\)</span> e coluna <span
-class="math inline">\(i_x\)</span> (seção 1.8). Ao ser alocada, cada
+class="math inline">\(i_x\)</span> (seção 1.8). Ao ser alocada, cada
 página dela é tocada uma vez (<code>touch_every_page</code>, em
-<code>image.cu</code>): o sistema só entrega a memória de verdade no
-primeiro acesso, e assim esse custo fica fora do tempo dos fótons.</p>
+<code>image.cu</code>): o sistema operacional só entrega a memória
+física no primeiro acesso, e assim esse custo fica fora do tempo dos
+fótons.</p>
 <p>Uma execução é feita em <strong>passes</strong>, e cada passe tem
 quatro fases cronometradas (<code>run_pass</code>, em
-<code>pass.cu</code>): zerar a imagem, traçar os fótons, copiar cada
-observador (na CPU não há o que copiar; na GPU, da placa para a memória
-principal) e salvar os arquivos.</p>
+<code>pass.cu</code>): zerar a imagem, traçar os fótons (a fase dos
+fótons), copiar cada observador (na CPU não há o que copiar; na GPU, da
+placa para a memória principal) e salvar os arquivos.</p>
 <div class="sourceCode" id="cb11"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="dt">int</span> run_pass<span class="op">(</span><span class="at">const</span> Run <span class="op">*</span>run<span class="op">,</span> <span class="at">const</span> Pass <span class="op">*</span>pass<span class="op">,</span> Processor <span class="op">*</span>processor<span class="op">,</span> Scene <span class="op">*</span>scene<span class="op">,</span> PassResult <span class="op">*</span>result<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a>    assign_pass_observers<span class="op">(</span>scene<span class="op">,</span> run<span class="op">-&gt;</span>observers<span class="op">,</span> pass<span class="op">);</span></span>
@@ -1389,20 +1405,21 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb11-1"><a href="#
 <span id="cb11-19"><a href="#cb11-19" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
 <p>Os passes existem por causa da memória. A imagem de um observador a
 1024², com 300 quadros, ocupa 1,26 GB; a 2048², 5,03 GB. Se os
-observadores pedidos não cabem juntos, eles são divididos em passes, e
-cada passe traça <strong>todos</strong> os fótons de novo, guardando só
-os seus observadores: os fótons que escapam para as outras latitudes
-encontram <code>NOT_IN_PASS</code> na tabela <code>slot_of_imu</code> e
-não são registrados. A divisão é equilibrada (<code>balanced</code>, em
-<code>work.cu</code>): com quatro observadores e espaço para três, são
-dois passes de dois, e não um de três e um de um. Na CPU, todos os
-observadores vão num passe só, a menos que se peça um limite
-(<code>--observers-per-pass</code> ou <code>--memory-budget</code>); na
-GPU, o limite é a memória livre da placa (capítulo 3).</p>
+observadores pedidos não cabem juntos na memória, eles são divididos em
+passes, e cada passe traça <strong>todos</strong> os fótons de novo,
+guardando só os seus observadores: os fótons que escapam para as outras
+latitudes encontram <code>NOT_IN_PASS</code> na tabela
+<code>slot_of_imu</code> e não são registrados. A divisão é equilibrada
+(<code>balanced</code>, em <code>work.cu</code>): com quatro
+observadores e espaço para três, são dois passes de dois, e não um de
+três e um de um. Na CPU, todos os observadores vão num passe só, a menos
+que se peça um limite (<code>--observers-per-pass</code> ou
+<code>--memory-budget</code>); na GPU, o limite é a memória livre da
+placa (capítulo 3).</p>
 <p>Como os fótons são os mesmos em todo passe, um passe e quatro passes
 dão a mesma imagem, bit a bit (o teste <code>passes</code>). O preço é o
-tempo: quatro passes traçam os fótons quatro vezes. Foi o que a imagem
-de 2048² precisou no laptop, com 8 GB na placa (seção 4.10).</p>
+tempo: quatro passes traçam os fótons quatro vezes. Foi o caso da imagem
+de 2048² no laptop, cuja placa tem 8 GB (seção 4.10).</p>
 <p>Os arquivos são dois por observador: o <code>.bin</code>, com as
 contagens cruas, e o <code>.record</code>, um texto com tudo o que é
 preciso para reproduzi-lo (a semente, <span
@@ -1414,8 +1431,9 @@ inteiro, ou não existe.</p>
 <h2 data-number="2.6" id="duas-precisões"><span
 class="header-section-number">2.6</span> Duas precisões</h2>
 <p>Todo o motor é escrito com um tipo, <code>real</code>, que é
-<code>double</code> ou <code>float</code> conforme uma opção de
-compilação (<code>real.cuh</code>):</p>
+<code>double</code> (precisão dupla, FP64) ou <code>float</code>
+(precisão simples, FP32), conforme uma opção de compilação
+(<code>real.cuh</code>):</p>
 <div class="sourceCode" id="cb12"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#cb12-1" aria-hidden="true" tabindex="-1"></a><span class="pp">#ifdef STAR_FP32</span></span>
 <span id="cb12-2"><a href="#cb12-2" aria-hidden="true" tabindex="-1"></a><span class="kw">typedef</span> <span class="dt">float</span> real<span class="op">;</span></span>
@@ -1425,32 +1443,35 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb12-1"><a href="#
 <p>As funções matemáticas têm as duas versões com o mesmo nome
 (<code>real_sqrt</code>, <code>real_cos</code> e as outras), e o gerador
 entrega a uniforme no tipo certo. O laboratório compila o mesmo
-código-fonte quatro vezes, com <code>-DSTAR_FP32</code> ou sem
-(<code>lab/build.py</code>): <code>star_cpu64</code>,
-<code>star_cpu32</code>, <code>star_gpu64</code> e
-<code>star_gpu32</code>.</p>
-<p>Em FP32 os números aleatórios são os mesmos inteiros, e só a conta
-muda. Então os fótons são os mesmos, e a diferença entre as duas imagens
-mede apenas o arredondamento. Com <span class="math inline">\(4 \times
-10^9\)</span> fótons na GPU, <span class="math inline">\(7{,}17 \times
-10^{-4}\)</span> dos fótons caem noutro pixel em FP32
-(<code>parts/validation.json</code>). O ruído de Poisson de um pixel
-iluminado, com os quadros somados, é de 0,141: a precisão simples muda a
-imagem cerca de 200 vezes menos do que o próprio ruído. Por isso as
-imagens são feitas em FP32, 16,6 vezes mais rápido na GPU do laptop
-(seção 4.4), e as conferências bit a bit, em FP64.</p>
+código-fonte quatro vezes, para a CPU e para a GPU, com
+<code>-DSTAR_FP32</code> ou sem (<code>lab/build.py</code>):
+<code>star_cpu64</code>, <code>star_cpu32</code>,
+<code>star_gpu64</code> e <code>star_gpu32</code>.</p>
+<p>Em FP32, os números aleatórios são os mesmos inteiros; só a
+aritmética muda. Então os fótons são os mesmos, e a diferença entre as
+duas imagens mede apenas o arredondamento. Com <span
+class="math inline">\(4 \times 10^9\)</span> fótons na GPU, <span
+class="math inline">\(7{,}17 \times 10^{-4}\)</span> dos fótons caem
+noutro pixel em FP32 (<code>parts/validation.json</code>). Já o ruído
+relativo de Poisson de um pixel iluminado, com os quadros somados, é de
+0,141 (<span class="math inline">\(1/\sqrt{\bar n}\)</span>, em que
+<span class="math inline">\(\bar n\)</span> é a contagem média desses
+pixels): a precisão simples muda a imagem cerca de 200 vezes menos do
+que o próprio ruído. Por isso as imagens são feitas em FP32, 16,6 vezes
+mais rápido na GPU do laptop (seção 4.4), e as verificações bit a bit,
+em FP64.</p>
 <h2 data-number="2.7" id="o-tempo-sequencial"><span
 class="header-section-number">2.7</span> O tempo sequencial</h2>
 <p>Numa única thread da CPU do laptop (Intel Core Ultra 7 255HX), em
 FP64, o motor traça de 7,6 a 9,4 milhões de fótons por segundo, conforme
-o núcleo e o dia (<code>research/cpu_baseline.py</code>: a execução
-presa a cada um dos 20 núcleos lógicos, e oito execuções soltas). A
-variação não vem do núcleo, do tamanho da execução, do calor da GPU nem
-da monitoração; a causa ficou em aberto. Em média, um fóton custa cerca
-de 120 ns.</p>
+o núcleo e o dia (<code>research/cpu_baseline.py</code>: uma execução
+fixada em cada um dos 20 núcleos lógicos, e oito execuções sem fixação).
+A variação não vem do núcleo, do tamanho da execução, do calor da GPU
+nem da monitoração; a causa ficou em aberto. Em média, um fóton custa
+cerca de 120 ns.</p>
 <p>Numa execução pequena, com <span class="math inline">\(10^7\)</span>
 fótons, imagens de 200², 150 quadros e 4 observadores (a do EP4 contra o
-EP2, apêndice D), as fases foram: preparar, 0,043 s; zerar, 0,007 s; os
+EP2, apêndice D), as fases foram: preparar, 0,043 s; zerar, 0,007 s; os
 fótons, 1,251 s; salvar, 0,138 s. Quase todo o tempo é o dos fótons, e
 ele cresce linearmente com <span class="math inline">\(N\)</span>. Na
 mesma configuração, o programa do EP2 fez 5,43 milhões de fótons por
@@ -1459,28 +1480,48 @@ segundo, com a preparação e o salvamento incluídos.</p>
 class="math inline">\(1{,}56 \times 10^{13}\)</span> fótons, levaria
 cerca de <span class="math inline">\(1{,}8 \times 10^{6}\)</span> s numa
 thread em FP64: uns 21 dias (uma previsão, a partir da velocidade
-medida). Na GPU do laptop, em FP32, ela levou 1 h 43 min. O capítulo 3
+medida). Na GPU do laptop, em FP32, ela levou 1 h 43 min. O capítulo 3
 explica como.</p>
 <h1 data-number="3" id="a-implementação-em-cuda"><span
 class="header-section-number">3</span> A implementação em CUDA</h1>
-<p>Este capítulo leva o laço do capítulo 2 para a GPU. A física não
+<p>Este capítulo leva o laço do capítulo 2 para a GPU. A física não
 muda: é a mesma função <code>trace_photon</code>, compilada também para
-a GPU. Mudam quem pega o próximo pedaço, onde mora cada dado e como a
-imagem recebe os fótons de milhares de threads ao mesmo tempo. Tudo está
-em <code>EP4/engine/gpu/</code>.</p>
+a GPU. Mudam a forma de distribuir os pedaços entre as threads, o lugar
+de cada dado na memória e o modo como a imagem recebe os fótons de
+milhares de threads ao mesmo tempo. Tudo está em
+<code>EP4/engine/gpu/</code>.</p>
+<p>Primeiro, o vocabulário da CUDA usado neste capítulo. Uma GPU da
+NVIDIA é formada por multiprocessadores, os SMs (<em>streaming
+multiprocessors</em>): 36 na GPU do laptop e 56 na A30. Uma função
+lançada pela CPU para rodar na GPU é um <strong>kernel</strong>; ao
+lançá-lo, o programa cria milhares de <strong>threads</strong>, que
+executam o mesmo código sobre dados diferentes. As threads são agrupadas
+em <strong>blocos</strong>, e os blocos formam a <strong>grade</strong>
+do lançamento. Cada bloco vai inteiro para um SM e fica nele até
+terminar. Dentro do SM, as threads são executadas em grupos de 32, os
+<strong>warps</strong>: as 32 threads de um warp executam a mesma
+instrução ao mesmo tempo. Cada thread tem os seus
+<strong>registradores</strong>, a memória mais rápida; cada bloco tem a
+sua <strong>memória compartilhada</strong>; e todas as threads veem a
+<strong>memória global</strong>, que é a memória da placa, e a
+<strong>memória constante</strong>, só de leitura. Quando muitas threads
+escrevem no mesmo endereço, uma <strong>operação atômica</strong>, como
+o <code>atomicAdd</code>, lê o valor, soma e escreve o resultado sem que
+outra thread interfira no meio.</p>
 <h2 data-number="3.1" id="o-que-roda-em-paralelo"><span
 class="header-section-number">3.1</span> O que roda em paralelo</h2>
 <p>Os fótons são independentes: cada um depende só dos seus números
-aleatórios (seção 2.4). O paralelismo, então, é o dos fótons. Só três
+aleatórios (seção 2.4). O paralelismo, então, é o dos fótons. Só três
 coisas são compartilhadas, e cada uma tem a sua solução:</p>
 <ol type="1">
 <li><strong>a imagem</strong>: cada fóton soma 1 a um pixel, com um
 <code>atomicAdd</code> na memória global;</li>
-<li><strong>a fila de pedaços</strong>: quem traça o próximo pedaço, com
-um <code>atomicAdd</code> por pedaço;</li>
+<li><strong>a fila de pedaços</strong>: a escolha de quem traça o
+próximo pedaço, com um <code>atomicAdd</code> por pedaço;</li>
 <li><strong>as contagens</strong> (fótons traçados, bloqueados,
-registrados, perdidos): cada thread as soma nos próprios registradores e
-as escreve com quatro atômicos, uma vez, no fim.</li>
+registrados, perdidos): cada thread as acumula nos próprios
+registradores e as soma aos totais com quatro operações atômicas, uma
+única vez, no fim.</li>
 </ol>
 <p>Nada mais é escrito por mais de uma thread. A estrela é só lida, e
 cada fóton vive nos registradores da sua thread.</p>
@@ -1488,11 +1529,11 @@ cada fóton vive nos registradores da sua thread.</p>
 id="threads-persistentes-e-a-fila-de-pedaços"><span
 class="header-section-number">3.2</span> Threads persistentes e a fila
 de pedaços</h2>
-<p>Uma thread por fóton seriam <span
+<p>Uma thread por fóton daria <span
 class="math inline">\(10^{13}\)</span> threads para a imagem de 2048².
 Em vez disso, o kernel é lançado uma vez, com threads em número
 suficiente para encher a GPU, e cada thread fica viva até o trabalho
-acabar: pega um pedaço, traça os seus 1024 fótons, pega o próximo. O
+acabar: toma um pedaço, traça os seus 1024 fótons e toma o próximo. O
 “próximo” é um contador na memória global incrementado com
 <code>atomicAdd</code>. Cada chamada devolve um valor diferente, então
 cada pedaço é traçado exatamente uma vez.</p>
@@ -1512,16 +1553,17 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb13-1"><a href="#
 <span id="cb13-13"><a href="#cb13-13" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb13-14"><a href="#cb13-14" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> done<span class="op">;</span></span>
 <span id="cb13-15"><a href="#cb13-15" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>Quem termina primeiro pega mais, e o trabalho se equilibra sozinho
-entre os SMs. Com <span class="math inline">\(10^8\)</span> fótons, os
-pedaços traçados por SM ficaram a 0,12% uns dos outros em 2 SMs e a 3,6%
-em 36 SMs, onde cada thread traça só uns três ou quatro pedaços
+<p>As threads que terminam primeiro tomam mais pedaços, e o trabalho se
+equilibra sozinho entre os SMs. Com <span
+class="math inline">\(10^8\)</span> fótons, os pedaços traçados por SM
+ficaram a 0,12% uns dos outros em 2 SMs e a 3,6% em 36 SMs, onde cada
+thread traça só uns três ou quatro pedaços
 (<code>research/sm_mask_same_image.py</code>).</p>
 <h2 data-number="3.3" id="o-kernel"><span
 class="header-section-number">3.3</span> O kernel</h2>
-<p>O kernel tem três camadas, na ordem em que uma thread vive. A de
-fora, <code>trace_photons</code>, confere se o SM da thread foi
-escolhido (seção 3.8), esvazia a fila e, no fim, soma as contagens da
+<p>O kernel tem três camadas, na ordem em que uma thread as percorre. A
+externa, <code>trace_photons</code>, verifica se o SM da thread foi
+escolhido (seção 3.8), esvazia a fila e, no fim, soma as contagens da
 thread aos totais e registra quanto o seu SM trabalhou:</p>
 <div class="sourceCode" id="cb14"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a>__global__ <span class="dt">void</span> trace_photons<span class="op">(</span><span class="at">const</span> PhotonWork work<span class="op">,</span> PixelCount <span class="op">*</span>image<span class="op">,</span> GpuCounters <span class="op">*</span>counters<span class="op">,</span> SmWork <span class="op">*</span>sm_work<span class="op">,</span></span>
@@ -1537,9 +1579,10 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb14-1"><a href="#
 <span id="cb14-11"><a href="#cb14-11" aria-hidden="true" tabindex="-1"></a>                <span class="op">(</span><span class="dt">unsigned</span> <span class="dt">long</span> <span class="dt">long</span><span class="op">)</span> done<span class="op">.</span>tallies<span class="op">.</span>recorded<span class="op">,</span> <span class="op">(</span><span class="dt">unsigned</span> <span class="dt">long</span> <span class="dt">long</span><span class="op">)</span> <span class="op">(</span>clock64<span class="op">()</span> <span class="op">-</span> started_at<span class="op">));</span></span>
 <span id="cb14-12"><a href="#cb14-12" aria-hidden="true" tabindex="-1"></a>    done<span class="op">.</span>laps<span class="op">.</span>add_to<span class="op">(</span>section_cycles<span class="op">);</span></span>
 <span id="cb14-13"><a href="#cb14-13" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>A do meio é a fila, acima. A de dentro, <code>trace_chunk</code>, é o
-pedaço, e é o mesmo laço da CPU (seção 2.4) com duas trocas: o gerador
-da cuRAND no lugar do nosso, e o registro do fóton com um atômico.</p>
+<p>A intermediária é a fila, mostrada acima. A interna,
+<code>trace_chunk</code>, traça um pedaço com o mesmo laço da CPU
+(seção 2.4), com duas trocas: o gerador da cuRAND no lugar da cópia da
+CPU, e o registro do fóton com uma operação atômica.</p>
 <div class="sourceCode" id="cb15"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#cb15-1" aria-hidden="true" tabindex="-1"></a>__device__ <span class="dt">void</span> trace_chunk<span class="op">(</span><span class="dt">long</span> <span class="dt">long</span> chunk<span class="op">,</span> <span class="at">const</span> PhotonWork work<span class="op">,</span> PixelCount <span class="op">*</span>image<span class="op">,</span> ThreadWork <span class="op">*</span>done<span class="op">)</span> <span class="op">{</span></span>
 <span id="cb15-2"><a href="#cb15-2" aria-hidden="true" tabindex="-1"></a>    GpuRng rng<span class="op">;</span></span>
@@ -1552,8 +1595,8 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb15-1"><a href="#
 <span id="cb15-9"><a href="#cb15-9" aria-hidden="true" tabindex="-1"></a>    <span class="op">}</span></span>
 <span id="cb15-10"><a href="#cb15-10" aria-hidden="true" tabindex="-1"></a>    done<span class="op">-&gt;</span>tallies<span class="op">.</span>simulated <span class="op">+=</span> end_photon <span class="op">-</span> first_photon<span class="op">;</span></span>
 <span id="cb15-11"><a href="#cb15-11" aria-hidden="true" tabindex="-1"></a><span class="op">}</span></span></code></pre></div>
-<p>(Sem os cronômetros por etapa, que só existem na variante
-<code>sections</code>.) <code>curand_init(semente, c, 0)</code> faz na
+<p>O trecho omite os cronômetros por etapa, que só existem na variante
+<code>sections</code>. <code>curand_init(semente, c, 0)</code> faz na
 GPU o que <code>philox_init(semente, c, 0)</code> faz na CPU: põe o
 pedaço <span class="math inline">\(c\)</span> nos 64 bits altos do
 contador.</p>
@@ -1565,9 +1608,9 @@ CPU e na GPU</h2>
 (<code>curandStatePhilox4_32_10_t</code>, em
 <code>random/gpu_rng.cuh</code>), e a uniforme vem de
 <code>curand_uniform_double</code>, ou de <code>curand_uniform</code> em
-FP32. Que ele dá os mesmos números que a nossa cópia na CPU é testado
-diretamente (<code>random/gpu_rng_test.cu</code>): para os pedaços 0, 1,
-1 000 003 e <span class="math inline">\(2^{32} + 5\)</span>, os 16
+FP32. Um teste confere diretamente que ele dá os mesmos números que a
+cópia da CPU (<code>random/gpu_rng_test.cu</code>): para os pedaços 0,
+1, 1 000 003 e <span class="math inline">\(2^{32} + 5\)</span>, os 16
 primeiros números da cuRAND, sorteados num kernel, são comparados com os
 da CPU, primeiro como inteiros de 32 bits e depois como uniformes, com
 <code>memcmp</code>, isto é, bit a bit, e não “parecidos”. O pedaço
@@ -1620,23 +1663,26 @@ class="math inline">\(i\)</span> do pedaço <span class="math inline">\(c
 <span class="math inline">\(+4{,}7 \times 10^{-5}\)</span>, com
 incerteza de <span class="math inline">\(4{,}3 \times 10^{-5}\)</span>.
 Os pares de vizinhos numa grade de 64 × 64 dão <span
-class="math inline">\(\chi^2/\text{gl} = 0{,}9874 \pm 0{,}0221\)</span>,
-o de uma distribuição uniforme.</li>
+class="math inline">\(\chi^2/\text{gl} = 0{,}9874 \pm 0{,}0221\)</span>
+(o <span class="math inline">\(\chi^2\)</span> por grau de liberdade,
+que vale 1 em média quando os dados seguem a distribuição esperada),
+compatível com uma distribuição uniforme.</li>
 <li><strong>Nenhum bloco se repete.</strong> Nos primeiros 8 192
 pedaços, os 16 777 216 blocos de 128 bits são todos diferentes. Números
-de 32 bits repetem: 521 517 repetições, quando uma fonte perfeita daria
-<span class="math inline">\(521\,568 \pm 722\)</span>, porque só existem
-<span class="math inline">\(2^{32}\)</span> valores.</li>
-<li><strong>Fluxos distantes também não.</strong> O pedaço <span
-class="math inline">\(c\)</span> contra o <span class="math inline">\(c
-+ 2^{32}\)</span>: correlação <span class="math inline">\((1{,}6 \pm
-0{,}9) \times 10^{-4}\)</span>; o fluxo das manchas (<span
-class="math inline">\(2^{64} - 1\)</span>) contra o pedaço 0: <span
-class="math inline">\(0{,}004 \pm 0{,}011\)</span>.</li>
+de 32 bits se repetem: 521 517 repetições, quando uma fonte perfeita
+daria <span class="math inline">\(521\,568 \pm 722\)</span>, porque só
+existem <span class="math inline">\(2^{32}\)</span> valores.</li>
+<li><strong>Fluxos distantes também não se correlacionam.</strong> O
+pedaço <span class="math inline">\(c\)</span> contra o <span
+class="math inline">\(c + 2^{32}\)</span>: correlação <span
+class="math inline">\((1{,}6 \pm 0{,}9) \times 10^{-4}\)</span>; o fluxo
+das manchas (<span class="math inline">\(2^{64} - 1\)</span>) contra o
+pedaço 0: <span class="math inline">\(0{,}004 \pm 0{,}011\)</span>.</li>
 </ul>
 <p><strong>Uma análise feita para este trabalho</strong>
-(<code>research/philox_streams.py</code>, figura 10) completa essas
-medidas em dois pontos. À esquerda, a correlação entre o número <span
+(<code>research/philox_streams.py</code>) completa essas medidas em dois
+pontos. O primeiro é a independência a qualquer distância (figura 10). À
+esquerda, a correlação entre o número <span
 class="math inline">\(i\)</span> do pedaço <span
 class="math inline">\(c\)</span> e o número <span
 class="math inline">\(i\)</span> do pedaço <span class="math inline">\(c
@@ -1683,7 +1729,7 @@ rigorosos, inclusive a BigCrush, a bateria mais exigente do TestU01
 (L’Ecuyer e Simard, 2007).</p>
 <h2 data-number="3.6" id="a-memória"><span
 class="header-section-number">3.6</span> A memória</h2>
-<p>Cada dado mora na memória que combina com o seu uso:</p>
+<p>Cada dado fica na memória adequada ao seu uso:</p>
 <ul>
 <li><strong>o fóton</strong>, nos registradores da thread: 80
 registradores em FP64 e 67 em FP32, na GPU do laptop, sem nada derramado
@@ -1696,28 +1742,34 @@ muda de um passe para outro. Todas as threads leem os mesmos endereços,
 e a memória constante entrega uma leitura ao warp inteiro;</li>
 <li><strong>a imagem</strong>, na memória global, com um
 <code>atomicAdd</code> por fóton (<code>gpu_image.cuh</code>). O guia de
-programação da CUDA (NVIDIA, 2026, seção 2.3.3.8) ensina, para
+programação da CUDA (NVIDIA, 2026, seção 2.3.3.8) ensina, para
 histogramas, a contar numa cópia na memória compartilhada de cada bloco
 e somar no fim. Aqui isso não cabe, porque a imagem tem <span
 class="math inline">\(1{,}26 \times 10^9\)</span> contagens e a memória
-compartilhada de um SM, uns 100 KB; e nem precisa, porque o truque evita
-a fila de threads no mesmo endereço, e com mais de um bilhão de pixels
-dois fótons quase nunca disputam o mesmo;</li>
-<li><strong>a fila e as contagens</strong>, também na global, com um
-atômico por pedaço e quatro por thread.</li>
+compartilhada de um SM, uns 100 KB; e nem é necessário, porque o truque
+serve para evitar a fila de threads no mesmo endereço, e com mais de um
+bilhão de pixels dois fótons quase nunca disputam o mesmo;</li>
+<li><strong>a fila e as contagens</strong>, também na memória global,
+com uma operação atômica por pedaço e quatro por thread.</li>
 </ul>
 <p>As contagens são inteiras, e somas de inteiros dão o mesmo resultado
-em qualquer ordem. Atômicos em ponto flutuante dependeriam da ordem em
-que as threads chegam. É isso que permite que a imagem da GPU, com
-milhares de threads somando ao mesmo tempo, seja idêntica à da CPU.</p>
+em qualquer ordem. Em ponto flutuante não seria assim: a soma não é
+associativa, <span class="math inline">\((a + b) + c\)</span> pode
+diferir de <span class="math inline">\(a + (b + c)\)</span> no último
+bit, e o resultado dependeria da ordem em que as threads chegam. É isso
+que permite que a imagem da GPU, com milhares de threads somando ao
+mesmo tempo, seja idêntica à da CPU.</p>
 <p>A imagem volta para a CPU um observador de cada vez, por um buffer de
 um observador na memória fixada (<code>cudaMallocHost</code>), e é salva
 dali. Os passes são decididos pela memória livre da placa, menos uma
 folga de 256 MB (<code>gpu_device.cu</code>).</p>
 <p><strong>Constante ou global, medido.</strong> A variante
 <code>scene_in_global</code> põe a estrela na memória global. A imagem é
-a mesma; o tempo:</p>
+a mesma; o tempo está na tabela 2:</p>
 <table>
+<caption>A estrela na memória global ou na constante: os registradores,
+a ocupação e a razão entre os ciclos das duas versões, nas duas
+GPUs.</caption>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -1770,8 +1822,8 @@ registradores baixam a ocupação para 0,42: a estrela tem 18 KB e cabe
 nas caches, e a L1 também entrega o mesmo dado a todas as threads. Na
 A30, em FP64, a versão em global é 9% mais rápida, mas não por causa da
 memória: o compilador usou 96 registradores em vez de 102, o que deixa
-caber mais threads por SM, e na A30 mais ocupação é mais rápido (seção
-4.6). O EP4 manteve a estrela na memória constante.</p>
+caber mais threads por SM, e na A30 mais ocupação torna o kernel mais
+rápido (seção 4.6). O EP4 manteve a estrela na memória constante.</p>
 <h2 data-number="3.7" id="o-lançamento-e-a-ocupação"><span
 class="header-section-number">3.7</span> O lançamento e a ocupação</h2>
 <p>O tamanho do bloco é escolhido pela API de ocupação da CUDA
@@ -1781,15 +1833,18 @@ kernel permite, e
 <code>cudaOccupancyMaxActiveBlocksPerMultiprocessor</code>, quantos
 blocos cabem num SM. A grade tem esse número de blocos vezes o número de
 SMs, e é lançada como cooperativa quando a GPU permite, o que garante
-que todos os blocos estão na GPU ao mesmo tempo.</p>
-<p>O que limita é o número de registradores. Um SM tem 65 536
-registradores, divididos em quatro quartos de 16 384, um por agendador
-de warps; cada thread recebe os seus registradores arredondados para
-múltiplos de 8, e um warp tem 32 threads. Com 80 registradores, um warp
-usa <span class="math inline">\(80 \times 32 = 2\,560\)</span>, cabem 6
-warps por quarto, 24 por SM, e o bloco é de <span
-class="math inline">\(24 \times 32 = 768\)</span> threads:</p>
+que todos os blocos estejam na GPU ao mesmo tempo.</p>
+<p>O que limita a ocupação, aqui, é o número de registradores por
+thread. Um SM tem 65 536 registradores, divididos em quatro quartos de
+16 384, um por agendador de warps; cada thread recebe os seus
+registradores arredondados para múltiplos de 8, e um warp tem 32
+threads. Com 80 registradores, um warp usa <span
+class="math inline">\(80 \times 32 = 2\,560\)</span>, cabem 6 warps por
+quarto, 24 por SM, e o bloco é de <span class="math inline">\(24 \times
+32 = 768\)</span> threads. A tabela 3 resume as duas GPUs:</p>
 <table style="width:99%;">
+<caption>Os registradores por thread, os warps por SM, o bloco e a
+ocupação, nas duas GPUs e nas duas precisões.</caption>
 <colgroup>
 <col style="width: 16%" />
 <col style="width: 16%" />
@@ -1843,16 +1898,16 @@ class="math inline">\(24 \times 32 = 768\)</span> threads:</p>
 </tr>
 </tbody>
 </table>
-<p>A ocupação é a fração dos warps que o SM poderia manter: no máximo 48
-por SM na GPU do laptop, 64 na A30. Se mais ocupação deixa o kernel mais
-rápido é outra pergunta, medida no capítulo 4.</p>
+<p>A ocupação é a razão entre os warps ativos num SM e o máximo que ele
+comporta: 48 warps na GPU do laptop, 64 na A30. Se mais ocupação deixa o
+kernel mais rápido é outra pergunta, medida no capítulo 4.</p>
 <h2 data-number="3.8" id="a-máscara-de-sms"><span
 class="header-section-number">3.8</span> A máscara de SMs</h2>
 <p>Para medir como o tempo escala com o número de SMs, o motor precisa
-rodar em 1, 2, … 36 SMs. A CUDA não deixa escolher os SMs. O EP4 faz
-assim: cada bloco lê o número do seu SM no registrador especial
-<code>%smid</code> e, se esse SM não foi escolhido, termina na hora
-(<code>gpu_sms.cuh</code>).</p>
+rodar em 1, 2, … 36 SMs. A CUDA não oferece um modo de escolher em quais
+SMs um kernel roda. O EP4 contorna isso assim: cada bloco lê o número do
+seu SM no registrador especial <code>%smid</code> e, se esse SM não foi
+escolhido, termina na hora (<code>gpu_sms.cuh</code>).</p>
 <div class="sourceCode" id="cb16"><pre
 class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#cb16-1" aria-hidden="true" tabindex="-1"></a><span class="at">static</span> <span class="kw">inline</span> __device__ <span class="dt">unsigned</span> <span class="dt">int</span> sm_id<span class="op">(</span><span class="dt">void</span><span class="op">)</span> <span class="op">{</span></span>
 <span id="cb16-2"><a href="#cb16-2" aria-hidden="true" tabindex="-1"></a>    <span class="dt">unsigned</span> <span class="dt">int</span> id<span class="op">;</span></span>
@@ -1866,8 +1921,9 @@ class="sourceCode cpp"><code class="sourceCode cpp"><span id="cb16-1"><a href="#
 <p>Os SMs escolhidos são os primeiros que um kernel de sondagem encontra
 (<code>create_sm_work</code>, em <code>gpu_sms.cu</code>). O lançamento
 é sempre o mesmo, a grade cheia; só muda onde o trabalho é feito. E cada
-SM conta o que fez (pedaços, fótons, registrados, ciclos), com atômicos,
-nas linhas <code>SM</code> da saída.</p>
+SM registra o que fez (pedaços, fótons, registrados, ciclos), com
+operações atômicas, e o motor imprime isso nas linhas <code>SM</code> da
+saída.</p>
 <p>Como quem traça um pedaço nunca muda os seus fótons, todo número de
 SMs tem de dar a mesma imagem. Medido: com <span
 class="math inline">\(10^8\)</span> fótons, a imagem é a mesma, bit a
@@ -1878,11 +1934,11 @@ class="header-section-number">3.9</span> A precisão na GPU</h2>
 <p>Em FP64, a GPU e a CPU fazem contas que podem diferir no último bit:
 o compilador da GPU funde multiplicações e somas numa só operação (FMA),
 com um arredondamento em vez de dois, e as funções matemáticas (seno,
-cosseno, arco-tangente, raiz cúbica) são outras bibliotecas. Um fóton só
-muda de pixel se cair a cerca de <span
+cosseno, arco-tangente, raiz cúbica) vêm de outras bibliotecas. Um fóton
+só muda de pixel se cair a cerca de <span
 class="math inline">\(10^{-16}\)</span> de uma borda, e isso quase nunca
 acontece: com <span class="math inline">\(10^8\)</span> fótons em FP64,
-a imagem da GPU é idêntica à da CPU, bit a bit, com nenhum pixel
+a imagem da GPU é idêntica à da CPU, bit a bit, sem nenhum pixel
 diferente (<code>parts/validation.json</code>). Em FP32, onde o
 arredondamento é de <span class="math inline">\(10^{-7}\)</span>, 2 484
 pixels diferem, e <span class="math inline">\(2{,}98 \times
@@ -1897,13 +1953,13 @@ não (<code>main.py compare</code>).</p>
 <h2 data-number="3.10" id="a-validação-em-seis-níveis"><span
 class="header-section-number">3.10</span> A validação em seis
 níveis</h2>
-<p>A correção do EP4 é conferida em seis níveis, cada um apoiado no de
+<p>A correção do EP4 é verificada em seis níveis, cada um apoiado no de
 baixo:</p>
 <ol type="1">
-<li><strong>o algoritmo</strong>: o nosso Philox dá as três respostas
+<li><strong>o algoritmo</strong>: o Philox da CPU dá as três respostas
 publicadas pelo Random123;</li>
 <li><strong>os bits</strong>: a cuRAND na GPU dá os mesmos inteiros que
-o nosso Philox na CPU, em quatro pedaços, até <span
+o Philox da CPU, em quatro pedaços, até <span
 class="math inline">\(2^{32} + 5\)</span>;</li>
 <li><strong>as uniformes</strong>: os mesmos bits em <code>double</code>
 e em <code>float</code>;</li>
@@ -1918,19 +1974,20 @@ imagens concordam, com <span class="math inline">\(\chi^2/\text{gl} =
 class="math inline">\(-1{,}6\sigma\)</span>;
 <code>parts/validation.json</code>).</li>
 </ol>
-<p>A semente é a mesma no nível 6 porque ela também põe as manchas:
-outra semente seria outra estrela. Os níveis 1 a 6 rodam em
+<p>A semente é a mesma no nível 6 porque ela também define as manchas:
+outra semente seria outra estrela. Os níveis 1 a 6 rodam em
 <code>main.py test</code>, em cerca de um minuto, e de novo, com <span
 class="math inline">\(N\)</span> grande, em
-<code>main.py measure</code>; a única exceção é a parte do nível 4 que
-muda o número de SMs, conferida à parte
+<code>main.py measure</code>; a única exceção é a parte do nível 4 que
+muda o número de SMs, verificada à parte
 (<code>research/sm_mask_same_image.py</code>).</p>
 <h1 data-number="4" id="as-análises"><span
 class="header-section-number">4</span> As análises</h1>
 <p>Este capítulo reúne tudo o que foi medido, nas duas GPUs: a do laptop
-(NVIDIA GeForce RTX 5070 Laptop, 36 SMs, capacidade 12.0, CUDA 13.3) e a
-A30 do IAG (56 SMs, capacidade 8.0, CUDA 11.5). Cada análise vem com o
-método, o resultado e as ressalvas. Os números são das medições
+(NVIDIA GeForce RTX 5070 Laptop, 36 SMs, capacidade de computação 12.0,
+CUDA 13.3) e a A30 do IAG (56 SMs, capacidade de computação 8.0, CUDA
+11.5). Cada análise vem com o método, o resultado e as ressalvas. Os
+números são das medições
 <code>runs/measure/2026-11-22_20-25-24-Welton-all</code> (laptop) e
 <code>runs/measure/2026-11-23_16-18-11-pituna-all</code> (A30), e da
 comparação entre as duas,
@@ -1939,14 +1996,15 @@ comparação entre as duas,
 class="header-section-number">4.1</span> O laboratório: como uma medida
 é feita</h2>
 <p>O laboratório tem quatro produtos. <code>main.py test</code> diz se o
-motor funciona aqui: compila os quatro binários e roda as conferências
-(seção 3.10), em cerca de um minuto, com <span
+motor funciona aqui: compila os quatro binários e roda as verificações
+(seção 3.10), em cerca de um minuto, com <span
 class="math inline">\(N\)</span> pequeno. <code>main.py make</code> faz
 imagens e vídeos, com <span class="math inline">\(N\)</span> escolhido
-pela relação sinal-ruído (seção 1.9). <code>main.py measure</code> faz
-todas as medições numa máquina e escreve o relatório, um caderno e um
-PDF. <code>main.py compare</code> põe duas medições lado a lado.</p>
-<p>Uma medição tem seis partes, cada uma uma pergunta:</p>
+pela relação sinal-ruído (seção 1.9). <code>main.py measure</code> faz
+todas as medições numa máquina e escreve o relatório, um caderno Jupyter
+e um PDF. <code>main.py compare</code> põe duas medições lado a
+lado.</p>
+<p>Uma medição tem seis partes, e cada uma responde a uma pergunta:</p>
 <ol type="1">
 <li><strong>a validação</strong>: a GPU dá a imagem certa, com <span
 class="math inline">\(N\)</span> grande?</li>
@@ -1957,53 +2015,66 @@ e o que muda com as variantes de compilação?</li>
 <li><strong>a ocupação</strong>: limitar os registradores acelera?</li>
 <li><strong>a escala</strong>: como o tempo cai com os SMs (escala
 forte), como fica com o trabalho proporcional aos SMs (escala fraca,
-apêndice E), e como a fração paralela muda com <span
+apêndice E), e como a fração paralela muda com <span
 class="math inline">\(N\)</span>?</li>
 <li><strong>os custos</strong>: quantos fótons, quanta memória e quanto
 tempo custa cada imagem?</li>
 </ol>
-<p><strong>O tamanho de uma medida.</strong> Uma execução só mede
-velocidade se a GPU fica ocupada por tempo suficiente e por igual. São
-duas regras, e vale a maior (<code>lab/minimum_n.py</code>): pelo menos
-1 s de fótons, para que o lançamento e a subida do clock não dominem; e
+<p><strong>O tamanho de uma medida.</strong> Uma execução só mede a
+velocidade se a GPU ficar ocupada por tempo suficiente e por igual. Duas
+regras dão um <span class="math inline">\(N\)</span> mínimo, e vale o
+maior dos dois (<code>lab/minimum_n.py</code>): pelo menos 1 s na fase
+dos fótons, para que o lançamento e a subida do clock não dominem; e
 pelo menos 32 pedaços por thread residente, para que todo SM receba uma
 parte justa e o mais lento não decida o tempo. Cada ponto é repetido
-três vezes e se usa a mediana.</p>
-<p><strong>Segundos e ciclos.</strong> O clock de uma GPU muda com a
-temperatura e a potência, e muda com o número de SMs em uso. Por isso o
-motor mede também os ciclos do kernel (<code>clock64</code>, o maior
-entre os SMs), que não dependem do clock. Uma aceleração medida em
-ciclos é a do trabalho; em segundos, é a do trabalho mais a do clock. As
-duas são dadas.</p>
+três vezes, e usa-se a mediana.</p>
+<p><strong>Segundos e ciclos.</strong> O clock de uma GPU, a frequência
+dos seus SMs, muda com a temperatura e a potência, e muda com o número
+de SMs em uso. Por isso o motor mede também os ciclos do kernel
+(<code>clock64</code>; vale a maior contagem entre os SMs), que não
+dependem da frequência. Uma aceleração medida em ciclos é a do trabalho;
+medida em segundos, inclui também o efeito do clock. As duas são
+dadas.</p>
 <h2 data-number="4.2" id="a-correção"><span
 class="header-section-number">4.2</span> A correção</h2>
-<p>Os seis níveis da seção 3.10, com <span
-class="math inline">\(N\)</span> grande, dão: a imagem da GPU igual à da
-CPU, bit a bit, em FP64, com <span class="math inline">\(10^8\)</span>
-fótons; em FP32, <span class="math inline">\(2{,}98 \times
-10^{-4}\)</span> dos fótons mudam de pixel; com fótons independentes,
-<span class="math inline">\(\chi^2/\text{gl} = 0{,}990\)</span> em
-51 899 graus de liberdade; FP32 contra FP64, com os mesmos fótons, <span
+<p>Os seis níveis da seção 3.10, com <span
+class="math inline">\(N\)</span> grande, dão:</p>
+<ul>
+<li>a GPU contra a CPU, em FP64, com <span
+class="math inline">\(10^8\)</span> fótons: a mesma imagem, bit a
+bit;</li>
+<li>a GPU contra a CPU, em FP32: <span class="math inline">\(2{,}98
+\times 10^{-4}\)</span> dos fótons mudam de pixel;</li>
+<li>fótons independentes, na CPU e na GPU: <span
+class="math inline">\(\chi^2/\text{gl} = 0{,}990\)</span> em 51 899
+graus de liberdade;</li>
+<li>FP32 contra FP64, com os mesmos fótons: <span
 class="math inline">\(7{,}2 \times 10^{-4}\)</span> dos fótons mudam de
-pixel, contra um ruído de 0,14 por pixel; e a mesma imagem em FP64 no
-laptop e na A30, com <span class="math inline">\(2 \times
-10^{10}\)</span> fótons, em duas arquiteturas e com dois compiladores. A
-física foi conferida contra o EP2 (apêndice D), e as manchas pela fração
-bloqueada (seção 1.5).</p>
+pixel, contra um ruído relativo de 0,14 por pixel;</li>
+<li>o laptop contra a A30, em FP64, com <span class="math inline">\(2
+\times 10^{10}\)</span> fótons: a mesma imagem, em duas arquiteturas e
+com dois compiladores.</li>
+</ul>
+<p>A física foi verificada contra o EP2 (apêndice D), e as manchas, pela
+fração de fótons bloqueados (seção 1.5).</p>
 <h2 data-number="4.3" id="os-fluxos-do-philox"><span
 class="header-section-number">4.3</span> Os fluxos do Philox</h2>
-<p>As medidas da seção 3.5 respondem à pergunta que este trabalho se
-propôs: os fluxos dos pedaços nunca se encontram (por construção, e
+<p>As medidas da seção 3.5 respondem a uma pergunta central deste
+trabalho: os fluxos dos pedaços nunca se encontram (por construção, e
 medido no contador do próprio motor), não se correlacionam a nenhuma
 distância testada, de 1 a 4096 pedaços e a <span
 class="math inline">\(2^{32}\)</span>, e os números, na ordem em que um
 warp os consome, passam numa bateria de testes clássicos. Os fótons por
 pedaço seguem a binomial de fótons independentes. É essa independência
-que permite que a imagem não dependa de quem traça cada pedaço, e
-portanto todas as medições de escala abaixo.</p>
+que garante que a imagem não depende de quem traça cada pedaço, e que
+sustenta todas as medições de escala a seguir.</p>
 <h2 data-number="4.4" id="a-velocidade"><span
 class="header-section-number">4.4</span> A velocidade</h2>
+<p>A tabela 4 mostra a velocidade, em fótons por segundo, num SM e em
+todos os SMs de cada GPU (<code>parts/speed.json</code>).</p>
 <table>
+<caption>A velocidade, em fótons por segundo, num SM e em
+todos.</caption>
 <colgroup>
 <col style="width: 20%" />
 <col style="width: 20%" />
@@ -2051,26 +2122,28 @@ class="header-section-number">4.4</span> A velocidade</h2>
 </tr>
 </tbody>
 </table>
-<p>Fótons por segundo (<code>parts/speed.json</code>). Na GPU do laptop,
-FP32 é 16,6 vezes mais rápido que FP64; na A30, só 1,8 vez.</p>
+<p>Na GPU do laptop, FP32 é 16,6 vezes mais rápido que FP64; na A30, só
+1,8 vez.</p>
 <p><strong>Por que 16,6 e não 64.</strong> Um SM do laptop tem duas
 unidades de FP64 contra 128 faixas de FP32: a razão de pico é 1:64. O
 kernel não é só aritmética de ponto flutuante: o Philox, os índices, as
 caixas e os pixels são contas inteiras, e senos e cossenos usam outra
 unidade. O código FP64 compilado mostra onde está o custo: 1 063 das
-suas 2 744 instruções são <code>NOP</code>s, 592 delas entre duas
-instruções FP64 (<code>research/nop_runs.py</code>, que lê o código de
-máquina). Elas fazem o warp esperar o resultado das poucas unidades de
-FP64. O código FP32 tem 87 <code>NOP</code>s em 1 520 instruções. A
-contagem é estática, do código, e não do que executa; a leitura dos
-<code>NOP</code>s como esperas é de uma investigação, não do
-laboratório.</p>
+suas 2 744 instruções são <code>NOP</code>s, instruções que não fazem
+nada, e 592 delas ficam entre duas instruções FP64
+(<code>research/nop_runs.py</code>, que lê o código de máquina). Elas
+fazem o warp esperar o resultado das poucas unidades de FP64. O código
+FP32 tem 87 <code>NOP</code>s em 1 520 instruções. A contagem é
+estática, feita no código, e não no que de fato executa; a interpretação
+dos <code>NOP</code>s como esperas vem de uma investigação, não de uma
+medida do laboratório.</p>
 <p><strong>Por SM e por GHz,</strong> as duas GPUs fazem o mesmo em
 FP32: <span class="math inline">\(1{,}13 \times 10^8\)</span> fótons por
 SM por GHz no laptop, <span class="math inline">\(1{,}08 \times
-10^8\)</span> na A30. O laptop ganha em FP32 só no clock (36 SMs a
-2,7 GHz contra 56 a 1,4 GHz). Em FP64, a A30 faz 10,5 vezes mais por SM
-por ciclo, porque tem 32 unidades de FP64 por SM, e não 2.</p>
+10^8\)</span> na A30. O laptop é mais rápido em FP32 só pelo clock: tem
+menos SMs (36 contra 56), mas cada um roda a 2,7 GHz, contra 1,4 GHz na
+A30. Em FP64, a A30 faz 10,5 vezes mais por SM por ciclo, porque tem 32
+unidades de FP64 por SM, e não 2.</p>
 <h2 data-number="4.5" id="dentro-do-kernel"><span
 class="header-section-number">4.5</span> Dentro do kernel</h2>
 <p><strong>O tempo de cada etapa</strong> (a variante
@@ -2083,18 +2156,23 @@ kernel em FP64 (0,991 vez os ciclos) e mais em FP32 (1,075).</p>
 <p><strong>A memória da estrela:</strong> constante ou global dá o mesmo
 no laptop (0,996 e 1,007 vez os ciclos); na A30, em FP64, a versão em
 global é 9% mais rápida, mas por usar seis registradores a menos, o que
-aumenta a ocupação (seção 3.6).</p>
+aumenta a ocupação (seção 3.6).</p>
 <p><strong>A fusão de multiplicação e soma (FMA):</strong> sem ela, o
 kernel fica 7,5% mais lento em FP64 no laptop e 2,6% na A30, e a imagem
-em FP64 não muda (seção 3.9).</p>
+em FP64 não muda (seção 3.9).</p>
 <h2 data-number="4.6" id="a-ocupação"><span
 class="header-section-number">4.6</span> A ocupação</h2>
-<p>O guia de programação da CUDA (NVIDIA, 2026, seção 2.3.7) chama de
+<p>O guia de programação da CUDA (NVIDIA, 2026, seção 2.3.7) chama de
 boa prática a ocupação “tão alta quanto possível”, e limitar os
-registradores com <code>-maxrregcount</code> aumenta a ocupação. Medido,
-com a velocidade em ciclos para que o clock não atrapalhe
-(<code>parts/occupancy.json</code>, figura 11):</p>
+registradores com <code>-maxrregcount</code> aumenta a ocupação, ao
+custo de derramar (<em>spill</em>) para a memória local os valores que
+não cabem nos registradores. Medido, com a velocidade em ciclos para que
+o clock não atrapalhe (<code>parts/occupancy.json</code>; tabela 5 e
+figura 11):</p>
 <table>
+<caption>A ocupação e o custo de limitar os registradores, em FP64 no
+laptop: as instruções e os ciclos são relativos aos do kernel sem
+limite.</caption>
 <thead>
 <tr>
 <th>FP64 no laptop, registradores</th>
@@ -2146,14 +2224,14 @@ com a velocidade em ciclos para que o clock não atrapalhe
 </tbody>
 </table>
 <p>No laptop, mais ocupação não acelera: até 0,67 os ciclos ficam
-iguais, e depois pioram até 10%. Tirar registradores custa instruções.
-Antes de derramar, o compilador recalcula valores em vez de guardá-los
-(em FP32 a 55 registradores, sem nenhum derramamento, são 4,7% mais
-instruções e 1,1% mais ciclos); depois, cada valor derramado vira uma
-escrita e uma leitura na memória local, que mora na memória da placa,
-atrás da L1. Mais warps só pagariam se o SM ficasse parado à espera da
-memória, e aqui ele não fica: em FP64, a espera é na unidade de FP64
-(seção 4.4), e mais warps não criam unidades.</p>
+iguais, e depois pioram até 10%. Tirar registradores do kernel custa
+instruções. Antes de derramar, o compilador recalcula valores em vez de
+guardá-los (em FP32, a 55 registradores, sem nenhum derramamento, são
+4,7% mais instruções e 1,1% mais ciclos); depois, cada valor derramado
+se torna uma escrita e uma leitura na memória local, que fica na memória
+da placa, atrás da cache L1. Mais warps só compensariam se o SM ficasse
+parado à espera da memória, e aqui ele não fica: em FP64, a espera é na
+unidade de FP64 (seção 4.4), e mais warps não criam unidades.</p>
 <p><strong>Na A30, o contrário.</strong> Sem limite, o kernel em FP64
 usa 102 registradores, ocupação 0,25. Limitado a 72, a ocupação vai a
 0,44, com 48 bytes derramados e 6% mais instruções, e os ciclos caem 14%
@@ -2165,21 +2243,23 @@ laptop, porque o gargalo é outro. Em todos os limites, nas duas GPUs, a
 imagem é a mesma.</p>
 <figure>
 <img src="figures/ocupacao.png" style="width:100.0%"
-alt="Os ciclos do kernel, relativos aos do kernel sem limite de registradores, contra a ocupação que cada limite dá, em FP64 e em FP32. No laptop, à esquerda, a curva só sobe; na A30, em FP64, ela desce 14% antes de subir. Pontos com a mesma ocupação são limites diferentes que dão o mesmo número de warps por SM (seção 3.7)." />
+alt="Os ciclos do kernel, relativos aos do kernel sem limite de registradores, contra a ocupação que cada limite dá, em FP64 e em FP32. No laptop, à esquerda, a curva só sobe; na A30, em FP64, ela desce 14% antes de subir. Pontos com a mesma ocupação são limites diferentes que dão o mesmo número de warps por SM (seção 3.7)." />
 <figcaption aria-hidden="true">Os ciclos do kernel, relativos aos do
 kernel sem limite de registradores, contra a ocupação que cada limite
 dá, em FP64 e em FP32. No laptop, à esquerda, a curva só sobe; na A30,
 em FP64, ela desce 14% antes de subir. Pontos com a mesma ocupação são
-limites diferentes que dão o mesmo número de warps por SM (seção
-3.7).</figcaption>
+limites diferentes que dão o mesmo número de warps por SM
+(seção 3.7).</figcaption>
 </figure>
 <h2 data-number="4.7" id="a-escala-forte"><span
 class="header-section-number">4.7</span> A escala forte</h2>
 <p>A escala forte mantém <span class="math inline">\(N\)</span> e
 aumenta os SMs: <span class="math inline">\(4 \times 10^9\)</span>
 fótons em FP64, 1024², 300 quadros, 4 observadores, de 1 a 36 SMs no
-laptop (<code>parts/scaling.json</code>).</p>
+laptop (<code>parts/scaling.json</code>; tabela 6).</p>
 <table>
+<caption>A escala forte no laptop, em FP64: os tempos em 1 e em 36 SMs e
+a aceleração.</caption>
 <thead>
 <tr>
 <th>FP64, <span class="math inline">\(N = 4 \times 10^9\)</span></th>
@@ -2190,7 +2270,7 @@ laptop (<code>parts/scaling.json</code>).</p>
 </thead>
 <tbody>
 <tr>
-<td>os fótons</td>
+<td>a fase dos fótons</td>
 <td>216,9 s</td>
 <td>5,98 s</td>
 <td>36,3×</td>
@@ -2209,28 +2289,32 @@ laptop (<code>parts/scaling.json</code>).</p>
 </tr>
 </tbody>
 </table>
-<p>Os fótons escalam quase perfeitamente (figura 12). A execução
+<p>A fase dos fótons escala quase perfeitamente (figura 12). A execução
 inteira, não: o resto do tempo (preparar, copiar de volta e, sobretudo,
-salvar os 5 GB da imagem, 4,3 a 4,9 s) não muda com os SMs. Em 1 SM os
-fótons são 97% do tempo; em 36, 52% (figura 13). Pela lei de Amdahl
-(1967), <span class="math inline">\(S(n) = 1/(s + p/n)\)</span>, o
-ajuste da execução inteira dá <span class="math inline">\(p =
-0{,}974\)</span>, e o teto, com SMs sem fim, seria <span
+salvar os 5 GB da imagem, 4,3 a 4,9 s) não muda com os SMs. Em 1 SM, a
+fase dos fótons ocupa 97% do tempo; em 36, 52% (figura 13). Pela lei de
+Amdahl (1967), a aceleração com <span class="math inline">\(n\)</span>
+SMs é <span class="math inline">\(S(n) = 1/(s + p/n)\)</span>, em que
+<span class="math inline">\(p\)</span> é a fração do tempo que se divide
+entre os SMs e <span class="math inline">\(s = 1 - p\)</span>, a fração
+serial. O ajuste da execução inteira dá <span class="math inline">\(p =
+0{,}974\)</span>, e o teto, com infinitos SMs, seria <span
 class="math inline">\(1/s \approx 38\)</span>. <strong>A parte serial é
 salvar a imagem, e ela é fixa:</strong> com este <span
 class="math inline">\(N\)</span>, pequeno de propósito para que a
 execução em 1 SM termine em 4 minutos, ela pesa muito; numa imagem de
-verdade, quase nada (seção 4.10).</p>
+verdade, quase nada (seção 4.10).</p>
 <figure>
 <img src="figures/amdahl_laptop.png" style="width:100.0%"
-alt="A escala forte no laptop, em FP64, com N = 4 \times 10^9. À esquerda, a aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas dos fótons quase coincidem com a ideal. À direita, o clock dos SMs durante os fótons, em FP64: a aceleração em segundos é a em ciclos vezes f(n)/f(1)." />
+alt="A escala forte no laptop, em FP64, com N = 4 \times 10^9. À esquerda, a aceleração em relação a 1 SM da fase dos fótons, em ciclos e em segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas dos fótons quase coincidem com a ideal. À direita, o clock dos SMs durante os fótons, em FP64: a aceleração em segundos é a aceleração em ciclos multiplicada por f(n)/f(1)." />
 <figcaption aria-hidden="true">A escala forte no laptop, em FP64, com
 <span class="math inline">\(N = 4 \times 10^9\)</span>. À esquerda, a
-aceleração sobre 1 SM dos fótons, em ciclos e em segundos, e a da
-execução inteira, com a curva de Amdahl ajustada a ela; as duas curvas
-dos fótons quase coincidem com a ideal. À direita, o clock dos SMs
-durante os fótons, em FP64: a aceleração em segundos é a em ciclos vezes
-<span class="math inline">\(f(n)/f(1)\)</span>.</figcaption>
+aceleração em relação a 1 SM da fase dos fótons, em ciclos e em
+segundos, e a da execução inteira, com a curva de Amdahl ajustada a ela;
+as duas curvas dos fótons quase coincidem com a ideal. À direita, o
+clock dos SMs durante os fótons, em FP64: a aceleração em segundos é a
+aceleração em ciclos multiplicada por <span
+class="math inline">\(f(n)/f(1)\)</span>.</figcaption>
 </figure>
 <figure>
 <img src="figures/fases.png" style="width:90.0%"
@@ -2240,70 +2324,75 @@ em 1 SM e em 36 SMs (laptop, FP64, <span class="math inline">\(N = 4
 \times 10^9\)</span>). Salvar a imagem leva o mesmo tempo nos dois
 casos: em 1 SM é uma fatia fina, em 36 SMs é 37% do total.</figcaption>
 </figure>
-<p><strong>O clock</strong> (figura 12, à direita). A aceleração em
-segundos é a em ciclos vezes a razão entre os clocks durante os fótons,
-<span class="math inline">\(f(n)/f(1)\)</span>. Em FP64, o clock fica
-perto de 2,88 GHz, e segundos e ciclos coincidem (36,3× e 36,1×; os dois
-passam de 36 por menos de 1%: 36,1 em ciclos é 36 dentro da precisão de
-três repetições, e 36,3 é 36,1 vezes a razão dos clocks, 2,878/2,867);
-as quedas de até 7% em 2 e 3 SMs foram medidas e não investigadas. Em
-FP32, o clock de 1 SM, a referência, é 2,81 GHz; de 2 a 24 SMs fica
-entre 2,87 e 2,90, e com os 36 cai para 2,73, no limite de potência
+<p><strong>O clock</strong> (figura 12, à direita). A aceleração em
+segundos é igual à aceleração em ciclos multiplicada pela razão entre os
+clocks durante a fase dos fótons, <span
+class="math inline">\(f(n)/f(1)\)</span>. Em FP64, o clock fica perto de
+2,88 GHz, e segundos e ciclos coincidem (36,3× e 36,1×; os dois passam
+de 36 por menos de 1%: 36,1 em ciclos é 36 dentro da precisão de três
+repetições, e 36,3 é 36,1 vezes a razão dos clocks, 2,878/2,867); as
+quedas de até 7% em 2 e 3 SMs foram medidas e não investigadas.</p>
+<p>Em FP32, o clock de 1 SM, a referência, é 2,81 GHz; de 2 a 24 SMs
+fica entre 2,87 e 2,90, e com os 36 cai para 2,73, no limite de potência
 (<code>research/clock_reasons.py</code>). Por isso, em segundos, os
 pontos de 2 a 24 SMs passam um pouco do ideal, e o de 36 fica abaixo:
 36,3× em ciclos, <span class="math inline">\(36{,}3 \times 2{,}73/2{,}81
 = 35{,}3\)</span>× em segundos. É também por isso que o ajuste de Amdahl
-dos fótons em FP32, em segundos, dá <span
+da fase dos fótons em FP32, em segundos, dá <span
 class="math inline">\(p\)</span> um pouco acima de 1: não é física, é o
 clock.</p>
 <h2 data-number="4.8" id="pn-a-fração-paralela-cresce-com-n"><span
 class="header-section-number">4.8</span> p(N): a fração paralela cresce
 com N</h2>
-<p><strong>A fração paralela cresce com <span
-class="math inline">\(N\)</span>.</strong> O mesmo <span
-class="math inline">\(N\)</span> em 1 e em 36 SMs, para três valores de
-<span class="math inline">\(N\)</span>, em FP32: <span
-class="math inline">\(p = (1 - 1/S)/(1 - 1/36)\)</span> fica em 0,998 a
-0,999 nos fótons, mas sobe de 0,921 (<span class="math inline">\(2
-\times 10^{10}\)</span> fótons) a 0,965 (<span class="math inline">\(5
-\times 10^{10}\)</span>) e 0,980 (<span
-class="math inline">\(10^{11}\)</span>) na execução inteira. A parte
-serial, salvar a imagem, é fixa; a paralela cresce com <span
-class="math inline">\(N\)</span>. Na A30, 0,911, 0,946 e 0,986 (figura
-14).</p>
+<p>Para três valores de <span class="math inline">\(N\)</span>, em FP32,
+cada <span class="math inline">\(N\)</span> foi medido em 1 e em 36 SMs,
+e <span class="math inline">\(p\)</span> vem da lei de Amdahl resolvida
+para <span class="math inline">\(p\)</span>, com <span
+class="math inline">\(n = 36\)</span>: <span class="math inline">\(p =
+(1 - 1/S)/(1 - 1/36)\)</span>. Na fase dos fótons, <span
+class="math inline">\(p\)</span> fica entre 0,998 e 0,999; na execução
+inteira, sobe de 0,921 (<span class="math inline">\(2 \times
+10^{10}\)</span> fótons) a 0,965 (<span class="math inline">\(5 \times
+10^{10}\)</span>) e 0,980 (<span
+class="math inline">\(10^{11}\)</span>). A parte serial, salvar a
+imagem, é fixa; a paralela cresce com <span
+class="math inline">\(N\)</span>. Na A30, 0,911, 0,946 e 0,986
+(figura 14).</p>
 <figure>
 <img src="figures/p_de_n.png" style="width:82.0%"
-alt="A fração paralela p, calculada da aceleração de 1 SM para todos com o mesmo N, em FP32, nas duas GPUs. Nos fótons, p fica perto de 1. Na execução inteira, p cresce com N, porque a parte serial, salvar a imagem, não cresce." />
+alt="A fração paralela p, calculada da aceleração de 1 SM para todos com o mesmo N, em FP32, nas duas GPUs. Na fase dos fótons, p fica perto de 1. Na execução inteira, p cresce com N, porque a parte serial, salvar a imagem, não cresce." />
 <figcaption aria-hidden="true">A fração paralela <span
 class="math inline">\(p\)</span>, calculada da aceleração de 1 SM para
 todos com o mesmo <span class="math inline">\(N\)</span>, em FP32, nas
-duas GPUs. Nos fótons, <span class="math inline">\(p\)</span> fica perto
-de 1. Na execução inteira, <span class="math inline">\(p\)</span> cresce
-com <span class="math inline">\(N\)</span>, porque a parte serial,
-salvar a imagem, não cresce.</figcaption>
+duas GPUs. Na fase dos fótons, <span class="math inline">\(p\)</span>
+fica perto de 1. Na execução inteira, <span
+class="math inline">\(p\)</span> cresce com <span
+class="math inline">\(N\)</span>, porque a parte serial, salvar a
+imagem, não cresce.</figcaption>
 </figure>
 <h2 data-number="4.9" id="a-a30"><span
 class="header-section-number">4.9</span> A A30</h2>
-<p>Em 56 SMs, em FP64, os fótons aceleram 48,7 vezes (<span
-class="math inline">\(p = 0{,}9969\)</span>), e 55,7 vezes em ciclos: o
-clock durante os fótons cai de 1,44 GHz num SM para 1,26 GHz com todos,
-e <span class="math inline">\(55{,}7 \times 1{,}255/1{,}436 =
-48{,}7\)</span>: a diferença inteira (figura 15, à direita). A causa
-dessa queda na A30 não foi medida; no laptop, a do FP32 é o limite de
-potência. Mas a execução inteira acelera só 2,9 vezes (<span
+<p>Em 56 SMs, em FP64, a fase dos fótons acelera 48,7 vezes em segundos
+(<span class="math inline">\(p = 0{,}9969\)</span>) e 55,7 vezes em
+ciclos: o clock durante os fótons cai de 1,44 GHz num SM para 1,26 GHz
+com todos, e <span class="math inline">\(55{,}7 \times 1{,}255/1{,}436 =
+48{,}7\)</span>, o que explica toda a diferença (figura 15, à direita).
+A causa dessa queda na A30 não foi medida; no laptop, a do FP32 é o
+limite de potência. Mas a execução inteira acelera só 2,9 vezes (<span
 class="math inline">\(p = 0{,}77\)</span>, teto <span
-class="math inline">\(1/s \approx 4\)</span>; figura 15). Com <span
-class="math inline">\(3 \times 10^9\)</span> fótons, em 56 SMs os fótons
-levam 0,6 s, e salvar os 5 GB, 13 s.</p>
+class="math inline">\(1/s \approx 4\)</span>; figura 15). Com <span
+class="math inline">\(3 \times 10^9\)</span> fótons, em 56 SMs a fase
+dos fótons leva 0,6 s, e salvar os 5 GB, 13 s.</p>
 <figure>
 <img src="figures/amdahl_a30.png" style="width:100.0%"
-alt="A escala forte na A30, em FP64, com N = 3 \times 10^9. À esquerda, os fótons escalam até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao tempo de salvar a imagem no disco compartilhado. À direita, o clock durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a diferença entre os 55,7× em ciclos e os 48,7× em segundos." />
+alt="A escala forte na A30, em FP64, com N = 3 \times 10^9. À esquerda, a fase dos fótons escala até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao tempo de salvar a imagem no disco compartilhado. À direita, o clock durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a diferença entre os 55,7× em ciclos e os 48,7× em segundos." />
 <figcaption aria-hidden="true">A escala forte na A30, em FP64, com <span
-class="math inline">\(N = 3 \times 10^9\)</span>. À esquerda, os fótons
-escalam até os 56 SMs, e a execução inteira para em 2,9 vezes, presa ao
-tempo de salvar a imagem no disco compartilhado. À direita, o clock
-durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda a
-diferença entre os 55,7× em ciclos e os 48,7× em segundos.</figcaption>
+class="math inline">\(N = 3 \times 10^9\)</span>. À esquerda, a fase dos
+fótons escala até os 56 SMs, e a execução inteira para em 2,9 vezes,
+presa ao tempo de salvar a imagem no disco compartilhado. À direita, o
+clock durante os fótons: em FP64 ele cai 13% de 1 para 56 SMs, e é toda
+a diferença entre os 55,7× em ciclos e os 48,7× em
+segundos.</figcaption>
 </figure>
 <p><strong>O disco.</strong> Na A30, a imagem é salva num disco
 compartilhado do IAG (<code>/dados</code>), e o tempo de salvar variou
@@ -2312,11 +2401,11 @@ de 12,1 s numa meia hora em que outro usuário escrevia centenas de
 gigabytes, e de 7 a 8 s depois
 (<code>research/a30_save_noise.py</code>). No laptop, salvar leva de 4,3
 a 4,9 s. A ressalva é dupla: o <span class="math inline">\(N\)</span>
-foi escolhido para o laptop, e na A30 ele é pequeno demais, porque os
-fótons acabam em menos de um segundo; e o tempo da execução inteira na
-A30 mede tanto o disco quanto a GPU. A escala fraca mostra o mesmo
-(apêndice E): a eficiência dos fótons é 1,0, e o que sobra é o
-disco.</p>
+foi escolhido para o laptop, e na A30 ele é pequeno demais, porque a
+fase dos fótons acaba em menos de um segundo; e o tempo da execução
+inteira na A30 mede tanto o disco quanto a GPU. A escala fraca mostra o
+mesmo (apêndice E): a eficiência da fase dos fótons é 1,0, e o que sobra
+é o disco.</p>
 <p><strong>O que não foi medido.</strong> A imagem de 2048² também foi
 lançada na A30, mas a execução foi interrompida antes do fim
 (<code>run.json</code>, estado <code>interrupted</code>). O tempo dela
@@ -2324,20 +2413,21 @@ na A30, cerca de 30 minutos com um passe, é uma previsão, feita com a
 velocidade medida.</p>
 <h2 data-number="4.10" id="os-custos"><span
 class="header-section-number">4.10</span> Os custos</h2>
-<p>Uma imagem custa em duas direções (<code>parts/costs.json</code>,
-<code>main.py measure</code>; figura 16):</p>
+<p>O custo de uma imagem tem duas dimensões
+(<code>parts/costs.json</code>, <code>main.py measure</code>;
+figura 16):</p>
 <ul>
 <li><strong>a resolução</strong> (os quadros e as caixas de latitude)
 custa fótons: para uma SNR fixa, <span class="math inline">\(N \propto
-N_\mu N_\phi \cdot \text{tamanho}^2\)</span> (seção 1.9), e <span
+N_\mu N_\phi \cdot \text{tamanho}^2\)</span> (seção 1.9), e <span
 class="math inline">\(N_\mu\)</span> cresce com os quadros. Mais quadros
 diminuem o borrão da caixa: a 1024², com 150 quadros, 21,8 px no
 equador; com 300, 10,8; com 600, 5,4;</li>
 <li><strong>o tamanho</strong> (pixels × quadros × observadores ×
 4 bytes) custa memória: 5,03 GB a 1024², 300 quadros e 4 observadores;
-20,1 GB a 2048². Quando não cabe na placa, são passes, e cada passe
-traça todos os fótons de novo (seção 2.5). Os observadores não custam
-fótons, só memória.</li>
+20,1 GB a 2048². Quando a imagem não cabe na placa, ela é feita em
+passes, e cada passe traça todos os fótons de novo (seção 2.5). Os
+observadores não custam fótons, só memória.</li>
 </ul>
 <figure>
 <img src="figures/custos.png" style="width:84.0%"
@@ -2348,11 +2438,11 @@ memória livre de cada GPU: acima da linha, a imagem vai em passes. À
 direita, o borrão das caixas a 1024² contra os quadros por rotação, no
 equador e na caixa do polo, em escala logarítmica.</figcaption>
 </figure>
-<p>Pela tabela de custos, com a velocidade medida em FP32 no laptop, a
-imagem de 2048² com 300 quadros e 4 observadores pede <span
+<p>Pela tabela de custos da medição, com a velocidade medida em FP32 no
+laptop, a imagem de 2048² com 300 quadros e 4 observadores pede <span
 class="math inline">\(1{,}56 \times 10^{13}\)</span> fótons e 4 passes:
-94 min previstos; medidos, 103 min, 93 deles de fótons. Com 7
-observadores, seriam 7 passes.</p>
+a previsão era de 94 min, e a medida, 103 min, 93 deles na fase dos
+fótons. Com 7 observadores, seriam 7 passes.</p>
 <p><strong>A execução inteira com <span class="math inline">\(N\)</span>
 grande.</strong> Com a parte serial medida (5,5 s, salvar e preparar) e
 as velocidades de um SM e de todos, a aceleração da execução inteira
@@ -2360,9 +2450,9 @@ prevista em FP64 é de 19,3 com <span class="math inline">\(4 \times
 10^9\)</span> fótons (medido: 19,3), 35,0 com <span
 class="math inline">\(10^{11}\)</span> e 36,1 com <span
 class="math inline">\(10^{12}\)</span>: a parte serial deixa de importar
-quando os fótons dominam (uma previsão do modelo, a partir das medidas).
-Nas imagens de verdade, isso está medido: a 1024² com SNR 10 (<span
-class="math inline">\(N = 3{,}9 \times 10^{12}\)</span>, FP32, 7
+quando a fase dos fótons domina (uma previsão do modelo, a partir das
+medidas). Nas imagens de verdade, isso está medido: a 1024² com SNR 10
+(<span class="math inline">\(N = 3{,}9 \times 10^{12}\)</span>, FP32, 7
 observadores, 2 passes), 770 s de fótons e 11 s do resto, 1,5% da
 execução; a 2048² (<span class="math inline">\(N = 1{,}56 \times
 10^{13}\)</span>, 4 passes), 5 586 s de fótons e 20 s do resto, 0,35%
@@ -2370,75 +2460,78 @@ execução; a 2048² (<span class="math inline">\(N = 1{,}56 \times
 <code>runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10</code>).</p>
 <p><strong>Medido em FP32, com <span class="math inline">\(N =
 10^{11}\)</span></strong> (<code>research/strong_large_n.py</code>,
-1º/12; figura 17). A mesma estrela, com <span
+1º/12; figura 17). A previsão acima supõe o clock constante, como em
+FP64; em FP32, com todos os SMs, ele não fica constante. Por isso, a
+mesma estrela foi medida com <span
 class="math inline">\(10^{11}\)</span> fótons em FP32, de 1 a 36 SMs,
-duas repetições, medianas. A previsão acima é em FP64, em que o clock
-fica constante; em FP32, com todos os SMs, ele não fica. Em ciclos, os
-fótons aceleram 36,2 vezes em 36 SMs: o trabalho escala. De 6 a 36 SMs,
-SMs × ciclos fica constante em 0,2%; as execuções em 1 a 3 SMs, as mais
+com duas repetições e as medianas. Em ciclos, a fase dos fótons acelera
+36,2 vezes em 36 SMs: o trabalho escala. De 6 a 36 SMs, o produto SMs ×
+ciclos fica constante dentro de 0,2%; as execuções em 1 a 3 SMs, as mais
 longas, custam de 0,5% a 1,3% mais ciclos, e as suas duas repetições
-diferem de 1% a 2% (medido, não investigado): por isso 36,2 e não 36, e,
-tomando 4 SMs como referência, de 4 para 36 SMs a aceleração é 9,0
-vezes, o que equivale a 36,0 sobre 1 SM. Em segundos, 28,8 vezes: o
-clock durante os fótons fica entre 2,77 e 2,81 GHz até 24 SMs e cai para
-2,20 GHz com os 36, e <span class="math inline">\(36{,}2 \times
-2{,}20/2{,}77 = 28{,}8\)</span>. A execução inteira acelera 18,0 vezes
-(332,9 s em 1 SM, 18,5 s em 36), e o ajuste de Amdahl nos pontos dá
-<span class="math inline">\(p = 0{,}981\)</span>, com o ponto de 36 SMs
-abaixo da curva, pelo clock. Em 22/11, com o mesmo <span
-class="math inline">\(N\)</span> e só nas duas pontas (seção 4.8), os
-fótons levaram 9,1 s em 36 SMs e a execução inteira acelerou 21,4 vezes;
-nesta medida, com o clock mais baixo, 11,2 s e 18,0 vezes. A causa
-medida em 22/11 é o limite de potência do laptop, que varia de 85 a
-115 W (<code>research/clock_reasons.py</code>); nesta medida ela não foi
-registrada. Em 36 SMs, os dois limites se somam: salvar a imagem e
-preparar levam 7,4 s, 40% da execução, e o clock mais baixo alonga os
-fótons de 8,9 s (o tempo que a aceleração em ciclos daria) para
-11,2 s.</p>
+diferem de 1% a 2% (medido, não investigado). Por isso a aceleração é
+36,2, e não 36: tomando 4 SMs como referência, de 4 para 36 SMs ela é de
+9,0 vezes, o que equivale a 36,0 em relação a 1 SM.</p>
+<p>Em segundos, a aceleração é de 28,8 vezes: o clock durante os fótons
+fica entre 2,77 e 2,81 GHz até 24 SMs e cai para 2,20 GHz com os 36, e
+<span class="math inline">\(36{,}2 \times 2{,}20/2{,}77 =
+28{,}8\)</span>. A execução inteira acelera 18,0 vezes (332,9 s em 1 SM,
+18,5 s em 36), e o ajuste de Amdahl aos pontos dá <span
+class="math inline">\(p = 0{,}981\)</span>, com o ponto de 36 SMs abaixo
+da curva, por causa do clock. Em 22/11, com o mesmo <span
+class="math inline">\(N\)</span> e só nas duas pontas (seção 4.8), a
+fase dos fótons levou 9,1 s em 36 SMs, e a execução inteira acelerou
+21,4 vezes; nesta medida, com o clock mais baixo, 11,2 s e 18,0 vezes. A
+causa medida em 22/11 é o limite de potência do laptop, que varia de 85
+a 115 W (<code>research/clock_reasons.py</code>); nesta medida, ela não
+foi registrada.</p>
+<p>Em 36 SMs, os dois limites se somam: salvar a imagem e preparar levam
+7,4 s, 40% da execução, e o clock mais baixo alonga a fase dos fótons de
+8,9 s (o tempo que a aceleração em ciclos daria) para 11,2 s.</p>
 <figure>
 <img src="figures/amdahl_n_grande.png" style="width:100.0%"
-alt="A escala forte no laptop, em FP32, com N = 10^{11}. À esquerda, os fótons em ciclos ficam no ideal até os 36 SMs, e em segundos param em 28,8×; a execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo com os 36." />
+alt="A escala forte no laptop, em FP32, com N = 10^{11}. À esquerda, a aceleração da fase dos fótons fica na ideal até os 36 SMs em ciclos, e para em 28,8× em segundos; a execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo com os 36." />
 <figcaption aria-hidden="true">A escala forte no laptop, em FP32, com
-<span class="math inline">\(N = 10^{11}\)</span>. À esquerda, os fótons
-em ciclos ficam no ideal até os 36 SMs, e em segundos param em 28,8×; a
-execução inteira, 18,0×, com a curva de Amdahl ajustada a ela. À
-direita, o clock durante os fótons: constante até 24 SMs, 20% mais baixo
-com os 36.</figcaption>
+<span class="math inline">\(N = 10^{11}\)</span>. À esquerda, a
+aceleração da fase dos fótons fica na ideal até os 36 SMs em ciclos, e
+para em 28,8× em segundos; a execução inteira, 18,0×, com a curva de
+Amdahl ajustada a ela. À direita, o clock durante os fótons: constante
+até 24 SMs, 20% mais baixo com os 36.</figcaption>
 </figure>
 <h2 data-number="4.11" id="os-resultados"><span
 class="header-section-number">4.11</span> Os resultados</h2>
-<p><strong>A imagem de 2048²</strong> (figura 1). <span
+<p><strong>A imagem de 2048²</strong> (figura 1). <span
 class="math inline">\(N = 1{,}56 \times 10^{13}\)</span> fótons, para
 SNR 10 na borda, em FP32, 300 quadros e 4 observadores: 1 h 43 min no
 laptop, em 4 passes, a <span class="math inline">\(1{,}1 \times
-10^{10}\)</span> fótons por segundo. A SNR medida, 14,0 no centro e 11,7
-perto da borda, contra 14,1 e 11,7 previstas (seção 1.9). As manchas
-bloquearam 0,412228% dos fótons, contra 0,412227% previstos (seção 1.5).
-O comando:
+10^{10}\)</span> fótons por segundo. A SNR medida é 14,0 no centro e
+11,7 perto da borda, contra 14,1 e 11,7 previstas (seção 1.9). As
+manchas bloquearam 0,412228% dos fótons, contra 0,412227% previstos
+(seção 1.5). O comando:
 <code>main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0</code>.</p>
-<p><strong>A escada de SNR</strong> (figura 9). A 1024², de <span
+<p><strong>A escada de SNR</strong> (figura 9). A 1024², de <span
 class="math inline">\(10^9\)</span> a <span
 class="math inline">\(10^{13}\)</span> fótons: cada degrau é o começo do
 seguinte (os mesmos pedaços), a SNR sobe com <span
 class="math inline">\(\sqrt{N}\)</span>, e a medida concorda com a
-previsão em menos de 0,6% em todos os degraus (seção 1.9). As manchas
+previsão em menos de 0,6% em todos os degraus (seção 1.9). As manchas
 aparecem a partir de <span class="math inline">\(10^{10}\)</span>
 fótons. O último degrau levou 31 minutos no laptop.</p>
 <h2 data-number="4.12" id="uma-comparação-justa"><span
 class="header-section-number">4.12</span> Uma comparação justa</h2>
-<p>“A GPU é 100 vezes mais rápida que a CPU” costuma comparar uma GPU
-inteira com um núcleo de um programa sequencial, e é um erro conhecido
-(Lee et al., 2010). Este trabalho mede a GPU contra ela mesma: um SM, e
-depois todos, com o mesmo código e o mesmo <span
-class="math inline">\(N\)</span>. Isso dá um número que se defende, 36,3
-vezes em 36 SMs, em FP64, e uma unidade de comparação: o SM.</p>
-<p>A CPU serve para outra coisa: dizer que a GPU dá a resposta certa.
-Mesmo assim, a comparação de unidade com unidade é instrutiva: em FP64,
-um SM do laptop traça <span class="math inline">\(1{,}84 \times
+<p>A afirmação “a GPU é 100 vezes mais rápida que a CPU” costuma
+comparar uma GPU inteira com um único núcleo rodando um programa
+sequencial, e é um erro conhecido (Lee et al., 2010). Este trabalho mede
+a GPU contra ela mesma: um SM, e depois todos, com o mesmo código e o
+mesmo <span class="math inline">\(N\)</span>. Isso dá um número
+defensável, 36,3 vezes em 36 SMs, em FP64, e uma unidade de comparação:
+o SM.</p>
+<p>A CPU serve para outra coisa: verificar que a GPU dá a resposta
+certa. Mesmo assim, a comparação de unidade com unidade é instrutiva: em
+FP64, um SM do laptop traça <span class="math inline">\(1{,}84 \times
 10^7\)</span> fótons por segundo, e um núcleo da CPU do mesmo laptop, de
-7,6 a 9,4 milhões (seção 2.7): um SM vale uns dois núcleos. Toda
-aceleração deste texto diz contra o quê foi medida: os fótons ou a
-execução inteira, em segundos ou em ciclos.</p>
+7,6 a 9,4 milhões (seção 2.7): um SM vale uns dois núcleos. Toda
+aceleração deste texto diz em relação a quê foi medida: a fase dos
+fótons ou a execução inteira, em segundos ou em ciclos.</p>
 <h1 data-number="5" id="conclusão"><span
 class="header-section-number">5</span> Conclusão</h1>
 <h2 data-number="5.1" id="o-que-funcionou"><span
@@ -2450,9 +2543,10 @@ class="header-section-number">5.1</span> O que funcionou</h2>
 duas arquiteturas e com dois compiladores. Com fótons independentes, as
 duas concordam estatisticamente (<span
 class="math inline">\(\chi^2/\text{gl} = 0{,}990\)</span>). A física
-reproduz a do EP2 (apêndice D), as manchas bloqueiam exatamente a sua
-área (0,412228% contra 0,412227%), e a relação sinal-ruído é a prevista
-(14,0 e 11,7 contra 14,1 e 11,7 na imagem de 2048²).</li>
+reproduz a do EP2 (apêndice D), as manchas bloqueiam exatamente a fração
+prevista pela sua área (0,412228% contra 0,412227%), e a relação
+sinal-ruído é a prevista (14,0 e 11,7 contra 14,1 e 11,7 na imagem de
+2048²).</li>
 <li><strong>Quão rápido.</strong> Em FP32, <span
 class="math inline">\(1{,}1 \times 10^{10}\)</span> fótons por segundo
 no laptop e <span class="math inline">\(8{,}6 \times 10^9\)</span> na
@@ -2460,12 +2554,12 @@ A30; em FP64, <span class="math inline">\(6{,}7 \times 10^8\)</span> e
 <span class="math inline">\(4{,}8 \times 10^9\)</span>. A imagem de
 2048² levou 1 h 43 min na GPU do laptop; numa thread da CPU, levaria uns
 21 dias (previsto).</li>
-<li><strong>Como escala.</strong> O trabalho escala quase perfeitamente:
-36,3 vezes em 36 SMs (FP64, laptop) e 55,7 vezes em ciclos em 56 SMs
-(A30). A execução inteira escala menos, 19,3 vezes no laptop, porque
-salvar a imagem não encolhe com os SMs; e a fração paralela cresce com
-<span class="math inline">\(N\)</span>, porque a parte serial é
-fixa.</li>
+<li><strong>Como escala.</strong> A fase dos fótons escala quase
+perfeitamente: 36,3 vezes em 36 SMs (FP64, laptop) e 55,7 vezes em
+ciclos em 56 SMs (A30). A execução inteira escala menos, 19,3 vezes no
+laptop, porque salvar a imagem não fica mais rápido com mais SMs; e a
+fração paralela cresce com <span class="math inline">\(N\)</span>,
+porque a parte serial é fixa.</li>
 <li><strong>Quanto custa.</strong> Em fótons, <span
 class="math inline">\(N \propto \text{SNR}^2\,N_\mu
 N_\phi\,\text{tamanho}^2\)</span>; em memória, <span
@@ -2473,45 +2567,46 @@ class="math inline">\(\text{tamanho}^2 \times \text{quadros} \times
 \text{observadores} \times 4\)</span> bytes, e quando a imagem não cabe
 na placa, cada passe traça todos os fótons de novo.</li>
 </ol>
-<p>Três decisões de desenho tornaram isso possível, e são o que fica
+<p>Três decisões de projeto tornaram isso possível, e são o que fica
 deste trabalho:</p>
 <ul>
-<li><strong>o fóton como uma função pura</strong> (seção 2.2): a mesma
+<li><strong>o fóton como uma função pura</strong> (seção 2.2): a mesma
 física, compilada para a CPU e para a GPU, que não escreve nada e pode
 rodar em qualquer ordem;</li>
-<li><strong>um fluxo de números por pedaço</strong> (seções 2.4 e 3.5):
+<li><strong>um fluxo de números por pedaço</strong> (seções 2.4 e 3.5):
 o contador do Philox dá a cada pedaço a sua subsequência, e então
 qualquer divisão do trabalho dá a mesma imagem. É isso que permite
-conferir a GPU bit a bit, e medir a escala sem medir um erro;</li>
-<li><strong>contagens inteiras</strong> (seção 3.6): somas que não
+verificar a GPU bit a bit, e medir a escala sem medir um erro;</li>
+<li><strong>contagens inteiras</strong> (seção 3.6): somas que não
 dependem da ordem, com milhares de threads somando ao mesmo tempo.</li>
 </ul>
 <p>E três lições, que valem para além da estrela. A GPU vence quando o
-trabalho são muitos pedaços independentes. Primeiro a correção, depois a
-velocidade: os mesmos bits na CPU e na GPU, antes de qualquer
-cronômetro. E Amdahl decide: é preciso achar a parte serial, que aqui é
-salvar a imagem, medir a execução inteira, e dizer sempre contra o quê
-cada aceleração foi medida.</p>
+trabalho se divide em muitos pedaços independentes. Primeiro a correção,
+depois a velocidade: os mesmos bits na CPU e na GPU, antes de qualquer
+cronômetro. E a lei de Amdahl decide: é preciso achar a parte serial,
+que aqui é salvar a imagem, medir a execução inteira e dizer sempre em
+relação a quê cada aceleração foi medida.</p>
 <h2 data-number="5.2" id="os-limites"><span
 class="header-section-number">5.2</span> Os limites</h2>
 <ul>
 <li><strong>A resolução é a das caixas, não a dos pixels.</strong> O
 borrão das caixas de observador, uns 11 pixels no equador e 105 na caixa
-do polo a 1024² (seção 1.6), limita a nitidez mais do que o número de
+do polo a 1024² (seção 1.6), limita a nitidez mais do que o número de
 pixels. Mais quadros diminuem o borrão, ao custo de mais fótons. Imagens
 nítidas ao nível do pixel pediriam outro algoritmo, em que cada fóton
 contribui com um peso para todos os observadores de uma vez, e não só
 para a caixa onde cai; isso ficou de fora deste trabalho.</li>
-<li><strong>A parte serial é a imagem.</strong> Salvar 5 GB leva de 4 a
-5 s no laptop e de 6 a 35 s no disco compartilhado da A30. Esse custo é
-fixo, e um <span class="math inline">\(N\)</span> maior o dilui: numa
-imagem de verdade, ele é 1,5% (1024²) ou 0,35% (2048²) da execução.</li>
+<li><strong>A parte serial é salvar a imagem.</strong> Salvar 5 GB leva
+de 4 a 5 s no laptop e de 6 a 35 s no disco compartilhado da A30. Esse
+custo é fixo, e um <span class="math inline">\(N\)</span> maior o dilui:
+numa imagem de verdade, ele é 1,5% (1024²) ou 0,35% (2048²) da
+execução.</li>
 <li><strong>As medidas da A30 têm duas ressalvas.</strong> O <span
 class="math inline">\(N\)</span> das medições foi escolhido para o
-laptop, e na A30 os fótons acabam em menos de um segundo; e o tempo da
-execução inteira lá mede o disco tanto quanto a GPU. A imagem de 2048²
-não terminou na A30, e o seu tempo é uma previsão. Medir essa imagem na
-A30, e repetir lá a escala, fica como trabalho futuro.</li>
+laptop, e na A30 a fase dos fótons acaba em menos de um segundo; e o
+tempo da execução inteira lá mede o disco tanto quanto a GPU. A imagem
+de 2048² não terminou na A30, e o seu tempo é uma previsão. Medir essa
+imagem na A30, e repetir lá a escala, fica como trabalho futuro.</li>
 <li><strong>Em FP32, as imagens não são idênticas entre
 máquinas</strong>, só estatisticamente iguais: o último bit das contas
 muda, e alguns fótons mudam de pixel.</li>
@@ -2526,7 +2621,7 @@ número</h2>
 <p>Todo número deste texto é a saída de um comando, e o texto diz qual.
 Na pasta <code>EP4/</code>, no ambiente <code>aga511</code>:</p>
 <div class="sourceCode" id="cb17"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> main.py test        <span class="co"># o motor funciona aqui? as conferências da seção 3.10</span></span>
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb17-1"><a href="#cb17-1" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> main.py test        <span class="co"># o motor funciona aqui? as verificações da seção 3.10</span></span>
 <span id="cb17-2"><a href="#cb17-2" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> main.py make <span class="at">--size</span> 2048 <span class="at">--snr</span> 10 <span class="at">--observers</span> 1.5708,1.0472,0.5236,0</span>
 <span id="cb17-3"><a href="#cb17-3" aria-hidden="true" tabindex="-1"></a>                           <span class="co"># a imagem de 2048² e os seus vídeos</span></span>
 <span id="cb17-4"><a href="#cb17-4" aria-hidden="true" tabindex="-1"></a><span class="ex">python</span> main.py make <span class="at">--ladder</span> 1e9:1e13 <span class="at">--size</span> 1024</span>
@@ -2576,11 +2671,12 @@ superfície estelar</em>. Relatório, IAG/USP, 2026. No repositório:
 <code>EP2/docs/AGA0511 - EP2.pdf</code>.</p>
 <h1 class="unnumbered" id="apêndices">Apêndices</h1>
 <h2 class="unnumbered" id="a.-os-comandos">A. Os comandos</h2>
-<p>O laboratório (<code>EP4/main.py</code>) tem seis comandos. Todos
-conferem o ambiente e preveem o tempo, a memória e o disco antes de
-rodar, e perguntam antes de começar (<code>--yes</code> não pergunta;
-<code>--plan</code> só prevê).</p>
+<p>O laboratório (<code>EP4/main.py</code>) tem seis comandos
+(tabela 7). Todos verificam o ambiente e preveem o tempo, a memória e o
+disco antes de rodar, e perguntam antes de começar (<code>--yes</code>
+não pergunta; <code>--plan</code> só prevê).</p>
 <table>
+<caption>Os comandos do laboratório.</caption>
 <colgroup>
 <col style="width: 25%" />
 <col style="width: 75%" />
@@ -2594,7 +2690,7 @@ rodar, e perguntam antes de começar (<code>--yes</code> não pergunta;
 <tbody>
 <tr>
 <td><code>test</code></td>
-<td>compila os quatro binários e roda as conferências: o gerador, a
+<td>compila os quatro binários e roda as verificações: o gerador, a
 divisão, a GPU = a CPU (cerca de um minuto)</td>
 </tr>
 <tr>
@@ -2606,7 +2702,7 @@ pela SNR desejada na borda (<code>--snr</code>, padrão 10) ou dado
 <tr>
 <td><code>measure</code></td>
 <td>as seis partes de uma medição (<code>--parts</code>), com o
-relatório em caderno e PDF</td>
+relatório em caderno Jupyter e em PDF</td>
 </tr>
 <tr>
 <td><code>compare</code></td>
@@ -2632,20 +2728,22 @@ padrão 300), <code>--observers</code> (as inclinações, em radianos),
 <code>--limb</code>, <code>--spots</code>, <code>--chunk-size</code>,
 <code>--nmu</code>, <code>--sms</code> e
 <code>--observers-per-pass</code>. As de <code>measure</code>:
-<code>--parts</code>, <code>--seconds</code> (os segundos de fótons por
-execução, que dão o <span class="math inline">\(N\)</span>),
-<code>--repeats</code>, <code>--size</code> e <code>--frames</code>.</p>
+<code>--parts</code>, <code>--seconds</code> (a duração da fase dos
+fótons em cada execução, que determina o <span
+class="math inline">\(N\)</span>), <code>--repeats</code>,
+<code>--size</code> e <code>--frames</code>.</p>
 <p>O motor também roda sozinho:
 <code>engine/build/star_gpu32 --help</code> lista as suas opções, entre
 elas <code>--first-chunk</code> e <code>--last-chunk</code> (um
 intervalo de pedaços), <code>--memory-budget</code> (o limite de memória
 que decide os passes), <code>--describe</code> (a configuração derivada,
-sem rodar) e <code>--test-rng</code> (as conferências do gerador).</p>
+sem rodar) e <code>--test-rng</code> (as verificações do gerador).</p>
 <h2 class="unnumbered" id="b.-o-mapa-do-código">B. O mapa do código</h2>
-<p>O motor tem 44 arquivos, cada um com uma tarefa. A explicação de cada
-um, e de cada módulo do laboratório, está em
+<p>O motor tem 44 arquivos, cada um com uma tarefa (tabela 8). A
+explicação de cada um, e de cada módulo do laboratório, está em
 <code>docs/code_guide.md</code>.</p>
 <table>
+<caption>Os arquivos do motor e as suas tarefas.</caption>
 <colgroup>
 <col style="width: 46%" />
 <col style="width: 53%" />
@@ -2767,14 +2865,14 @@ cronometrado</td>
 </tr>
 <tr>
 <td><code>gpu/gpu_sections.cuh</code>, <code>gpu_check.cuh</code></td>
-<td>os cronômetros por etapa; a conferência de erros da CUDA</td>
+<td>os cronômetros por etapa; a verificação de erros da CUDA</td>
 </tr>
 </tbody>
 </table>
 <p>O laboratório tem 67 módulos em <code>EP4/lab/</code>, um por tarefa:
 construir o motor (<code>build</code>, <code>engine</code>), planejar e
 prever (<code>plan</code>, <code>minimum_n</code>,
-<code>prediction</code>, <code>part_plans</code>), conferir
+<code>prediction</code>, <code>part_plans</code>), verificar
 (<code>checks</code>, <code>check_images</code>,
 <code>independent_images</code>), analisar cada parte
 (<code>analysis_validation</code>, <code>analysis_speed</code>,
@@ -2794,12 +2892,13 @@ comparações (<code>comparison</code>, <code>comparison_data</code>,
 <code>measurement</code>, <code>menu</code>).</p>
 <h2 class="unnumbered" id="c.-os-scripts-de-pesquisa">C. Os scripts de
 pesquisa</h2>
-<p>Cada investigação que não é um produto do laboratório virou um script
-em <code>EP4/research/</code>, que imprime o que mediu e grava a saída
-em <code>research/results/</code>. O registro completo, com a pergunta,
-o método, o resultado e o significado de cada um, está em
-<code>docs/research.md</code>.</p>
+<p>Cada investigação que não faz parte dos produtos do laboratório se
+tornou um script em <code>EP4/research/</code> (tabela 9), que imprime o
+que mediu e grava a saída em <code>research/results/</code>. O registro
+completo, com a pergunta, o método, o resultado e o significado de cada
+um, está em <code>docs/research.md</code>.</p>
 <table>
+<caption>Os scripts de pesquisa e as perguntas que respondem.</caption>
 <colgroup>
 <col style="width: 50%" />
 <col style="width: 50%" />
@@ -2814,63 +2913,64 @@ o método, o resultado e o significado de cada um, está em
 <tr>
 <td><code>chunk_streams.py</code></td>
 <td>os fluxos dos pedaços se sobrepõem ou dependem uns dos outros?
-(seção 3.5)</td>
+(seção 3.5)</td>
 </tr>
 <tr>
 <td><code>philox_streams.py</code></td>
 <td>os pedaços são independentes a qualquer distância, e os números,
-aleatórios na ordem de um warp? (seção 3.5)</td>
+aleatórios na ordem de um warp? (seção 3.5)</td>
 </tr>
 <tr>
 <td><code>sm_mask_same_image.py</code></td>
-<td>todo número de SMs dá a mesma imagem? (seção 3.8)</td>
+<td>todo número de SMs dá a mesma imagem? (seção 3.8)</td>
 </tr>
 <tr>
 <td><code>spot_fractions.py</code></td>
-<td>as manchas bloqueiam exatamente a sua área? (seção 1.5)</td>
+<td>as manchas bloqueiam exatamente a fração prevista pela sua área?
+(seção 1.5)</td>
 </tr>
 <tr>
 <td><code>cpu_baseline.py</code></td>
-<td>quanto varia a velocidade de um núcleo da CPU, e por quê? (seção
-2.7)</td>
+<td>quanto varia a velocidade de um núcleo da CPU, e por quê?
+(seção 2.7)</td>
 </tr>
 <tr>
 <td><code>nop_runs.py</code></td>
-<td>o que são os <code>NOP</code>s do kernel em FP64? (seção 4.4)</td>
+<td>o que são os <code>NOP</code>s do kernel em FP64? (seção 4.4)</td>
 </tr>
 <tr>
 <td><code>register_sweep.py</code></td>
-<td>registradores, ocupação e velocidade, com limites de registradores
-(seção 4.6)</td>
+<td>como a velocidade muda quando se limitam os registradores?
+(seção 4.6)</td>
 </tr>
 <tr>
 <td><code>register_cap_instructions.py</code></td>
-<td>por que limitar os registradores deixa o kernel mais lento: o código
-que sai</td>
+<td>por que limitar os registradores deixa o kernel mais lento? (o
+código que o compilador gera)</td>
 </tr>
 <tr>
 <td><code>a30_registers.py</code>, <code>front_end_registers.py</code>,
 <code>register_liveness.py</code></td>
 <td>quantos registradores o kernel usa na A30, por quê, e onde no
-código</td>
+código?</td>
 </tr>
 <tr>
 <td><code>a30_prediction.py</code></td>
-<td>quão rápida a A30 deveria ser, antes de medi-la</td>
+<td>quão rápida a A30 deveria ser, antes de medi-la?</td>
 </tr>
 <tr>
 <td><code>a30_save_noise.py</code></td>
-<td>por que a execução inteira na A30 escalou só 2,9 vezes (seção
-4.9)</td>
+<td>por que a execução inteira na A30 escalou só 2,9 vezes?
+(seção 4.9)</td>
 </tr>
 <tr>
 <td><code>clock_reasons.py</code></td>
-<td>por que o clock da GPU cai (seções 4.7 e 4.10)</td>
+<td>por que o clock da GPU cai? (seções 4.7 e 4.10)</td>
 </tr>
 <tr>
 <td><code>strong_large_n.py</code></td>
-<td>a escala forte em FP32 com <span class="math inline">\(N =
-10^{11}\)</span>: o clock nos 36 SMs (seção 4.10)</td>
+<td>como é a escala forte em FP32 com <span class="math inline">\(N =
+10^{11}\)</span>, e o que faz o clock nos 36 SMs? (seção 4.10)</td>
 </tr>
 <tr>
 <td><code>pass_order.py</code></td>
@@ -2882,15 +2982,15 @@ código</td>
 </tr>
 <tr>
 <td><code>sm_limits.py</code></td>
-<td>o que um SM comporta: registradores, warps, blocos</td>
+<td>quantos registradores, warps e blocos um SM comporta?</td>
 </tr>
 <tr>
 <td><code>binning_costs.py</code></td>
-<td>quanto as caixas borram a imagem, e quanto custa a nitidez</td>
+<td>quanto as caixas borram a imagem, e quanto custa a nitidez?</td>
 </tr>
 <tr>
 <td><code>bit_for_bit_reference.py</code>, <code>refactor_*</code></td>
-<td>ferramentas: conferir que uma reorganização do código não mudou
+<td>ferramentas: verificar que uma reorganização do código não mudou
 nenhum resultado</td>
 </tr>
 </tbody>
@@ -2921,9 +3021,9 @@ pixels, a +0,24<span class="math inline">\(\sigma\)</span> de 1, com
 <span class="math inline">\(10^7\)</span> fótons, imagens de 200², 150
 quadros e 4 observadores, o EP4 sequencial em FP64
 (<code>EP4/research/ep2_comparison.py</code>). O EP4 reproduz o EP2 na
-superfície, no limbo, na direção, nos observadores e no pixel (figura
-18). As manchas, que ficaram de fora desse teste, são conferidas pela
-fração de fótons bloqueados (seção 1.5).</p>
+superfície, no limbo, na direção, nos observadores e no pixel
+(figura 18). As manchas, que ficaram de fora desse teste, são
+verificadas pela fração de fótons bloqueados (seção 1.5).</p>
 <figure>
 <img src="figures/ep2_comparison.png" style="width:100.0%"
 alt="A comparação com o EP2. Da esquerda para a direita: as imagens do EP4 e do EP2 de um observador, somados os quadros; o resíduo (a - b)/\sqrt{a + b} de cada pixel, em unidades de \sigma, sem estrutura no disco; e o histograma dos resíduos, sobre a normal padrão. Os picos do histograma vêm de as contagens serem inteiras e pequenas." />
@@ -2942,14 +3042,14 @@ constante? A escala fraca (<code>parts/scaling.json</code>, as partes
 <code>weak-fp64</code> e <code>weak-fp32</code>) cresce <span
 class="math inline">\(N\)</span> com os SMs: <span
 class="math inline">\(1{,}1 \times 10^8\)</span> fótons por SM em FP64
-no laptop. O tempo dos fótons fica constante, de 5,94 s em 1 SM a 5,98 s
-em 36, eficiência 0,993. Em 36 SMs, os fótons fazem 35,8 vezes o
-trabalho de 1 SM no mesmo tempo, a aceleração escalada de Gustafson
-(1988); a execução inteira, 19,0 vezes, porque salvar a imagem leva
-quase metade do tempo em todos os pontos. Em FP32, a eficiência dos
-fótons é 0,939, e quase toda a perda está entre 24 e 36 SMs (de 4,29
-para 4,50 s), onde a escala forte mostra o clock caindo no limite de
-potência (seção 4.7). Na A30, em FP64, a eficiência dos fótons fica
-entre 0,99 e 1,06 de 1 a 56 SMs.</p>
+no laptop. O tempo da fase dos fótons fica constante, de 5,94 s em 1 SM
+a 5,98 s em 36, eficiência 0,993. Em 36 SMs, a fase dos fótons faz 35,8
+vezes o trabalho de 1 SM no mesmo tempo, a aceleração escalada de
+Gustafson (1988); a execução inteira, 19,0 vezes, porque salvar a imagem
+leva quase metade do tempo em todos os pontos. Em FP32, a eficiência da
+fase dos fótons é 0,939, e quase toda a perda está entre 24 e 36 SMs (de
+4,29 para 4,50 s), onde a escala forte mostra o clock caindo no limite
+de potência (seção 4.7). Na A30, em FP64, a eficiência da fase dos
+fótons fica entre 0,99 e 1,06 de 1 a 56 SMs.</p>
 </body>
 </html>
