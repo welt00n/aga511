@@ -1,6 +1,6 @@
 # The A30 again: Friday 2026-11-27 at IAG
 
-Two results for the class of 2026-12-01 that the session of 2026-11-23 did not give (see [../docs/roadmap.md](../docs/roadmap.md), section 0.1):
+Two results for the class of 2026-12-01 that the session of 2026-11-23 did not give (see [../docs/roadmap.md](../docs/roadmap.md), appendix D.1):
 
 1. **The 2048² image on the A30** (slide 41). On 2026-11-23 the run was stopped with Ctrl+C at 24 min, before its photons were done (predicted 30 min).
 2. **The A30's whole run** (slides 43 and 44). Its 2.9× measured pituna's shared `/dados` disk: saving 5 GB took 6–35 s depending on the moment, and the runs on 1 and 56 SMs fell in its slowest half hour ([research.md](../docs/research.md), `a30_save_noise.py`). This time the checkout goes on a local disk.

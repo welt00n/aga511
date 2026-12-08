@@ -956,7 +956,7 @@ neither                                        → K = all: one pass, as in phas
 - **Decimal units** (`bytes_per_unit`): `7GB` = 7·10⁹ bytes, as datasheets and disks count; case-insensitive; the `B` is optional.
 - **K is a ceiling:** the engine never allocates more than K × footprint.
 
-### Found on the way (in the [roadmap's backlog](roadmap.md#4-backlog-tasks-to-do))
+### Found on the way (in the [roadmap's backlog](https://github.com/welt00n/aga511/blob/8865373d181d8c1c20e56de31bdd2b445a502b19/docs/roadmap.md#4-backlog-tasks-to-do))
 
 - **Unbalanced passes:** K = 3 with 4 observers gives 3 + 1. Splitting 2 + 2 takes the same 2 passes (the same time) with 48 MB instead of 72. Fix: K′ = ⌈observers / passes⌉ once the passes are known.
 - **Binary units:** `nvidia-smi` reports MiB, but `7GiB` is rejected today.
@@ -1192,7 +1192,7 @@ image   = np.stack([load_observer_image(record["IMAGE"], record["FRAMES"], recor
 
 ### To change before the GPU
 
-The engine changes that the GPU engine will inherit. Cheaper to do once, now. Tracked in the [roadmap's backlog](roadmap.md#c-before-the-gpu-engine-changes-the-gpu-will-inherit).
+The engine changes that the GPU engine will inherit. Cheaper to do once, now. Tracked in the [roadmap's backlog](https://github.com/welt00n/aga511/blob/8865373d181d8c1c20e56de31bdd2b445a502b19/docs/roadmap.md#c-before-the-gpu-engine-changes-the-gpu-will-inherit).
 
 ---
 

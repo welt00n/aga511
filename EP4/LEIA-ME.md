@@ -4,7 +4,26 @@ O EP4 refaz a estrela do EP2 (a imagem, pelo método de Monte Carlo, de uma estr
 
 **A explicação completa, em português, é o TCD** ([`../tcd/tcd.pdf`](../tcd/tcd.pdf)): o modelo físico, a implementação sequencial, a implementação em CUDA e todas as análises, cada número com o comando que o produz. O código, os comentários e a documentação técnica (`README.md`, `../docs/`) estão em inglês.
 
-**Para rodar sem instalar nada:** o caderno [`colab.ipynb`](colab.ipynb) roda o EP4 numa GPU do Google Colab ([abrir no Colab](https://colab.research.google.com/github/welt00n/aga511/blob/main/EP4/colab.ipynb)): baixa o código, compila o motor, roda as conferências (`main.py test`) e faz as imagens e os vídeos de uma estrela de 512², em poucos minutos.
+**Para rodar sem instalar nada:** o caderno [`colab.ipynb`](colab.ipynb) roda o EP4 numa GPU do Google Colab ([abrir no Colab](https://colab.research.google.com/github/welt00n/aga511/blob/main/EP4/colab.ipynb)): baixa o código, compila o motor, roda os testes de verificação (`main.py test`) e faz as imagens e os vídeos de uma estrela de 512², em poucos minutos.
+
+## Para ler o código
+
+O método está em seis arquivos do motor, cerca de 700 linhas, lidos nesta ordem:
+
+| arquivo | linhas | o que faz | seções do TCD |
+|---|--:|---|---|
+| [`engine/physics/scene.cu`](engine/physics/scene.cu) | 91 | a estrela: o que se calcula uma única vez a partir dos parâmetros do enunciado (a mistura do escurecimento de limbo, as cordas das manchas, a probabilidade de escapar da penumbra) e as manchas, sorteadas sem se sobrepor | 1.3, 1.5 |
+| [`engine/physics/photon.cuh`](engine/physics/photon.cuh) | 148 | um fóton, do início ao fim: o ponto na superfície, a direção de emissão, as manchas, o observador e o pixel; a mesma função roda na CPU e na GPU | 1.2 a 1.7, 2.2 |
+| [`engine/random/rng.cuh`](engine/random/rng.cuh) | 136 | o gerador Philox na CPU, uma cópia do Philox do cuRAND, que a GPU usa: por isso a CPU sorteia exatamente os mesmos números que a GPU | 2.3, 2.4, 3.4 |
+| [`engine/cpu/cpu.cu`](engine/cpu/cpu.cu) | 104 | a referência sequencial: os pedaços de fótons, um depois do outro, cada um com o seu fluxo de números | 2.1, 2.4 |
+| [`engine/gpu/gpu_kernel.cuh`](engine/gpu/gpu_kernel.cuh) | 109 | o kernel: cada thread tira pedaços de uma fila (um `atomicAdd` num contador), traça os fótons de cada um e soma as suas contagens uma única vez, no fim | 3.2, 3.3 |
+| [`engine/gpu/gpu.cu`](engine/gpu/gpu.cu) | 106 | o lado da CPU na versão GPU: a estrela na memória constante, a imagem na memória da GPU, o lançamento do kernel e a cópia de cada observador de volta | 3.6, 3.7 |
+
+`cpu.cu` e `gpu.cu` implementam as mesmas funções (a interface [`engine/processor.cuh`](engine/processor.cuh)): lidos lado a lado, mostram o que muda da CPU para a GPU. [`engine/main.cu`](engine/main.cu) (82 linhas) junta as peças: lê as opções, monta a estrela e os observadores, roda os passes e imprime o resumo. O restante do motor sustenta esses seis arquivos (as opções, os passes, os arquivos de saída, os relógios, a máscara de SMs, os testes do gerador); o mapa completo, arquivo por arquivo, é o apêndice B do TCD.
+
+O código tem poucos comentários: cada função leva o nome do passo que executa, e o TCD deduz as fórmulas e mostra os mesmos trechos de código (capítulos 1 a 3). Um guia do código em inglês, arquivo por arquivo, está em [`../docs/code_guide.md`](../docs/code_guide.md).
+
+`main.py`, `lab/` (o laboratório em Python, que compila o motor, roda os experimentos, verifica e analisa) e `research/` (um script por investigação) produzem os números do TCD; não são necessários para entender o método. Cada número do TCD diz de qual comando ele sai (seção [Refazer um resultado do TCD](#refazer-um-resultado-do-tcd)).
 
 ## O que é preciso
 

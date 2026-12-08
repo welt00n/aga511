@@ -39,7 +39,7 @@ Laptop values marked [measured] come from `EP3/buffon -i`. The A30 values are fr
      - **PTX**: NVIDIA's portable assembly. The driver compiles it to SASS at the first launch (JIT, cached in `~/.nv/ComputeCache`), so it runs on newer GPUs too.
    - **We build where we run**, so SASS for that GPU is enough: `-arch=native` on the laptop (measured: EP3's `buffon` contains `sm_120` cubins only, no PTX), `--arch 80` on the A30 (`engine.py` turns it into `-gencode arch=compute_80,code=sm_80`) (CUDA 13.3 can build it: `nvcc --list-gpu-arch` includes `compute_80`).
    - **Why no PTX:**
-     - A wrong build **fails at once** ("no kernel image is available"), which the preflight catches ([roadmap.md](roadmap.md#preflight-can-we-run-here-local-and-remote-asked-2026-11-21)), instead of quietly JIT-compiling.
+     - A wrong build **fails at once** ("no kernel image is available"), which the preflight catches ([roadmap.md](roadmap.md#appendix-c-the-preflight-as-designed-on-2026-11-21-partly-built-into-mainpy)), instead of quietly JIT-compiling.
      - **No JIT time hidden in the first launch:** it would land in the serial part of Amdahl's law, and differ between the first run and the next.
    - **Building on the target also matches the toolkit to the driver.** A binary from the laptop's CUDA 13.3 needs a driver that supports CUDA 13; if IAG's driver is older, it would not run there even with the right SASS. IAG's own `nvcc` avoids the question (preflight check 2).
    - **If IAG has no toolkit:** build on the laptop with `ARCH=sm_80`, and the driver there must support CUDA 13.

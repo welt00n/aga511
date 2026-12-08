@@ -23,7 +23,7 @@ How the Python driver turns the design of [jobs_and_passes.md](jobs_and_passes.m
 | analyse scaling | **`scaling`** `sweep…` | Amdahl and Gustafson fits and plots, one machine or several side by side (section 7) |
 | look at results | **`pictures`** / **`video`** `job` | frames or mp4 per observer, with the measured SNR vs the predicted one |
 | check the code | **`check`** `[split \| passes \| ep2 \| precision]` | today's checks plus passes vs one pass |
-| know this machine can run it | **`check system`** | the preflight: GPU visible, toolkit vs driver, the engine runs on this GPU and matches the CPU, free memory, other users, disk ([roadmap.md](roadmap.md#preflight-can-we-run-here-local-and-remote-asked-2026-11-21)). `run` and `sweep` call it first |
+| know this machine can run it | **`check system`** | the preflight: GPU visible, toolkit vs driver, the engine runs on this GPU and matches the CPU, free memory, other users, disk ([roadmap.md](roadmap.md#appendix-c-the-preflight-as-designed-on-2026-11-21-partly-built-into-mainpy)). `run` and `sweep` call it first |
 | know this machine | **`machine probe \| calibrate \| show`** | hardware, speeds, the saved profile (`show` also lists the profiles fetched from other machines) |
 | tidy up | **`clean`** `[job] [--backups] [--all]` | leftovers, old backups, or a whole job |
 
