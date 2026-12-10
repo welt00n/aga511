@@ -278,7 +278,7 @@ em CUDA, e o que foi medido</p>
 <p class="author">Welton Carlos Ferreira Silva — 10352624</p>
 <p class="date">AGA0511 · Métodos Computacionais em Astronomia ·
 IAG/USP<br />
-8 de dezembro de 2026</p>
+10 de dezembro de 2026</p>
 <div class="abstract">
 <div class="abstract-title">Abstract</div>
 <p>Este trabalho calcula, pelo método de Monte Carlo, a imagem de uma
@@ -292,16 +292,17 @@ sequencial, numa thread da CPU, é a referência. Na versão em CUDA, cada
 thread traça pedaços de fótons, cada pedaço com o seu próprio fluxo do
 gerador Philox, e a imagem é a mesma da CPU, bit a bit, em precisão
 dupla. As manchas foram verificadas pela fração de fótons bloqueados, e
-a relação sinal-ruído, pela previsão de Poisson, com diferença menor que
-0,6%; a comparação com o EP2 está num apêndice. Numa GPU de laptop com
-36 multiprocessadores (SMs), o traçado dos fótons fica 36,3 vezes mais
-rápido do que em um SM, em precisão dupla (FP64); a execução inteira, só
-19,3 vezes, porque salvar a imagem não fica mais rápido com mais SMs,
-como prevê a lei de Amdahl. Na GPU A30 do IAG, com 56 SMs, limitar os
-registradores reduz em 14% os ciclos em FP64, e no laptop não reduz: o
-gargalo é outro. A imagem final, de 2048 × 2048 pixels, 300 quadros e
-quatro observadores, usou <span class="math inline">\(1{,}56 \times
-10^{13}\)</span> fótons e levou 1 h 43 min no laptop.</p>
+a relação sinal-ruído tirada da contagem por pixel, pela previsão de
+Poisson, com diferença menor que 0,6%; a comparação com o EP2 está num
+apêndice. Numa GPU de laptop com 36 multiprocessadores (SMs), o traçado
+dos fótons fica 36,3 vezes mais rápido do que em um SM, em precisão
+dupla (FP64); a execução inteira, só 19,3 vezes, porque salvar a imagem
+não fica mais rápido com mais SMs, como prevê a lei de Amdahl. Na GPU
+A30 do IAG, com 56 SMs, limitar os registradores reduz em 14% os ciclos
+em FP64, e no laptop não reduz: o gargalo é outro. A imagem final, de
+2048 × 2048 pixels, 300 quadros e quatro observadores, usou <span
+class="math inline">\(1{,}56 \times 10^{13}\)</span> fótons e levou 1 h
+43 min no laptop.</p>
 <p><strong>Palavras-chave:</strong> método de Monte Carlo; escurecimento
 de limbo; manchas estelares; GPU; CUDA; lei de Amdahl.</p>
 </div>
@@ -553,7 +554,7 @@ manchas têm umbra e penumbra (seção 1.5), e cada observador vê a estrela
 de uma inclinação (seção 1.6).</p>
 <figure>
 <img src="figures/estrela_2048.png" style="width:100.0%"
-alt="A estrela simulada a 2048², com 300 quadros por rotação e SNR 10 na borda (N = 1{,}565 \times 10^{13} fótons): o quadro 0 de cada um dos quatro observadores. As inclinações são as dos centros das caixas: o observador pedido no polo cai na caixa do polo, centrada em 8°. Ali as manchas aparecem esticadas na vertical: é o borrão dessa caixa, a mais larga em \theta (seção 1.6)." />
+alt="A estrela simulada a 2048², com 300 quadros por rotação e SNR 10 na borda (N = 1{,}565 \times 10^{13} fótons): o quadro 0 de cada um dos quatro observadores. As inclinações são as dos centros das caixas: o observador pedido no polo cai na caixa do polo, centrada em 8°. Ali as manchas aparecem esticadas na vertical: é o borrão dessa caixa, a mais larga em \theta (seção 1.6). As imagens são de antes da escala pela exposição (seção 1.9): o branco de cada uma está no seu percentil 99,9, entre 1,16 e 1,23 vezes a contagem esperada no centro do disco, e não em 1,25 vezes, como nas outras (EP4/research/old_white_2048.py)." />
 <figcaption aria-hidden="true">A estrela simulada a 2048², com 300
 quadros por rotação e SNR 10 na borda (<span class="math inline">\(N =
 1{,}565 \times 10^{13}\)</span> fótons): o quadro 0 de cada um dos
@@ -561,7 +562,11 @@ quatro observadores. As inclinações são as dos centros das caixas: o
 observador pedido no polo cai na caixa do polo, centrada em <span
 class="math inline">\(8°\)</span>. Ali as manchas aparecem esticadas na
 vertical: é o borrão dessa caixa, a mais larga em <span
-class="math inline">\(\theta\)</span> (seção 1.6).</figcaption>
+class="math inline">\(\theta\)</span> (seção 1.6). As imagens são de
+antes da escala pela exposição (seção 1.9): o branco de cada uma está no
+seu percentil 99,9, entre 1,16 e 1,23 vezes a contagem esperada no
+centro do disco, e não em 1,25 vezes, como nas outras
+(<code>EP4/research/old_white_2048.py</code>).</figcaption>
 </figure>
 <h2 data-number="1.1" id="o-método-de-monte-carlo"><span
 class="header-section-number">1.1</span> O método de Monte Carlo</h2>
@@ -1087,8 +1092,33 @@ borda, <span class="math inline">\(N = 1{,}565 \times 10^{13}\)</span>.
 A previsão para o centro (<span class="math inline">\(\mu \approx
 0{,}99\)</span>) é de 199 fótons por pixel, ou SNR 14,1, e para o anel
 entre 0,90 e 0,95 do raio (<span class="math inline">\(\mu \approx
-0{,}38\)</span>), 138 fótons, ou SNR 11,7. Os valores medidos foram 14,0
-e 11,7.</p>
+0{,}38\)</span>), 138 fótons, ou SNR 11,7. Os valores obtidos da
+contagem medida foram 14,0 e 11,7.</p>
+<p><strong>O que é medido.</strong> A contagem média de cada região é
+medida; a relação sinal-ruído que se tira dela, <span
+class="math inline">\(\sqrt{n}\)</span>, supõe o ruído de Poisson. Que o
+ruído é mesmo esse é conferido à parte, pelo <span
+class="math inline">\(\chi^2\)</span> entre imagens independentes, que
+mede a dispersão das contagens (seção 3.10 e apêndice D).</p>
+<p><strong>As imagens como fotografias.</strong> <span
+class="math inline">\(N\)</span> faz o papel do tempo de exposição: com
+o dobro de fótons, cada pixel conta o dobro. Para que imagens com <span
+class="math inline">\(N\)</span> diferentes se comparem, como
+fotografias de exposições diferentes levadas ao mesmo brilho, a contagem
+de cada pixel é dividida por <span class="math inline">\(n(1)\)</span>,
+a contagem esperada no centro do disco para aquele <span
+class="math inline">\(N\)</span> (a equação acima com <span
+class="math inline">\(\mu = 1\)</span>), e o branco fica em <span
+class="math inline">\(1{,}25\,n(1)\)</span>, com folga para o ruído
+(<code>EP4/lab/frames.py</code>). Assim todo <span
+class="math inline">\(N\)</span> mostra a estrela com o mesmo brilho, e
+só o ruído muda (figura 9). Quando a imagem é mostrada menor que o seu
+tamanho, as contagens são reduzidas antes de receber as cores: reduzir
+uma imagem já colorida mistura o branco de um fóton com o preto dos
+vizinhos num cinza que o mapa de cores não tem
+(<code>EP4/research/shrink_order.py</code>). Dividir por <span
+class="math inline">\(n(1)\)</span> não muda a relação sinal-ruído: o
+sinal e o ruído são divididos pelo mesmo número.</p>
 <p>A escada de imagens de 1024² com <span
 class="math inline">\(N\)</span> de <span
 class="math inline">\(10^9\)</span> a <span
@@ -1096,23 +1126,29 @@ class="math inline">\(10^{13}\)</span> confere a lei <span
 class="math inline">\(\text{SNR} \propto \sqrt{N}\)</span>: dez vezes
 mais fótons dão <span class="math inline">\(\sqrt{10} \approx
 3{,}2\)</span> vezes a relação sinal-ruído (figura 9). A tabela 1
-compara a relação sinal-ruído medida com a prevista, na borda e no
-centro do disco.</p>
+compara a relação sinal-ruído da contagem medida com a prevista, na
+borda e no centro do disco.</p>
 <figure>
 <img src="figures/escada_snr.png" style="width:100.0%"
-alt="A escada de SNR: o quadro 0 do observador a i = 60°, a 1024² e 300 quadros, com N de 10^9 a 10^{13} fótons. Acima de cada imagem, a relação sinal-ruído medida na borda do disco e a prevista pela equação acima. Com N = 10^9, menos de um fóton por pixel: a estrela mal aparece." />
+alt="A escada de SNR: o quadro 0 do observador a i = 60°, a 1024² e 300 quadros, com N de 10^9 a 10^{13} fótons, todas na escala da exposição. Acima de cada imagem, a relação sinal-ruído da contagem medida na borda do disco e a prevista pela equação acima. A partir de 10^{10} fótons, a estrela tem o mesmo brilho em todas, e só o ruído muda. Com N = 10^9, a contagem esperada no centro é de 0,05 fóton por pixel: cada fóton passa do branco, a imagem é feita de pontos brancos, e a mancha de cima já aparece como uma falha entre eles." />
 <figcaption aria-hidden="true">A escada de SNR: o quadro 0 do observador
 a <span class="math inline">\(i = 60°\)</span>, a 1024² e 300 quadros,
 com <span class="math inline">\(N\)</span> de <span
 class="math inline">\(10^9\)</span> a <span
-class="math inline">\(10^{13}\)</span> fótons. Acima de cada imagem, a
-relação sinal-ruído medida na borda do disco e a prevista pela equação
-acima. Com <span class="math inline">\(N = 10^9\)</span>, menos de um
-fóton por pixel: a estrela mal aparece.</figcaption>
+class="math inline">\(10^{13}\)</span> fótons, todas na escala da
+exposição. Acima de cada imagem, a relação sinal-ruído da contagem
+medida na borda do disco e a prevista pela equação acima. A partir de
+<span class="math inline">\(10^{10}\)</span> fótons, a estrela tem o
+mesmo brilho em todas, e só o ruído muda. Com <span
+class="math inline">\(N = 10^9\)</span>, a contagem esperada no centro é
+de 0,05 fóton por pixel: cada fóton passa do branco, a imagem é feita de
+pontos brancos, e a mancha de cima já aparece como uma falha entre
+eles.</figcaption>
 </figure>
 <table>
-<caption>A relação sinal-ruído medida e a prevista, na borda e no centro
-do disco, na escada de imagens de 1024² e 300 quadros.</caption>
+<caption>A relação sinal-ruído da contagem medida e a prevista, na borda
+e no centro do disco, na escada de imagens de 1024² e 300
+quadros.</caption>
 <colgroup>
 <col style="width: 9%" />
 <col style="width: 22%" />
@@ -1124,9 +1160,9 @@ do disco, na escada de imagens de 1024² e 300 quadros.</caption>
 <tr>
 <th style="text-align: right;"><span
 class="math inline">\(N\)</span></th>
-<th style="text-align: right;">borda: medida</th>
+<th style="text-align: right;">borda: da contagem</th>
 <th style="text-align: right;">borda: prevista</th>
-<th style="text-align: right;">centro: medida</th>
+<th style="text-align: right;">centro: da contagem</th>
 <th style="text-align: right;">centro: prevista</th>
 </tr>
 </thead>
@@ -1173,8 +1209,12 @@ class="math inline">\(10^{13}\)</span></td>
 </tr>
 </tbody>
 </table>
-<p>Medida e previsão concordam em menos de 0,6%
+<p>A relação sinal-ruído da contagem medida e a prevista concordam em
+menos de 0,6%
 (<code>EP4/runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13</code>).
+A figura 9 é de uma nova execução com a mesma semente, de 10 de
+dezembro, cujas contagens são idênticas a essas
+(<code>EP4/runs/make/2026-12-10_08-40-27-ladder-1024-f300-gpu32-n1e09-n1e13</code>).
 O custo do método fica claro: para reduzir o ruído à metade são precisos
 quatro vezes mais fótons, e cada caixa a mais, em latitude ou em
 quadros, divide os fótons de cada imagem.</p>
@@ -2503,19 +2543,21 @@ class="header-section-number">4.11</span> Os resultados</h2>
 class="math inline">\(N = 1{,}56 \times 10^{13}\)</span> fótons, para
 SNR 10 na borda, em FP32, 300 quadros e 4 observadores: 1 h 43 min no
 laptop, em 4 passes, a <span class="math inline">\(1{,}1 \times
-10^{10}\)</span> fótons por segundo. A SNR medida é 14,0 no centro e
-11,7 perto da borda, contra 14,1 e 11,7 previstas (seção 1.9). As
-manchas bloquearam 0,412228% dos fótons, contra 0,412227% previstos
+10^{10}\)</span> fótons por segundo. A SNR da contagem medida é 14,0 no
+centro e 11,7 perto da borda, contra 14,1 e 11,7 previstas (seção 1.9).
+As manchas bloquearam 0,412228% dos fótons, contra 0,412227% previstos
 (seção 1.5). O comando:
 <code>main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0</code>.</p>
 <p><strong>A escada de SNR</strong> (figura 9). A 1024², de <span
 class="math inline">\(10^9\)</span> a <span
 class="math inline">\(10^{13}\)</span> fótons: cada degrau é o começo do
 seguinte (os mesmos pedaços), a SNR sobe com <span
-class="math inline">\(\sqrt{N}\)</span>, e a medida concorda com a
-previsão em menos de 0,6% em todos os degraus (seção 1.9). As manchas
-aparecem a partir de <span class="math inline">\(10^{10}\)</span>
-fótons. O último degrau levou 31 minutos no laptop.</p>
+class="math inline">\(\sqrt{N}\)</span>, e a da contagem medida concorda
+com a prevista em menos de 0,6% em todos os degraus (seção 1.9). As
+manchas se distinguem a partir de <span
+class="math inline">\(10^{10}\)</span> fótons; com <span
+class="math inline">\(10^9\)</span>, só a de cima aparece, como uma
+falha entre os pontos. O último degrau levou 31 minutos no laptop.</p>
 <h2 data-number="4.12" id="uma-comparação-justa"><span
 class="header-section-number">4.12</span> Uma comparação justa</h2>
 <p>A afirmação “a GPU é 100 vezes mais rápida que a CPU” costuma
@@ -2544,9 +2586,9 @@ duas arquiteturas e com dois compiladores. Com fótons independentes, as
 duas concordam estatisticamente (<span
 class="math inline">\(\chi^2/\text{gl} = 0{,}990\)</span>). A física
 reproduz a do EP2 (apêndice D), as manchas bloqueiam exatamente a fração
-prevista pela sua área (0,412228% contra 0,412227%), e a relação
-sinal-ruído é a prevista (14,0 e 11,7 contra 14,1 e 11,7 na imagem de
-2048²).</li>
+prevista pela sua área (0,412228% contra 0,412227%), e a contagem por
+pixel é a prevista, e com ela a relação sinal-ruído (14,0 e 11,7 contra
+14,1 e 11,7 na imagem de 2048²).</li>
 <li><strong>Quão rápido.</strong> Em FP32, <span
 class="math inline">\(1{,}1 \times 10^{10}\)</span> fótons por segundo
 no laptop e <span class="math inline">\(8{,}6 \times 10^9\)</span> na
@@ -2928,6 +2970,21 @@ aleatórios na ordem de um warp? (seção 3.5)</td>
 <td><code>spot_fractions.py</code></td>
 <td>as manchas bloqueiam exatamente a fração prevista pela sua área?
 (seção 1.5)</td>
+</tr>
+<tr>
+<td><code>exposure_scale.py</code></td>
+<td>as imagens devem ter o branco no percentil de cada uma ou na
+exposição <span class="math inline">\(N\)</span>? (seção 1.9)</td>
+</tr>
+<tr>
+<td><code>shrink_order.py</code></td>
+<td>para mostrar uma imagem menor, reduzir as contagens e depois
+colorir, ou o contrário? (seção 1.9)</td>
+</tr>
+<tr>
+<td><code>old_white_2048.py</code></td>
+<td>onde fica o branco nas imagens da figura 1, feitas antes da escala
+pela exposição?</td>
 </tr>
 <tr>
 <td><code>cpu_baseline.py</code></td>

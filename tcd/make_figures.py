@@ -16,7 +16,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 EP4 = os.path.join(ROOT, "EP4")
 MEASURES = {"laptop": "runs/measure/2026-11-22_20-25-24-Welton-all", "A30": "runs/measure/2026-11-23_16-18-11-pituna-all"}
 STAR_2048 = "runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10"
-LADDER = "runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13"
+LADDER = "runs/make/2026-12-10_08-40-27-ladder-1024-f300-gpu32-n1e09-n1e13"
 TCD_FIGURES = os.path.join(ROOT, "tcd", "figures")
 DECK_FIGURES = os.path.join(ROOT, "cuda_class", "deck", "figures")
 BLUE, ORANGE, GREEN, GRAY, INK, MUTED, GRID = "#2a78d6", "#eb6834", "#1baf7a", "#8a8985", "#1b1b1b", "#5f5f5f", "#e4e3df"
@@ -315,7 +315,7 @@ def ladder_figure():
         ax.set_title(f"N = {photons}\nSNR {measured}\nprevista {predicted}", loc="center", fontsize=15)
         ax.axis("off")
     fig.subplots_adjust(left=0.01, right=0.99, bottom=0.01, top=0.72, wspace=0.05)
-    fig.suptitle("A escada de SNR, a 1024²: dez vezes os fótons, √10 vezes a SNR (medida na borda)", fontsize=18,
+    fig.suptitle("A escada de SNR, a 1024²: dez vezes os fótons, √10 vezes a SNR na borda", fontsize=18,
                  fontweight="bold", x=0.01, ha="left")
     save(fig, "escada_snr")
 

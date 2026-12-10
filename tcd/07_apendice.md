@@ -66,6 +66,9 @@ Cada investigação que não faz parte dos produtos do laboratório se tornou um
 | `philox_streams.py` | os pedaços são independentes a qualquer distância, e os números, aleatórios na ordem de um warp? (seção 3.5) |
 | `sm_mask_same_image.py` | todo número de SMs dá a mesma imagem? (seção 3.8) |
 | `spot_fractions.py` | as manchas bloqueiam exatamente a fração prevista pela sua área? (seção 1.5) |
+| `exposure_scale.py` | as imagens devem ter o branco no percentil de cada uma ou na exposição $N$? (seção 1.9) |
+| `shrink_order.py` | para mostrar uma imagem menor, reduzir as contagens e depois colorir, ou o contrário? (seção 1.9) |
+| `old_white_2048.py` | onde fica o branco nas imagens da figura 1, feitas antes da escala pela exposição? |
 | `cpu_baseline.py` | quanto varia a velocidade de um núcleo da CPU, e por quê? (seção 2.7) |
 | `nop_runs.py` | o que são os `NOP`s do kernel em FP64? (seção 4.4) |
 | `register_sweep.py` | como a velocidade muda quando se limitam os registradores? (seção 4.6) |

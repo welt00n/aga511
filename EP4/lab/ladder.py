@@ -63,8 +63,9 @@ def ladder_rung(config, photons, processor, precision, nmu, run, loops):
     rung = dict(config, photons=photons)
     summary = engine.run_engine(rung, os.path.join(folder, "observers"), processor, precision)
     run.add_machine(summary)
-    views = frames.views_of(os.path.join(folder, "observers"), observer_files.observer_records(os.path.join(folder,
-                                                                                                            "observers")))
+    exposure = snr.center_count(photons, config["size"], config["frames"], nmu, config["limb"])
+    views = frames.views_of(os.path.join(folder, "observers"),
+                            observer_files.observer_records(os.path.join(folder, "observers")), exposure)
     kept = closest_view(views, LADDER_INCLINATION)
     snr_rows = snr.snr_check(os.path.join(folder, "observers"), kept["record"], photons, nmu, config["limb"])
     video_around.around_video(views, folder, loops)
@@ -73,8 +74,8 @@ def ladder_rung(config, photons, processor, precision, nmu, run, loops):
             os.remove(os.path.join(folder, "observers", view["record"]["IMAGE"]))
     limb = snr_rows[1]
     kept["labels"] = [f"N = {power_of_ten(photons)}",
-                      f"SNR na borda {limb['snr_measured']:.2f} (prevista {limb['snr_predicted']:.2f})".replace(".", ",")]
-    print(f"  N = {photons:.0e}: {summary['PHOTONS_TIME']:.3g} s, SNR at the limb {limb['snr_measured']:.2f}",
+                      f"SNR na borda {limb['snr_from_count']:.2f} (prevista {limb['snr_predicted']:.2f})".replace(".", ",")]
+    print(f"  N = {photons:.0e}: {summary['PHOTONS_TIME']:.3g} s, SNR at the limb {limb['snr_from_count']:.2f}",
           flush=True)
     return {"photons": photons, "folder": os.path.basename(folder), "summary": summary, "snr": snr_rows,
             "observer": kept["record"]["IMAGE"]}, kept
@@ -83,13 +84,14 @@ def ladder_rung(config, photons, processor, precision, nmu, run, loops):
 def ladder_lines(config, rungs_done):
     lines = [star.describe_star(config), "", "The same star and seed at every N: each smaller run is exactly the first "
              "chunks of the larger ones, so the rungs are nested like partial sums.", "",
-             "| N | photons (s) | SNR limb: measured / predicted | SNR center: measured / predicted | around video |",
+             "| N | photons (s) | SNR limb: from the measured count / predicted | "
+             "SNR center: from the measured count / predicted | around video |",
              "|---|---|---|---|---|"]
     for rung in rungs_done:
         center, limb = rung["snr"]
         lines.append(f"| {rung['photons']:.0e} | {rung['summary']['PHOTONS_TIME']:.3g} | "
-                     f"{limb['snr_measured']:.2f} / {limb['snr_predicted']:.2f} | "
-                     f"{center['snr_measured']:.2f} / {center['snr_predicted']:.2f} | "
+                     f"{limb['snr_from_count']:.2f} / {limb['snr_predicted']:.2f} | "
+                     f"{center['snr_from_count']:.2f} / {center['snr_predicted']:.2f} | "
                      f"[{rung['folder']}/observers_around.mp4]({rung['folder']}/observers_around.mp4) |")
     return lines + ["", "The ladder: [snr_ladder.mp4](snr_ladder.mp4)"]
 
@@ -122,7 +124,7 @@ def ladder(config, processor, precision, rungs, loops=5, yes=False, plan_only=Fa
         files.save_json({"rungs": rungs_done, "loops": loops}, run.path("ladder.json"))
         top = rungs_done[-1]["snr"][1]
         headline = (f"{len(rungs)} rungs, N = {rungs[0]:.0e} … {rungs[-1]:.0e}: SNR at the limb "
-                    f"{rungs_done[0]['snr'][1]['snr_measured']:.2f} … {top['snr_measured']:.1f}")
+                    f"{rungs_done[0]['snr'][1]['snr_from_count']:.2f} … {top['snr_from_count']:.1f}")
         stills = ["snr_ladder_frame_0.png"] + [f"{rung['folder']}/observers_around_frame_0.png" for rung in rungs_done]
         run.finish(headline, ladder_lines(config, rungs_done), stills)
     return True

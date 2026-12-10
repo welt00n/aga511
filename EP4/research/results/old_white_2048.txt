@@ -1,0 +1,13 @@
+# old_white_2048.py
+# 2026-12-10 08:48 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10: frame 0 of each observer, the center of the disk (r < 0.2); a = 1.
+
+| observer | pixels read back | white / n(1) |
+|---|---|---|
+| observer_mu0047_i1.5708 | 1.0000 | 1.160 |
+| observer_mu0071_i1.0411 | 1.0000 | 1.160 |
+| observer_mu0088_i0.5293 | 1.0000 | 1.160 |
+| observer_mu0094_i0.1452 | 1.0000 | 1.233 |
+
+White in figure 1: 1.16 to 1.23 times n(1); the exposure scale puts it at 1.25 n(1) for every N.

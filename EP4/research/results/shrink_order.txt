@@ -1,0 +1,22 @@
+# shrink_order.py
+# 2026-12-10 08:42 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+Synthetic Poisson frames of a limb-darkened disk (a = 1) at 1024², seed 1; white at 1.25 × the count expected at the center.
+
+The ladder's 384-pixel panels, the center (r < 0.2): the share of pixels off the color map,
+and the brightness read back from the map (1 is white; the expected center is 1/1.25 = 0.80).
+
+| N | colored, then shrunk: off the map | brightness | shrunk, then colored: off the map | brightness |
+|---|---|---|---|---|
+| 1e9 | 0.30 | 0.02 | 0.00 | 0.30 |
+| 1e10 | 1.00 | 0.32 | 0.00 | 0.71 |
+| 1e11 | 0.98 | 0.79 | 0.00 | 0.79 |
+| 1e12 | 0.13 | 0.82 | 0.00 | 0.80 |
+| 1e13 | 0.00 | 0.80 | 0.00 | 0.80 |
+
+The ladder's labels: 19-pixel font, the widest 348 pixels in a 384-pixel panel (fits).
+A full-size picture: identical to coloring the frame directly.
+At SNR 10 (the grid's 341-pixel panels, 7 observers): the two orders differ by 7.2 of 255 on average, 30 at the 99th percentile, 55 at most.
+
+Found on 2026-12-09: colored then shrunk, the 1e10 panel was 100% off the map (gray), brightness 0.32;
+shrunk then colored, 0% off the map and 0.71. At 1e9 both are dim: one photon is far above white.

@@ -142,9 +142,9 @@ Em 36 SMs, os dois limites se somam: salvar a imagem e preparar levam 7,4 s, 4
 
 ## Os resultados
 
-**A imagem de 2048²** (figura 1). $N = 1{,}56 \times 10^{13}$ fótons, para SNR 10 na borda, em FP32, 300 quadros e 4 observadores: 1 h 43 min no laptop, em 4 passes, a $1{,}1 \times 10^{10}$ fótons por segundo. A SNR medida é 14,0 no centro e 11,7 perto da borda, contra 14,1 e 11,7 previstas (seção 1.9). As manchas bloquearam 0,412228% dos fótons, contra 0,412227% previstos (seção 1.5). O comando: `main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0`.
+**A imagem de 2048²** (figura 1). $N = 1{,}56 \times 10^{13}$ fótons, para SNR 10 na borda, em FP32, 300 quadros e 4 observadores: 1 h 43 min no laptop, em 4 passes, a $1{,}1 \times 10^{10}$ fótons por segundo. A SNR da contagem medida é 14,0 no centro e 11,7 perto da borda, contra 14,1 e 11,7 previstas (seção 1.9). As manchas bloquearam 0,412228% dos fótons, contra 0,412227% previstos (seção 1.5). O comando: `main.py make --size 2048 --snr 10 --observers 1.5708,1.0472,0.5236,0`.
 
-**A escada de SNR** (figura 9). A 1024², de $10^9$ a $10^{13}$ fótons: cada degrau é o começo do seguinte (os mesmos pedaços), a SNR sobe com $\sqrt{N}$, e a medida concorda com a previsão em menos de 0,6% em todos os degraus (seção 1.9). As manchas aparecem a partir de $10^{10}$ fótons. O último degrau levou 31 minutos no laptop.
+**A escada de SNR** (figura 9). A 1024², de $10^9$ a $10^{13}$ fótons: cada degrau é o começo do seguinte (os mesmos pedaços), a SNR sobe com $\sqrt{N}$, e a da contagem medida concorda com a prevista em menos de 0,6% em todos os degraus (seção 1.9). As manchas se distinguem a partir de $10^{10}$ fótons; com $10^9$, só a de cima aparece, como uma falha entre os pontos. O último degrau levou 31 minutos no laptop.
 
 ## Uma comparação justa
 

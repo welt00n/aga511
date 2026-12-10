@@ -4,7 +4,7 @@ Este capítulo segue o enunciado do professor (AGA0511, 2026) passo a passo. Cad
 
 A figura 1 mostra aonde o capítulo chega: a estrela de 2048², vista pelos quatro observadores, do equador ($i = 90°$) até perto do polo ($i = 8°$). O disco é mais escuro na borda (seção 1.3), as três manchas têm umbra e penumbra (seção 1.5), e cada observador vê a estrela de uma inclinação (seção 1.6).
 
-![A estrela simulada a 2048², com 300 quadros por rotação e SNR 10 na borda ($N = 1{,}565 \times 10^{13}$ fótons): o quadro 0 de cada um dos quatro observadores. As inclinações são as dos centros das caixas: o observador pedido no polo cai na caixa do polo, centrada em $8°$. Ali as manchas aparecem esticadas na vertical: é o borrão dessa caixa, a mais larga em $\theta$ (seção 1.6).](figures/estrela_2048.png){width=100%}
+![A estrela simulada a 2048², com 300 quadros por rotação e SNR 10 na borda ($N = 1{,}565 \times 10^{13}$ fótons): o quadro 0 de cada um dos quatro observadores. As inclinações são as dos centros das caixas: o observador pedido no polo cai na caixa do polo, centrada em $8°$. Ali as manchas aparecem esticadas na vertical: é o borrão dessa caixa, a mais larga em $\theta$ (seção 1.6). As imagens são de antes da escala pela exposição (seção 1.9): o branco de cada uma está no seu percentil 99,9, entre 1,16 e 1,23 vezes a contagem esperada no centro do disco, e não em 1,25 vezes, como nas outras (`EP4/research/old_white_2048.py`).](figures/estrela_2048.png){width=100%}
 
 ## O método de Monte Carlo
 
@@ -246,13 +246,17 @@ $$n(\mu) = \frac{N}{N_\mu N_\phi}\cdot\frac{4}{\text{tamanho}^2}\cdot\frac{1 + a
 e para uma relação sinal-ruído desejada na borda ($\mu \to 0$):
 $$N = \text{SNR}^2\, N_\mu N_\phi\,\frac{\pi}{4}\,\text{tamanho}^2\left(1 + \frac{2a}{3}\right).$$
 
-É assim que o comando `main.py make --snr` escolhe $N$ (`EP4/lab/snr.py`). Para a imagem de 2048², com 300 quadros, $N_\mu = 95$, $a = 1$ e SNR 10 na borda, $N = 1{,}565 \times 10^{13}$. A previsão para o centro ($\mu \approx 0{,}99$) é de 199 fótons por pixel, ou SNR 14,1, e para o anel entre 0,90 e 0,95 do raio ($\mu \approx 0{,}38$), 138 fótons, ou SNR 11,7. Os valores medidos foram 14,0 e 11,7.
+É assim que o comando `main.py make --snr` escolhe $N$ (`EP4/lab/snr.py`). Para a imagem de 2048², com 300 quadros, $N_\mu = 95$, $a = 1$ e SNR 10 na borda, $N = 1{,}565 \times 10^{13}$. A previsão para o centro ($\mu \approx 0{,}99$) é de 199 fótons por pixel, ou SNR 14,1, e para o anel entre 0,90 e 0,95 do raio ($\mu \approx 0{,}38$), 138 fótons, ou SNR 11,7. Os valores obtidos da contagem medida foram 14,0 e 11,7.
 
-A escada de imagens de 1024² com $N$ de $10^9$ a $10^{13}$ confere a lei $\text{SNR} \propto \sqrt{N}$: dez vezes mais fótons dão $\sqrt{10} \approx 3{,}2$ vezes a relação sinal-ruído (figura 9). A tabela 1 compara a relação sinal-ruído medida com a prevista, na borda e no centro do disco.
+**O que é medido.** A contagem média de cada região é medida; a relação sinal-ruído que se tira dela, $\sqrt{n}$, supõe o ruído de Poisson. Que o ruído é mesmo esse é conferido à parte, pelo $\chi^2$ entre imagens independentes, que mede a dispersão das contagens (seção 3.10 e apêndice D).
 
-![A escada de SNR: o quadro 0 do observador a $i = 60°$, a 1024² e 300 quadros, com $N$ de $10^9$ a $10^{13}$ fótons. Acima de cada imagem, a relação sinal-ruído medida na borda do disco e a prevista pela equação acima. Com $N = 10^9$, menos de um fóton por pixel: a estrela mal aparece.](figures/escada_snr.png){width=100%}
+**As imagens como fotografias.** $N$ faz o papel do tempo de exposição: com o dobro de fótons, cada pixel conta o dobro. Para que imagens com $N$ diferentes se comparem, como fotografias de exposições diferentes levadas ao mesmo brilho, a contagem de cada pixel é dividida por $n(1)$, a contagem esperada no centro do disco para aquele $N$ (a equação acima com $\mu = 1$), e o branco fica em $1{,}25\,n(1)$, com folga para o ruído (`EP4/lab/frames.py`). Assim todo $N$ mostra a estrela com o mesmo brilho, e só o ruído muda (figura 9). Quando a imagem é mostrada menor que o seu tamanho, as contagens são reduzidas antes de receber as cores: reduzir uma imagem já colorida mistura o branco de um fóton com o preto dos vizinhos num cinza que o mapa de cores não tem (`EP4/research/shrink_order.py`). Dividir por $n(1)$ não muda a relação sinal-ruído: o sinal e o ruído são divididos pelo mesmo número.
 
-| $N$ | borda: medida | borda: prevista | centro: medida | centro: prevista |
+A escada de imagens de 1024² com $N$ de $10^9$ a $10^{13}$ confere a lei $\text{SNR} \propto \sqrt{N}$: dez vezes mais fótons dão $\sqrt{10} \approx 3{,}2$ vezes a relação sinal-ruído (figura 9). A tabela 1 compara a relação sinal-ruído da contagem medida com a prevista, na borda e no centro do disco.
+
+![A escada de SNR: o quadro 0 do observador a $i = 60°$, a 1024² e 300 quadros, com $N$ de $10^9$ a $10^{13}$ fótons, todas na escala da exposição. Acima de cada imagem, a relação sinal-ruído da contagem medida na borda do disco e a prevista pela equação acima. A partir de $10^{10}$ fótons, a estrela tem o mesmo brilho em todas, e só o ruído muda. Com $N = 10^9$, a contagem esperada no centro é de 0,05 fóton por pixel: cada fóton passa do branco, a imagem é feita de pontos brancos, e a mancha de cima já aparece como uma falha entre eles.](figures/escada_snr.png){width=100%}
+
+| $N$ | borda: da contagem | borda: prevista | centro: da contagem | centro: prevista |
 |--:|------:|------:|------:|------:|
 | $10^{9}$ | 0,19 | 0,19 | 0,23 | 0,23 |
 | $10^{10}$ | 0,59 | 0,59 | 0,71 | 0,71 |
@@ -260,6 +264,6 @@ A escada de imagens de 1024² com $N$ de $10^9$ a $10^{13}$ confere a lei $\text
 | $10^{12}$ | 5,90 | 5,93 | 7,13 | 7,13 |
 | $10^{13}$ | 18,67 | 18,77 | 22,54 | 22,55 |
 
-: A relação sinal-ruído medida e a prevista, na borda e no centro do disco, na escada de imagens de 1024² e 300 quadros.
+: A relação sinal-ruído da contagem medida e a prevista, na borda e no centro do disco, na escada de imagens de 1024² e 300 quadros.
 
-Medida e previsão concordam em menos de 0,6% (`EP4/runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13`). O custo do método fica claro: para reduzir o ruído à metade são precisos quatro vezes mais fótons, e cada caixa a mais, em latitude ou em quadros, divide os fótons de cada imagem.
+A relação sinal-ruído da contagem medida e a prevista concordam em menos de 0,6% (`EP4/runs/make/2026-11-23_04-02-09-ladder-1024-f300-gpu32-n1e09-n1e13`). A figura 9 é de uma nova execução com a mesma semente, de 10 de dezembro, cujas contagens são idênticas a essas (`EP4/runs/make/2026-12-10_08-40-27-ladder-1024-f300-gpu32-n1e09-n1e13`). O custo do método fica claro: para reduzir o ruído à metade são precisos quatro vezes mais fótons, e cada caixa a mais, em latitude ou em quadros, divide os fótons de cada imagem.

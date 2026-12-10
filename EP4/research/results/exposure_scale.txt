@@ -1,0 +1,18 @@
+# exposure_scale.py
+# 2026-12-10 09:36 on Welton, engine code 8577c592f141, Build cuda_13.3.r13.3/compiler.38244171_0
+
+A star of 128², 30 frames, the observer at i = 60°, seed 42, FP32 on the GPU; frame 0 shown.
+White: the old scale, each image's 99.9th percentile; the new one, 1.25 × the count expected at
+the disk's center for this N.
+
+| N | center: expected / measured | old white | old white / center | new white |
+|---|---|---|---|---|
+| 1e+06 | 0.345 / 0.344 | 3 | 8.69 | 0.432 |
+| 1e+07 | 3.45 / 3.42 | 9 | 2.61 | 4.32 |
+| 1e+08 | 34.5 / 34.3 | 50 | 1.45 | 43.2 |
+| 1e+09 | 345 / 342 | 384 | 1.11 | 432 |
+
+Figure: research/results/exposure_scale/exposure_scale.png
+
+Found on 2026-12-09: the old white was 8.69, 2.61, 1.45 and 1.11 times the expected center for
+N = 1e6 ... 1e9: a short exposure looked dimmer, not only noisier. The new one is 1.25 at every N.

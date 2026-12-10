@@ -100,7 +100,8 @@ def make(config, processor, precision, wanted_snr=None, loops=5, yes=False, plan
         with GpuMonitor(interval_ms=1000) as monitor:
             summary = engine.run_engine(config, observers_folder, processor, precision)
         run.add_machine(summary)
-        views = frames.views_of(observers_folder, observer_files.observer_records(observers_folder))
+        exposure = snr.center_count(photons, config["size"], config["frames"], nmu, config["limb"])
+        views = frames.views_of(observers_folder, observer_files.observer_records(observers_folder), exposure)
         observers = observer_videos(views, observers_folder, config, nmu, run.folder, loops)
         combined = combined_videos(views, run.folder, loops)
         observer_files.delete_observer_images(observers_folder)

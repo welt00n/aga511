@@ -52,7 +52,7 @@ Cada produto confere o ambiente e prevê o tempo, a memória, os passes e o disc
 | produto | a pergunta | o que deixa na pasta |
 |---|---|---|
 | `test` | o motor funciona aqui? o gerador, a divisão do trabalho, os passes, a GPU = a CPU bit a bit, e fótons independentes (χ²) | `summary.md`: cada teste, o que ele prova, e se passou |
-| `make` | as imagens (por padrão, 7 observadores do polo norte ao polo sul) | um vídeo e um quadro por observador, todos lado a lado, e em volta da estrela; a SNR medida e a prevista |
+| `make` | as imagens (por padrão, 7 observadores do polo norte ao polo sul) | um vídeo e um quadro por observador, todos lado a lado, e em volta da estrela; a SNR da contagem medida e a prevista |
 | `measure` | quão rápido, como escala, e por quê, com N válido | `report.pdf`, `parts/*.json`, `figures/` |
 | `compare` | como duas máquinas diferem | `report.pdf` e os dados da comparação |
 

@@ -27,7 +27,7 @@ python main.py build --arch 80                   build every engine (here: for t
 | Product | Question | What it leaves in `runs/<product>/<stamp>-<label>/` |
 |---|---|---|
 | `test` | does it work here? the environment, the builds, the random numbers, bit for bit (split, passes, GPU = CPU), and the GPU vs the sequential CPU with independent photons (χ²) | `summary.md`: pass/fail and what each test proves |
-| `make` | the pictures (by default 7 observers, from the north pole to the south pole every 30°) | an mp4 and a still per observer; all observers side by side (`observers_grid.mp4`) and placed around the star at their inclination (`observers_around.mp4`); each video repeats the rotation `--loops` times (5 by default); the SNR measured vs predicted |
+| `make` | the pictures (by default 7 observers, from the north pole to the south pole every 30°) | an mp4 and a still per observer; all observers side by side (`observers_grid.mp4`) and placed around the star at their inclination (`observers_around.mp4`); each video repeats the rotation `--loops` times (5 by default); the SNR from the measured count vs predicted |
 | `measure` | how fast, how it scales, and why, at valid N | `report.pdf` and `report.ipynb`, `points/`, `parts/`, `figures/` |
 | `compare` | how two machines differ | `report.pdf`, `report.ipynb`, the comparison's data and figures |
 
@@ -118,8 +118,8 @@ $B/star_cpu64 -h                 # all options
 | `lab/scaling.py`, `scaling_points.py`, `scaling_laws.py`, `scaling_figures.py`, `figure_style.py` | Amdahl, Gustafson and p(N): what a run measured, the laws, the figures, their style |
 | `lab/device.py`, `occupancy.py`, `compiled_kernel.py`, `instruction_mix.py` | the GPU's limits; registers → warps → occupancy; what the compiler reports (and the A30, compile only); the machine instructions by unit |
 | `lab/report.py`, `explainer.py`, `explain_*.py`, `comparison_data.py`, `comparison_figures.py` | the notebook and PDF; the measurement's report, one file per section; the comparison's data and figures |
-| `lab/frames.py`, `mp4.py`, `videos.py`, `video_around.py` | an observer's frames as pictures; mp4 with `ffmpeg`; the videos; the views around the star |
-| `lab/budget.py`, `blur.py`, `snr.py`, `star.py` | what an image costs; how the bins blur it; the SNR, predicted and measured; a star and its phases as text |
+| `lab/frames.py`, `mp4.py`, `videos.py`, `video_around.py` | an observer's frames as pictures, scaled by the exposure (N); mp4 with `ffmpeg`; the videos; the views around the star |
+| `lab/budget.py`, `blur.py`, `snr.py`, `star.py` | what an image costs; how the bins blur it; the SNR, predicted and from the measured count; a star and its phases as text |
 | `research/` | one standalone script per investigation, and their shared `common.py` ([`../docs/research.md`](../docs/research.md)) |
 
 ## What changed from EP2, and why
@@ -196,7 +196,7 @@ At N = 10⁸, one frame has ~0.14 photons per pixel (see the planning formula in
 
 **The kernel and occupancy:** 80 / 67 registers, no spills, occupancy 0.50 / 0.58 (the registers limit it). The scene in global memory: no difference (0.996 / 1.007 times the cycles, even though in FP64 it takes 88 registers and occupancy 0.42). No FMA: 1.07× the time in FP64, the same image. Capping the registers: FP64 is the same speed down to 64 registers (occupancy 0.67), then the spills cost up to 10% at full occupancy; FP32 is fastest uncapped. On this GPU, more warps don't help: FP64 waits on its few FP64 units, not on latency. The A30 (measured 2026-11-23): 102 / 76 registers, occupancy 0.25 / 0.38, and there capping FP64 at 72 registers saves 14% of the cycles (TCD 4.6; [`../docs/research.md`](../docs/research.md)).
 
-**The showcase** (`python main.py make --snr 10`, 2026-11-30): 1024², 300 frames, the 7 default observers in 2 passes, **N = 3.9·10¹² photons in 768 s**; SNR measured = predicted (14.1 / 14.1 at the center, 11.7 / 11.7 near the limb); the videos (kept out of git) and their stills in [`runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/`](runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/). The 2048² image (4 observers, 4 passes, N = 1.56·10¹³ in 1 h 43 min): [`runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10/`](runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10/).
+**The showcase** (`python main.py make --snr 10`, 2026-11-30): 1024², 300 frames, the 7 default observers in 2 passes, **N = 3.9·10¹² photons in 768 s**; SNR from the measured count = predicted (14.1 / 14.1 at the center, 11.7 / 11.7 near the limb); the videos (kept out of git) and their stills in [`runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/`](runs/make/2026-11-30_17-16-11-1024-f300-gpu32-snr10/); rerun on 2026-12-10 with the same seed, the same counts and the pictures scaled by the exposure, in [`runs/make/2026-12-10_09-18-43-1024-f300-gpu32-snr10/`](runs/make/2026-12-10_09-18-43-1024-f300-gpu32-snr10/). The 2048² image (4 observers, 4 passes, N = 1.56·10¹³ in 1 h 43 min): [`runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10/`](runs/make/2026-11-23_02-19-28-2048-f300-gpu32-snr10/).
 
 The full story, piece by piece: [`../docs/walkthrough.md`](../docs/walkthrough.md), pieces 16–25.
 

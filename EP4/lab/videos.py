@@ -84,10 +84,19 @@ def ladder_size(views):
     return mp4.even(side * len(views)), mp4.even(side + 2 * LABEL_HEIGHT)
 
 
+def fitted_font(draw, texts, width, largest):
+    size = largest
+    while size > 10 and max(draw.textlength(text, font=font(size)) for text in texts) > width:
+        size -= 1
+    return font(size)
+
+
 def ladder_frame(views, index):
     side = ladder_side(views)
     canvas = Image.new("RGB", ladder_size(views), BACKGROUND)
-    draw, label_font = ImageDraw.Draw(canvas), font(max(16, min(24, side // 14)))
+    draw = ImageDraw.Draw(canvas)
+    label_font = fitted_font(draw, [text for view in views for text in view["labels"]], side - 20,
+                             max(16, min(24, side // 14)))
     for number, view in enumerate(views):
         x = number * side
         canvas.paste(frames.picture(view, index, side), (x, 2 * LABEL_HEIGHT))

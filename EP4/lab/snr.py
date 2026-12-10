@@ -19,7 +19,14 @@ def expected_counts(photons, size, frames, nmu, limb_darkening, mu):
     return per_frame_and_bin * (4 / size ** 2) * (1 + limb_darkening * mu) / (math.pi * (1 + 2 * limb_darkening / 3))
 
 
-# ============================================================ measured vs predicted SNR
+def center_count(photons, size, frames, nmu, limb_darkening):
+    # the exposure of a picture: the count expected per pixel and frame at the center of the disk (mu = 1)
+    return expected_counts(photons, size, frames, nmu, limb_darkening, 1.0)
+
+
+# ============================================================ the SNR of the measured count vs predicted
+# The count is measured, the noise is not: the SNR here is the square root of the measured mean count, which is
+# the SNR only if the noise is Poisson's. That is checked apart, by the χ² between independent images.
 
 def disk_radius(size):
     centers = (np.arange(size) + 0.5) * 2 / size - 1
@@ -42,20 +49,21 @@ def snr_check(folder, record, photons, nmu, limb_darkening):
         measured, mu = ring_counts(frames, radius, inner, outer)
         predicted = expected_counts(photons, record["SIZE"], record["FRAMES"], nmu, limb_darkening, mu)
         rows.append({"region": name, "mean_mu": mu, "counts_measured": measured, "counts_predicted": predicted,
-                     "snr_measured": math.sqrt(measured), "snr_predicted": math.sqrt(predicted)})
+                     "snr_from_count": math.sqrt(measured), "snr_predicted": math.sqrt(predicted)})
     return rows
 
 
 # ============================================================ the SNR, as a table and a headline
 
 def snr_table(observers):
-    lines = ["| observer | video | SNR center: measured / predicted | SNR limb ring: measured / predicted |",
+    lines = ["| observer | video | SNR center: from the measured count / predicted | "
+             "SNR limb ring: from the measured count / predicted |",
              "|---|---|---|---|"]
     for observer in observers:
         center, limb = observer["snr"]
         lines.append(f"| {observer['image'].removesuffix('.bin')} | [{observer['media']}]({observer['media']}) | "
-                     f"{center['snr_measured']:.1f} / {center['snr_predicted']:.1f} | "
-                     f"{limb['snr_measured']:.1f} / {limb['snr_predicted']:.1f} |")
+                     f"{center['snr_from_count']:.1f} / {center['snr_predicted']:.1f} | "
+                     f"{limb['snr_from_count']:.1f} / {limb['snr_predicted']:.1f} |")
     return lines
 
 
@@ -63,6 +71,6 @@ def snr_headline(summary, observers):
     centers = [observer["snr"][0] for observer in observers]
     limbs = [observer["snr"][1] for observer in observers]
     return (f"N = {summary['PHOTONS']:.2e} photons in {summary['PHOTONS_TIME']:.3g} s "
-            f"({summary['PHOTONS_PER_SECOND']:.2g} photons/s); SNR center {np.median([c['snr_measured'] for c in centers]):.1f} "
-            f"(predicted {centers[0]['snr_predicted']:.1f}), limb {np.median([l['snr_measured'] for l in limbs]):.1f} "
-            f"(predicted {limbs[0]['snr_predicted']:.1f})")
+            f"({summary['PHOTONS_PER_SECOND']:.2g} photons/s); SNR from the measured count: center "
+            f"{np.median([c['snr_from_count'] for c in centers]):.1f} (predicted {centers[0]['snr_predicted']:.1f}), "
+            f"limb {np.median([l['snr_from_count'] for l in limbs]):.1f} (predicted {limbs[0]['snr_predicted']:.1f})")
